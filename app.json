@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Vest",
+    "slug": "vest-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vest.socialapp"
+    },
+    "android": {
+      "package": "com.vest.socialapp",
+      "adaptiveIcon": {
+        "backgroundColor": "#09090b"
+      }
+    }
+  }
+}
