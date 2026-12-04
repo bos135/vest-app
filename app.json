@@ -14,6 +14,16 @@
     "android": {
       "package": "com.vest.socialapp"
     },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "878d7a06-4c5b-4132-80ea-a978fb70eaee"
