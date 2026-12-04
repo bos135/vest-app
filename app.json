@@ -2,6 +2,7 @@
   "expo": {
     "name": "Vest",
     "slug": "vest-app",
+    "owner": "ТВОЙ_ЛОГИН_EXPO",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -10,9 +11,11 @@
       "bundleIdentifier": "com.vest.socialapp"
     },
     "android": {
-      "package": "com.vest.socialapp",
-      "adaptiveIcon": {
-        "backgroundColor": "#09090b"
+      "package": "com.vest.socialapp"
+    },
+    "extra": {
+      "eas": {
+        "projectId": 878d7a06-4c5b-4132-80ea-a978fb70eaee
       }
     }
   }
