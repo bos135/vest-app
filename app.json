@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vest",
     "slug": "vest-app",
-    "owner": "ТВОЙ_ЛОГИН_EXPO",
+    "owner": "vadimka4146s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -15,7 +15,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": 878d7a06-4c5b-4132-80ea-a978fb70eaee
+        "projectId": "878d7a06-4c5b-4132-80ea-a978fb70eaee"
       }
     }
   }
