@@ -1,19 +1,12 @@
 import React, { useState } from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  Switch,
-  useWindowDimensions,
-  SafeAreaView,
-  Modal,
-  Alert,
+  StyleSheet, Text, View, TouchableOpacity, TextInput, ScrollView,
+  useWindowDimensions, SafeAreaView, Modal, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_NFTS } from './data';
+import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS } from './data';
+import ProfileScreen from './ProfileScreen';
+import { ChatsScreen, MarketScreen } from './MarketAndChats';
 
 export default function App() {
   const { width } = useWindowDimensions();
@@ -24,225 +17,200 @@ export default function App() {
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [phone, setPhone] = useState('+7 ');
-  const [smsCode, setSmsCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
 
-  const [activeTab, setActiveTab] = useState('feed');
-  const [settingsOpen, setSettingsOpen] = useState(false);
-
-  const [userName, setUserName] = useState('Создатель Vest');
-  const [userHandle, setUserHandle] = useState('@vest_creator');
-  const [userBio, setUserBio] = useState('Рилсы, Фото, Видео, NFT и платные подписки');
-  const [isVipSubscribed, setIsVipSubscribed] = useState(false);
-  const [editProfileModal, setEditProfileModal] = useState(false);
-
+  const [tab, setTab] = useState('feed');
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [nfts, setNfts] = useState(INITIAL_NFTS);
-  const [newPostText, setNewPostText] = useState('');
-  const [newPostType, setNewPostType] = useState('Фото');
 
-  const [nftModalOpen, setNftModalOpen] = useState(false);
+  const [postText, setPostText] = useState('');
+  const [postType, setPostType] = useState('Фото');
+  const [nftModal, setNftModal] = useState(false);
   const [nftTitle, setNftTitle] = useState('');
   const [nftPrice, setNftPrice] = useState('');
 
-  const [selectedFolder, setSelectedFolder] = useState('all');
-  const [activeChatId, setActiveChatId] = useState('c1');
-  const [chatInput, setChatInput] = useState('');
-  const [messages, setMessages] = useState({
-    c1: [{ id: 'm1', text: 'Добро пожаловать в Vest!', fromMe: true }],
-    c2: [{ id: 'm2', text: 'Здесь общаются держатели NFT Vest', fromMe: false }],
-    c3: [{ id: 'm3', text: 'Привет! Как продвигается разработка?', fromMe: false }],
-  });
-
   if (!isLoggedIn) {
     return (
-      <SafeAreaView style={[styles.authContainer, { backgroundColor: theme.bg }]}>
+      <SafeAreaView style={[styles.center, { backgroundColor: theme.bg }]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
-        <View style={[styles.authCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.authLogo, { color: theme.primary }]}>VEST</Text>
-          <Text style={[styles.authTitle, { color: theme.text }]}>Вход по номеру телефона</Text>
-          <Text style={[styles.authSub, { color: theme.textSec }]}>
-            Работает в РФ без блокировок. Единый аккаунт для соцсети, чатов и NFT.
-          </Text>
-
+        <View style={[styles.authBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.logo, { color: theme.primary }]}>VEST</Text>
+          <Text style={[styles.sub, { color: theme.textSec }]}>Вход по номеру телефона (РФ без блокировок)</Text>
           <TextInput
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
-            placeholder="+7 (999) 000-00-00"
-            placeholderTextColor={theme.textSec}
             style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
           />
-
           {codeSent ? (
             <TextInput
-              value={smsCode}
-              onChangeText={setSmsCode}
-              keyboardType="number-pad"
-              placeholder="Код из SMS (введите 1234)"
+              placeholder="Код из SMS (1234)"
               placeholderTextColor={theme.textSec}
+              keyboardType="number-pad"
               style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
             />
           ) : null}
-
           <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
+            style={[styles.btn, { backgroundColor: theme.primary }]}
             onPress={() => {
               if (!codeSent) {
-                if (phone.length < 6) {
-                  Alert.alert('Ошибка', 'Введите корректный номер телефона');
-                  return;
-                }
                 setCodeSent(true);
-                Alert.alert('SMS отправлено', 'Тестовый код для входа: 1234');
+                Alert.alert('SMS код', 'Ваш код: 1234');
               } else {
                 setIsLoggedIn(true);
               }
             }}
           >
-            <Text style={styles.primaryBtnText}>{codeSent ? 'Войти в Vest' : 'Получить код по SMS'}</Text>
+            <Text style={styles.btnText}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
   }
 
-  const handlePublishPost = () => {
-    if (!newPostText.trim()) return;
-    if (newPostType === 'Рилс') {
-      setReels([
-        { id: Date.now().toString(), author: userHandle, title: newPostText, views: '1', likes: 1, bg: '#0F766E' },
-        ...reels,
-      ]);
-      setActiveTab('reels');
+  const publish = () => {
+    if (!postText.trim()) return;
+    if (postType === 'Рилс') {
+      setReels([{ id: Date.now().toString(), author: '@vest_creator', title: postText, views: '1', likes: 1, bg: '#0F766E' }, ...reels]);
+      setTab('reels');
     } else {
-      setPosts([
-        {
-          id: Date.now().toString(),
-          author: userHandle.replace('@', ''),
-          type: newPostType,
-          caption: newPostText,
-          likes: 1,
-          liked: true,
-          color: '#2563EB',
-        },
-        ...posts,
-      ]);
+      setPosts([{ id: Date.now().toString(), author: 'vest_creator', type: postType, caption: postText, likes: 1, liked: true, color: '#2563EB' }, ...posts]);
     }
-    setNewPostText('');
-    Alert.alert('Опубликовано', 'Контент добавлен в Vest.');
+    setPostText('');
   };
 
-  const handleCreateNft = () => {
+  const addNft = () => {
     if (!nftTitle.trim() || !nftPrice.trim()) return;
-    setNfts([
-      { id: Date.now().toString(), title: nftTitle, price: nftPrice, desc: 'Авторский NFT от ' + userHandle },
-      ...nfts,
-    ]);
+    setNfts([{ id: Date.now().toString(), title: nftTitle, price: nftPrice, desc: 'Авторский NFT Vest' }, ...nfts]);
     setNftTitle('');
     setNftPrice('');
-    setNftModalOpen(false);
-    Alert.alert('NFT выставлен', 'Карточка добавлена на продажу.');
+    setNftModal(false);
   };
 
-  const sendMessage = () => {
-    if (!chatInput.trim()) return;
-    const current = messages[activeChatId] || [];
-    setMessages({
-      ...messages,
-      [activeChatId]: [...current, { id: Date.now().toString(), text: chatInput, fromMe: true }],
-    });
-    setChatInput('');
-  };
-
-  const filteredChats = INITIAL_CHATS.filter((c) => selectedFolder === 'all' || c.folder === selectedFolder);
-  const currentChat = INITIAL_CHATS.find((c) => c.id === activeChatId) || INITIAL_CHATS[0];
-
-  const renderSettings = () => (
+  const renderFeed = () => (
     <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <View style={styles.headerRow}>
-        <TouchableOpacity onPress={() => setSettingsOpen(false)}>
-          <Text style={[styles.linkText, { color: theme.primary }]}>Назад</Text>
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>Настройки</Text>
-        <View style={{ width: 50 }} />
-      </View>
-
-      <View style={[styles.cardBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <View style={styles.rowBetween}>
-          <View style={{ flex: 1, paddingRight: 10 }}>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>Темная / Светлая тема</Text>
-            <Text style={[styles.cardSub, { color: theme.textSec }]}>
-              {isDark ? 'Включена черная тема' : 'Включена белая тема'}
-            </Text>
-          </View>
-          <Switch value={isDark} onValueChange={setIsDark} trackColor={{ true: theme.primary }} />
+      <Text style={[styles.logo, { color: theme.text, textAlign: 'left', marginBottom: 12 }]}>Vest</Text>
+      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+          {['Фото', 'Видео', 'Рилс'].map((t) => (
+            <TouchableOpacity key={t} onPress={() => setPostType(t)} style={[styles.pill, { backgroundColor: postType === t ? theme.primary : theme.card }]}>
+              <Text style={{ color: postType === t ? '#FFF' : theme.text }}>{t}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
-      </View>
-
-      <View style={[styles.cardBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardTitle, { color: theme.text }]}>Аккаунт</Text>
-        <Text style={[styles.cardSub, { color: theme.textSec, marginTop: 6 }]}>Номер: {phone}</Text>
-        <Text style={[styles.cardSub, { color: theme.textSec, marginTop: 4 }]}>Статус: Работает в РФ</Text>
-        <TouchableOpacity
-          style={[styles.outlineBtn, { borderColor: '#EF4444', marginTop: 16 }]}
-          onPress={() => {
-            setSettingsOpen(false);
-            setIsLoggedIn(false);
-          }}
-        >
-          <Text style={{ color: '#EF4444', fontWeight: '600' }}>Выйти из аккаунта</Text>
+        <TextInput
+          value={postText}
+          onChangeText={setPostText}
+          placeholder={`Опишите ваш ${postType}...`}
+          placeholderTextColor={theme.textSec}
+          style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+        />
+        <TouchableOpacity style={[styles.btn, { backgroundColor: theme.primary }]} onPress={publish}>
+          <Text style={styles.btnText}>Опубликовать</Text>
         </TouchableOpacity>
       </View>
+
+      {posts.map((p) => (
+        <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={{ color: theme.text, fontWeight: '700' }}>@{p.author} • {p.type}</Text>
+          <View style={[styles.media, { backgroundColor: p.color }]}>
+            <Text style={{ color: '#FFF', fontWeight: '700' }}>[{p.type}]</Text>
+          </View>
+          <Text style={{ color: theme.text }}>{p.caption}</Text>
+        </View>
+      ))}
     </ScrollView>
   );
 
-  const renderProfile = () => {
-    if (settingsOpen) return renderSettings();
-    return (
-      <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]}>
-        <View style={styles.headerRow}>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>{userHandle}</Text>
-          <TouchableOpacity
-            style={[styles.settingsBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
-            onPress={() => setSettingsOpen(true)}
-          >
-            <Text style={[styles.settingsBtnText, { color: theme.text }]}>Настройки</Text>
-          </TouchableOpacity>
+  const renderReels = () => (
+    <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]}>
+      <Text style={[styles.logo, { color: theme.text, textAlign: 'left', marginBottom: 12 }]}>Рилсы</Text>
+      {reels.map((r) => (
+        <View key={r.id} style={[styles.reel, { backgroundColor: r.bg }]}>
+          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{r.author}</Text>
+          <Text style={{ color: '#FFF', marginVertical: 4 }}>{r.title}</Text>
+          <Text style={{ color: '#CBD5E1', fontSize: 12 }}>Просмотров: {r.views} • Лайков: {r.likes}</Text>
         </View>
+      ))}
+    </ScrollView>
+  );
 
-        <View style={[styles.profileHero, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={[styles.avatarBig, { backgroundColor: theme.primary }]}>
-            <Text style={styles.avatarBigText}>{userName[0] || 'V'}</Text>
-          </View>
-          <Text style={[styles.profileName, { color: theme.text }]}>
-            {userName} {isVipSubscribed ? '[VIP]' : ''}
-          </Text>
-          <Text style={[styles.profileBio, { color: theme.textSec }]}>{userBio}</Text>
+  const nav = [
+    { k: 'feed', l: 'Лента' },
+    { k: 'reels', l: 'Рилсы' },
+    { k: 'chats', l: 'Чаты' },
+    { k: 'market', l: 'NFT/VIP' },
+    { k: 'profile', l: 'Профиль' },
+  ];
 
-          <View style={styles.statsRow}>
-            <View style={styles.statBox}>
-              <Text style={[styles.statVal, { color: theme.text }]}>{posts.length + reels.length}</Text>
-              <Text style={[styles.statLbl, { color: theme.textSec }]}>Постов</Text>
-            </View>
-            <View style={styles.statBox}>
-              <Text style={[styles.statVal, { color: theme.text }]}>1 280</Text>
-              <Text style={[styles.statLbl, { color: theme.textSec }]}>Подписчиков</Text>
-            </View>
-            <View style={styles.statBox}>
-              <Text style={[styles.statVal, { color: theme.text }]}>{nfts.length}</Text>
-              <Text style={[styles.statLbl, { color: theme.textSec }]}>NFT</Text>
-            </View>
-          </View>
-
-          <View style={styles.profileActions}>
-            <TouchableOpacity
-              style={[styles.outlineBtn, { borderColor: theme.border, flex: 1 }]}
-              onPress={() => setEditProfileModal(true)}
-            >
-              <Text style={{ color: theme.text, fontWeight: '600' }}>Изменить</Text>
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg, flexDirection: isTablet ? 'row' : 'column' }}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {isTablet ? (
+        <View style={[styles.sidebar, { backgroundColor: theme.surface, borderRightColor: theme.border }]}>
+          <Text style={[styles.logo, { color: theme.primary, marginBottom: 16 }]}>VEST</Text>
+          {nav.map((i) => (
+            <TouchableOpacity key={i.k} onPress={() => setTab(i.k)} style={[styles.navItem, tab === i.k && { backgroundColor: theme.card }]}>
+              <Text style={{ color: tab === i.k ? theme.primary : theme.text, fontWeight: '700' }}>{i.l}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.primaryBtnSmall, { backgroundColor: theme.accent }]}
-            
+          ))}
+        </View>
+      ) : null}
+
+      <View style={{ flex: 1 }}>
+        {tab === 'feed' && renderFeed()}
+        {tab === 'reels' && renderReels()}
+        {tab === 'chats' && <ChatsScreen theme={theme} isTablet={isTablet} />}
+        {tab === 'market' && <MarketScreen theme={theme} nfts={nfts} onOpenNftModal={() => setNftModal(true)} />}
+        {tab === 'profile' && (
+          <ProfileScreen
+            theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
+            onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels} nfts={nfts}
+            onOpenNftModal={() => setNftModal(true)}
+          />
+        )}
+      </View>
+
+      {!isTablet ? (
+        <View style={[styles.bottomBar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}>
+          {nav.map((i) => (
+            <TouchableOpacity key={i.k} onPress={() => setTab(i.k)}>
+              <Text style={{ color: tab === i.k ? theme.primary : theme.textSec, fontWeight: '700' }}>{i.l}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+
+      <Modal visible={nftModal} transparent animationType="fade">
+        <View style={styles.modalBg}>
+          <View style={[styles.authBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={[styles.logo, { color: theme.text, fontSize: 20 }]}>Новый NFT</Text>
+            <TextInput value={nftTitle} onChangeText={setNftTitle} placeholder="Название" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TextInput value={nftPrice} onChangeText={setNftPrice} placeholder="Цена (10 TON)" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: theme.card }]} onPress={() => setNftModal(false)}>
+                <Text style={{ color: theme.text }}>Отмена</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: theme.accent }]} onPress={addNft}>
+                <Text style={styles.btnText}>Создать</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  screen: { flex: 1, padding: 16 },
+  authBox: { width: '100%', maxWidth: 400, padding: 20, borderRadius: 18, borderWidth: 1 },
+  logo: { fontSize: 28, fontWeight: '900', textAlign: 'center', marginBottom: 6 },
+  sub: { fontSize: 13, textAlign: 'center', marginBottom: 16 },
+  input: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
+  btn: { padding: 14, borderRadius: 12, alignItems: 'center' },
+  btnText: { color: '#FFF', fontWeight: '700' },
+  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+
