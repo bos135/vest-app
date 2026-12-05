@@ -212,5 +212,14 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
   btn: { padding: 14, borderRadius: 12, alignItems: 'center' },
   btnText: { color: '#FFF', fontWeight: '700' },
-  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+    card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14 },
+  media: { height: 150, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginVertical: 10 },
+  reel: { height: 220, borderRadius: 16, padding: 18, justifyContent: 'flex-end', marginBottom: 12 },
+  sidebar: { width: 170, padding: 16, borderRightWidth: 1 },
+  navItem: { padding: 12, borderRadius: 10, marginBottom: 6 },
+  bottomBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, borderTopWidth: 1 },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+});
+
 
