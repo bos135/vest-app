@@ -274,5 +274,4 @@ export default function App() {
     if (settingsOpen) return renderSettings();
 
     return (
-
-    
+                
