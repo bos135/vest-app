@@ -4,7 +4,6 @@ import {
   Text,
   View,
   TouchableOpacity,
-  FlatList,
   TextInput,
   ScrollView,
   Switch,
@@ -14,117 +13,48 @@ import {
   Alert,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-
-const THEMES = {
-  dark: {
-    bg: '#09090B',
-    surface: '#141417',
-    card: '#1C1C21',
-    text: '#FAFAFA',
-    textSec: '#A1A1AA',
-    primary: '#3B82F6',
-    accent: '#8B5CF6',
-    border: '#27272A',
-    badgeBg: '#1E293B',
-  },
-  light: {
-    bg: '#F8FAFC',
-    surface: '#FFFFFF',
-    card: '#F1F5F9',
-    text: '#0F172A',
-    textSec: '#64748B',
-    primary: '#2563EB',
-    accent: '#7C3AED',
-    border: '#E2E8F0',
-    badgeBg: '#E0E7FF',
-  },
-};
-
-const INITIAL_POSTS = [
-  {
-    id: '1',
-    author: 'vest_founder',
-    type: 'Фото',
-    caption: 'Запускаем Vest! Новая соцсеть + мессенджер + NFT в одном месте 🚀',
-    likes: 142,
-    liked: false,
-    color: '#2563EB',
-  },
-  {
-    id: '2',
-    author: 'crypto_art',
-    type: 'Видео',
-    caption: 'Бэкстейдж создания новой коллекции цифровых карточек для подписчиков ✨',
-    likes: 89,
-    liked: true,
-    color: '#7C3AED',
-  },
-];
-
-const INITIAL_REELS = [
-  { id: 'r1', author: '@vest_official', title: 'Обзор функций Vest на планшете', views: '12.4K', likes: 940, bg: '#1E3A8A' },
-  { id: 'r2', author: '@creator_ru', title: 'Как монетизировать контент через NFT', views: '8.1K', likes: 615, bg: '#4C1D95' },
-];
-
-const INITIAL_CHATS = [
-  { id: 'c1', name: 'Избранное', folder: 'personal', lastMsg: 'Заметки и сохраненные посты', time: '12:00', isNft: false },
-  { id: 'c2', name: 'VIP Клуб Vest 💎', folder: 'nft', lastMsg: 'Доступ открыт владельцам NFT', time: '11:45', isNft: true },
-  { id: 'c3', name: 'Алексей (Дизайн)', folder: 'personal', lastMsg: 'Макеты новой темы готовы!', time: 'Вчера', isNft: false },
-];
-
-const INITIAL_NFTS = [
-  { id: 'n1', title: 'Vest Genesis Pass #01', price: '15 TON (~4 500 ₽)', desc: 'Дает доступ ко всем закрытым чатам и VIP-контенту' },
-  { id: 'n2', title: 'Founder Badge Gold', price: '5 TON (~1 500 ₽)', desc: 'Золотая галочка и приоритет в ленте Рилсов' },
-];
+import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_NFTS } from './data';
 
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
 
-  // Тема (Черная по умолчанию, переключается на Белую)
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
 
-  // Авторизация по номеру телефона
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [phone, setPhone] = useState('+7 ');
   const [smsCode, setSmsCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
 
-  // Навигация
-  const [activeTab, setActiveTab] = useState('feed'); // feed | reels | chats | market | profile
+  const [activeTab, setActiveTab] = useState('feed');
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Данные профиля
   const [userName, setUserName] = useState('Создатель Vest');
   const [userHandle, setUserHandle] = useState('@vest_creator');
-  const [userBio, setUserBio] = useState('Рилсы • Фото • Видео • Эксклюзивные NFT и подписки');
+  const [userBio, setUserBio] = useState('Рилсы, Фото, Видео, NFT и платные подписки');
   const [isVipSubscribed, setIsVipSubscribed] = useState(false);
   const [editProfileModal, setEditProfileModal] = useState(false);
 
-  // Контент
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [nfts, setNfts] = useState(INITIAL_NFTS);
   const [newPostText, setNewPostText] = useState('');
   const [newPostType, setNewPostType] = useState('Фото');
 
-  // Публикация нового NFT
   const [nftModalOpen, setNftModalOpen] = useState(false);
   const [nftTitle, setNftTitle] = useState('');
   const [nftPrice, setNftPrice] = useState('');
 
-  // Чаты
   const [selectedFolder, setSelectedFolder] = useState('all');
   const [activeChatId, setActiveChatId] = useState('c1');
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState({
     c1: [{ id: 'm1', text: 'Добро пожаловать в Vest!', fromMe: true }],
-    c2: [{ id: 'm2', text: 'Здесь общаются держатели NFT Vest 💎', fromMe: false }],
+    c2: [{ id: 'm2', text: 'Здесь общаются держатели NFT Vest', fromMe: false }],
     c3: [{ id: 'm3', text: 'Привет! Как продвигается разработка?', fromMe: false }],
   });
 
-  // --- ЭКРАН ВХОДА ПО НОМЕРУ ТЕЛЕФОНА ---
   if (!isLoggedIn) {
     return (
       <SafeAreaView style={[styles.authContainer, { backgroundColor: theme.bg }]}>
@@ -133,7 +63,7 @@ export default function App() {
           <Text style={[styles.authLogo, { color: theme.primary }]}>VEST</Text>
           <Text style={[styles.authTitle, { color: theme.text }]}>Вход по номеру телефона</Text>
           <Text style={[styles.authSub, { color: theme.textSec }]}>
-            Работает в РФ без ограничений • Единый аккаунт для соцсети, чатов и NFT
+            Работает в РФ без блокировок. Единый аккаунт для соцсети, чатов и NFT.
           </Text>
 
           <TextInput
@@ -145,7 +75,7 @@ export default function App() {
             style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
           />
 
-          {codeSent && (
+          {codeSent ? (
             <TextInput
               value={smsCode}
               onChangeText={setSmsCode}
@@ -154,13 +84,16 @@ export default function App() {
               placeholderTextColor={theme.textSec}
               style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
             />
-          )}
+          ) : null}
 
           <TouchableOpacity
             style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
             onPress={() => {
               if (!codeSent) {
-                if (phone.length < 6) return Alert.alert('Ошибка', 'Введите корректный номер телефона');
+                if (phone.length < 6) {
+                  Alert.alert('Ошибка', 'Введите корректный номер телефона');
+                  return;
+                }
                 setCodeSent(true);
                 Alert.alert('SMS отправлено', 'Тестовый код для входа: 1234');
               } else {
@@ -175,7 +108,6 @@ export default function App() {
     );
   }
 
-  // --- ДОБАВЛЕНИЕ ПОСТА / РИЛСА ---
   const handlePublishPost = () => {
     if (!newPostText.trim()) return;
     if (newPostType === 'Рилс') {
@@ -199,10 +131,9 @@ export default function App() {
       ]);
     }
     setNewPostText('');
-    Alert.alert('Опубликовано!', `Ваш контент (${newPostType}) добавлен в Vest.`);
+    Alert.alert('Опубликовано', 'Контент добавлен в Vest.');
   };
 
-  // --- ДОБАВЛЕНИЕ NFT ---
   const handleCreateNft = () => {
     if (!nftTitle.trim() || !nftPrice.trim()) return;
     setNfts([
@@ -212,10 +143,9 @@ export default function App() {
     setNftTitle('');
     setNftPrice('');
     setNftModalOpen(false);
-    Alert.alert('NFT выставлен', 'Карточка добавлена на витрину продажи.');
+    Alert.alert('NFT выставлен', 'Карточка добавлена на продажу.');
   };
 
-  // --- ОТПРАВКА СООБЩЕНИЯ ---
   const sendMessage = () => {
     if (!chatInput.trim()) return;
     const current = messages[activeChatId] || [];
@@ -229,23 +159,22 @@ export default function App() {
   const filteredChats = INITIAL_CHATS.filter((c) => selectedFolder === 'all' || c.folder === selectedFolder);
   const currentChat = INITIAL_CHATS.find((c) => c.id === activeChatId) || INITIAL_CHATS[0];
 
-  // --- ЭКРАН НАСТРОЕК (С ПЕРЕКЛЮЧЕНИЕМ ТЕМЫ) ---
   const renderSettings = () => (
     <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]}>
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={() => setSettingsOpen(false)}>
-          <Text style={[styles.linkText, { color: theme.primary }]}>← Назад в профиль</Text>
+          <Text style={[styles.linkText, { color: theme.primary }]}>Назад</Text>
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Настройки</Text>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 50 }} />
       </View>
 
       <View style={[styles.cardBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <View style={styles.rowBetween}>
-          <View>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>Оформление приложения</Text>
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>Темная / Светлая тема</Text>
             <Text style={[styles.cardSub, { color: theme.textSec }]}>
-              Сейчас выбрана: {isDark ? 'Черная тема 🌙' : 'Белая тема ☀️'}
+              {isDark ? 'Включена черная тема' : 'Включена белая тема'}
             </Text>
           </View>
           <Switch value={isDark} onValueChange={setIsDark} trackColor={{ true: theme.primary }} />
@@ -253,9 +182,9 @@ export default function App() {
       </View>
 
       <View style={[styles.cardBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardTitle, { color: theme.text }]}>Аккаунт и безопасность</Text>
-        <Text style={[styles.cardSub, { color: theme.textSec, marginTop: 6 }]}>Телефон: {phone}</Text>
-        <Text style={[styles.cardSub, { color: theme.textSec, marginTop: 4 }]}>Сервер: РФ (Прямое соединение без VPN)</Text>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>Аккаунт</Text>
+        <Text style={[styles.cardSub, { color: theme.textSec, marginTop: 6 }]}>Номер: {phone}</Text>
+        <Text style={[styles.cardSub, { color: theme.textSec, marginTop: 4 }]}>Статус: Работает в РФ</Text>
         <TouchableOpacity
           style={[styles.outlineBtn, { borderColor: '#EF4444', marginTop: 16 }]}
           onPress={() => {
@@ -269,9 +198,51 @@ export default function App() {
     </ScrollView>
   );
 
-  // --- ЭКРАН ПРОФИЛЯ ---
   const renderProfile = () => {
     if (settingsOpen) return renderSettings();
-
     return (
-                
+      <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]}>
+        <View style={styles.headerRow}>
+          <Text style={[styles.headerTitle, { color: theme.text }]}>{userHandle}</Text>
+          <TouchableOpacity
+            style={[styles.settingsBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+            onPress={() => setSettingsOpen(true)}
+          >
+            <Text style={[styles.settingsBtnText, { color: theme.text }]}>Настройки</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.profileHero, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.avatarBig, { backgroundColor: theme.primary }]}>
+            <Text style={styles.avatarBigText}>{userName[0] || 'V'}</Text>
+          </View>
+          <Text style={[styles.profileName, { color: theme.text }]}>
+            {userName} {isVipSubscribed ? '[VIP]' : ''}
+          </Text>
+          <Text style={[styles.profileBio, { color: theme.textSec }]}>{userBio}</Text>
+
+          <View style={styles.statsRow}>
+            <View style={styles.statBox}>
+              <Text style={[styles.statVal, { color: theme.text }]}>{posts.length + reels.length}</Text>
+              <Text style={[styles.statLbl, { color: theme.textSec }]}>Постов</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Text style={[styles.statVal, { color: theme.text }]}>1 280</Text>
+              <Text style={[styles.statLbl, { color: theme.textSec }]}>Подписчиков</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Text style={[styles.statVal, { color: theme.text }]}>{nfts.length}</Text>
+              <Text style={[styles.statLbl, { color: theme.textSec }]}>NFT</Text>
+            </View>
+          </View>
+
+          <View style={styles.profileActions}>
+            <TouchableOpacity
+              style={[styles.outlineBtn, { borderColor: theme.border, flex: 1 }]}
+              onPress={() => setEditProfileModal(true)}
+            >
+              <Text style={{ color: theme.text, fontWeight: '600' }}>Изменить</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.primaryBtnSmall, { backgroundColor: theme.accent }]}
+            
