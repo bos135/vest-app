@@ -193,5 +193,11 @@ const styles = StyleSheet.create({
   statItem: { alignItems: 'center' },
   statNum: { fontSize: 18, fontWeight: '800' },
   tabPill: { flex: 1, paddingVertical: 10, borderRadius: 14, alignItems: 'center' },
-  outlineBtn: { padding: 12, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
-            
+    outlineBtn: { padding: 12, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
+  accentBtn: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
+  logoutBtn: { marginTop: 16, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#EF4444', alignItems: 'center' },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
+  modalCard: { padding: 20, borderRadius: 18, borderWidth: 1 },
+  input: { borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
+  primaryBtn: { padding: 14, borderRadius: 12, alignItems: 'center' },
+});
