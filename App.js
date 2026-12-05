@@ -209,5 +209,17 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
   btn: { padding: 14, borderRadius: 12, alignItems: 'center' },
   btnText: { color: '#FFF', fontWeight: '700' },
-  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
-                         
+    card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16 },
+  media: { height: 150, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginVertical: 10 },
+  reel: { height: 220, borderRadius: 16, padding: 18, justifyContent: 'flex-end', marginBottom: 12 },
+  floatingWrap: { position: 'absolute', bottom: 18, left: 0, right: 0, alignItems: 'center', paddingHorizontal: 16 },
+  floatingBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    width: '100%', maxWidth: 420, height: 62, borderRadius: 31, borderWidth: 1, paddingHorizontal: 22,
+    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, elevation: 8,
+  },
+  navBtn: { paddingVertical: 8, paddingHorizontal: 6 },
+  plusBtn: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center' },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+});
