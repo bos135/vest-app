@@ -25,7 +25,7 @@ export default function NftCard({ item, theme, onBuy }) {
     item.styleType === 'gold' ? '#F59E0B' : item.styleType === 'cyber' ? '#10B981' : '#8B5CF6';
 
   const borderColor = pulse.interpolate({
-    inputRange:,
+    inputRange: [ 0, 1 ],
     outputRange: [theme.border, glowColor],
   });
 
