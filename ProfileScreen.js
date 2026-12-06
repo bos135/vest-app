@@ -193,5 +193,25 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  title: { fontSize: 20, fontWeight: '800' },
-                         
+    title: { fontSize: 20, fontWeight: '800' },
+  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+  cardTitle: { fontSize: 16, fontWeight: '700' },
+  btnSmall: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  hero: { padding: 20, borderRadius: 20, borderWidth: 1, alignItems: 'center' },
+  avatar: { width: 80, height: 80, borderRadius: 40, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
+  avatarText: { color: '#FFF', fontSize: 32, fontWeight: '800' },
+  name: { fontSize: 20, fontWeight: '800' },
+  bio: { fontSize: 14, textAlign: 'center', marginVertical: 8 },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginVertical: 14 },
+  statItem: { alignItems: 'center' },
+  statNum: { fontSize: 18, fontWeight: '800' },
+  tabPill: { flex: 1, paddingVertical: 10, borderRadius: 14, alignItems: 'center' },
+  stylePill: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
+  outlineBtn: { padding: 12, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
+  accentBtn: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
+  modalCard: { padding: 20, borderRadius: 18, borderWidth: 1 },
+  input: { borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
+  primaryBtn: { padding: 14, borderRadius: 12, alignItems: 'center' },
+});
+
