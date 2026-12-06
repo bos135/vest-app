@@ -100,7 +100,7 @@ export default function App() {
             onShareToChat={handleShareToChat}
           />
         )}
-        {tab === 'chats' && <ChatsScreen theme={theme} isTablet={isTablet} />}
+        {tab === 'chats' && <ChatsScreen theme={theme} isTablet={isTablet} posts={posts} />}
         {tab === 'profile' && (
           <ProfileScreen
             theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
