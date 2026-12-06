@@ -1,36 +1,74 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
 import { INITIAL_CHATS } from './data';
+import UserProfileModal from './UserProfileModal';
 
 const GLOBAL_USERS = [
   { id: 'u1', name: 'Алексей Дизайнер', username: '@alex_design', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн', isNft: false },
   { id: 'u2', name: 'Анна Крипто', username: '@anna_ton', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн', isNft: false },
+  { id: 'u3', name: 'Мария Мода', username: '@maria_style', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'был(а) недавно', isNft: false },
 ];
 
-export function ChatsScreen({ theme, isTablet }) {
+export function ChatsScreen({ theme, isTablet, posts = [] }) {
   const [folder, setFolder] = useState('all');
   const [search, setSearch] = useState('');
-  const [chats, setChats] = useState(INITIAL_CHATS);
+  const [chats, setChats] = useState(
+    INITIAL_CHATS.map((c, idx) => ({
+      ...c,
+      username: idx === 0 ? '@vest_creator' : idx === 1 ? '@vip_club' : '@alex_design',
+      pinned: false,
+      muted: false,
+      archived: false,
+      unread: false,
+    }))
+  );
   const [activeId, setActiveId] = useState(isTablet ? 'c1' : null);
   const [input, setInput] = useState('');
   const [videoModal, setVideoModal] = useState(false);
   const [videoCaption, setVideoCaption] = useState('');
 
+  // Меню долгого нажатия (как в Telegram) и просмотр профиля из чата
+  const [menuChat, setMenuChat] = useState(null);
+  const [viewingUser, setViewingUser] = useState(null);
+
   const [msgs, setMsgs] = useState({
     c1: [{ id: '1', text: 'Добро пожаловать в Vest!', time: '12:00', me: true }],
     c2: [{ id: '2', text: 'Закрытый чат держателей NFT Vest', time: '11:45', me: false }],
+    c3: [{ id: '3', text: 'Привет! Как дела с приложением?', time: 'Вчера', me: false }],
   });
 
   const q = search.trim().toLowerCase();
-  const list = chats.filter(
-    (c) => (folder === 'all' || c.folder === folder) && (c.name.toLowerCase().includes(q) || (c.username && c.username.includes(q)))
-  );
+  const archivedCount = chats.filter((c) => c.archived).length;
+
+  const list = chats
+    .filter((c) => {
+      if (folder === 'archive') return c.archived;
+      if (c.archived) return false;
+      const folderOk = folder === 'all' || c.folder === folder;
+      const searchOk = c.name.toLowerCase().includes(q) || (c.username && c.username.includes(q));
+      return folderOk && searchOk;
+    })
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
   const foundUsers = q.length > 0 ? GLOBAL_USERS.filter((u) => u.username.includes(q) || u.name.toLowerCase().includes(q)) : [];
 
   const openUserChat = (user) => {
-    if (!chats.find((c) => c.id === user.id)) setChats([user, ...chats]);
+    if (!chats.find((c) => c.id === user.id)) {
+      setChats([{ ...user, pinned: false, muted: false, archived: false, unread: false }, ...chats]);
+    }
     setActiveId(user.id);
     setSearch('');
+  };
+
+  const toggleChatFlag = (id, key) => {
+    setChats(chats.map((c) => (c.id === id ? { ...c, [key]: !c[key] } : c)));
+    setMenuChat(null);
+  };
+
+  const deleteChat = (id) => {
+    setChats(chats.filter((c) => c.id !== id));
+    if (activeId === id) setActiveId(null);
+    setMenuChat(null);
   };
 
   const currentChat = chats.find((c) => c.id === activeId);
@@ -58,8 +96,7 @@ export function ChatsScreen({ theme, isTablet }) {
     setVideoCaption('');
     setVideoModal(false);
   };
-
-  const renderList = () => (
+    const renderList = () => (
     <View style={{ flex: isTablet ? 0.42 : 1 }}>
       <Text style={[styles.title, { color: theme.text }]}>Чаты</Text>
       <TextInput
@@ -70,15 +107,20 @@ export function ChatsScreen({ theme, isTablet }) {
         placeholderTextColor={theme.textSec}
         style={[styles.searchInput, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
       />
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-        {['all', 'personal', 'nft'].map((f) => (
-          <TouchableOpacity key={f} onPress={() => setFolder(f)} style={[styles.pill, { backgroundColor: folder === f ? theme.primary : theme.card }]}>
-            <Text style={{ color: folder === f ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>
-              {f === 'all' ? 'Все' : f === 'personal' ? 'Личные' : 'NFT-чаты'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {[
+            { k: 'all', l: 'Все' },
+            { k: 'personal', l: 'Личные' },
+            { k: 'nft', l: 'NFT-чаты' },
+            { k: 'archive', l: `Архив (${archivedCount})` },
+          ].map((f) => (
+            <TouchableOpacity key={f.k} onPress={() => setFolder(f.k)} style={[styles.pill, { backgroundColor: folder === f.k ? theme.primary : theme.card }]}>
+              <Text style={{ color: folder === f.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{f.l}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         {foundUsers.map((u) => (
@@ -93,48 +135,74 @@ export function ChatsScreen({ theme, isTablet }) {
           </TouchableOpacity>
         ))}
 
-        {list.map((c) => {
-          const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
-          const preview = last ? (last.isVideo ? '🎬 Видеосообщение' : last.text) : c.lastMsg;
-          return (
-            <TouchableOpacity
-              key={c.id}
-              onPress={() => setActiveId(c.id)}
-              style={[styles.chatRow, { backgroundColor: c.id === activeId ? theme.card : theme.surface, borderColor: c.isNft ? theme.accent : theme.border }]}
-            >
-              <View style={[styles.avatar, { backgroundColor: c.isNft ? theme.accent : theme.primary }]}>
-                <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={styles.rowBetween}>
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
-                  <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.time}</Text>
+        {list.length === 0 ? (
+          <Text style={{ color: theme.textSec, textAlign: 'center', marginTop: 30 }}>
+            {folder === 'archive' ? 'В архиве пока пусто. Зажмите любой чат, чтобы убрать его сюда.' : 'Чатов не найдено'}
+          </Text>
+        ) : (
+          list.map((c) => {
+            const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
+            const preview = last ? (last.isVideo ? '🎬 Видеосообщение' : last.text) : c.lastMsg;
+            return (
+              <TouchableOpacity
+                key={c.id}
+                onPress={() => {
+                  setChats(chats.map((item) => (item.id === c.id ? { ...item, unread: false } : item)));
+                  setActiveId(c.id);
+                }}
+                onLongPress={() => setMenuChat(c)}
+                delayLongPress={250}
+                style={[styles.chatRow, { backgroundColor: c.id === activeId ? theme.card : theme.surface, borderColor: c.isNft ? theme.accent : theme.border }]}
+              >
+                <View style={[styles.avatar, { backgroundColor: c.isNft ? theme.accent : theme.primary }]}>
+                  <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
                 </View>
-                <Text style={{ color: theme.textSec, fontSize: 13, marginTop: 2 }} numberOfLines={1}>{preview}</Text>
-              </View>
-            </TouchableOpacity>
-          );
-        })}
+                <View style={{ flex: 1 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>
+                      {c.pinned ? '📌 ' : ''}{c.name}{c.muted ? ' 🔕' : ''}
+                    </Text>
+                    <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.time}</Text>
+                  </View>
+                  <View style={styles.rowBetween}>
+                    <Text style={{ color: theme.textSec, fontSize: 13, marginTop: 2, flex: 1 }} numberOfLines={1}>{preview}</Text>
+                    {c.unread ? <View style={[styles.unreadDot, { backgroundColor: theme.primary }]} /> : null}
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })
+        )}
       </ScrollView>
     </View>
   );
-         const renderDialog = () => {
+
+  const renderDialog = () => {
     if (!currentChat) return null;
     return (
       <View style={[styles.chatBox, { backgroundColor: theme.surface, borderColor: theme.border, flex: isTablet ? 0.58 : 1 }]}>
         <View style={[styles.dialogHeader, { borderBottomColor: theme.border }]}>
           {!isTablet ? (
-            <TouchableOpacity onPress={() => setActiveId(null)} style={{ marginRight: 10 }}>
+            <TouchableOpacity onPress={() => setActiveId(null)} style={{ marginRight: 8 }}>
               <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 16 }}>Назад</Text>
             </TouchableOpacity>
           ) : null}
-          <View style={[styles.avatarSmall, { backgroundColor: currentChat.isNft ? theme.accent : theme.primary }]}>
-            <Text style={{ color: '#FFF', fontWeight: '700' }}>{currentChat.name[0]}</Text>
-          </View>
-          <View>
-            <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{currentChat.name}</Text>
-            <Text style={{ color: '#10B981', fontSize: 12 }}>в сети</Text>
-          </View>
+
+          {/* Нажатие на профиль в шапке чата открывает страницу пользователя */}
+          <TouchableOpacity
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
+            onPress={() => setViewingUser(currentChat.username || currentChat.name)}
+          >
+            <View style={[styles.avatarSmall, { backgroundColor: currentChat.isNft ? theme.accent : theme.primary }]}>
+              <Text style={{ color: '#FFF', fontWeight: '700' }}>{currentChat.name[0]}</Text>
+            </View>
+            <View>
+              <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>
+                {currentChat.name} {currentChat.muted ? '🔕' : ''} ›
+              </Text>
+              <Text style={{ color: '#10B981', fontSize: 12 }}>в сети • нажмите для профиля</Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         <ScrollView style={{ flex: 1, paddingVertical: 10 }}>
@@ -217,30 +285,10 @@ export function ChatsScreen({ theme, isTablet }) {
       ) : (
         renderList()
       )}
-    </View>
-  );
-}
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 22, fontWeight: '800', marginBottom: 10 },
-  searchInput: { borderWidth: 1, borderRadius: 12, padding: 11, marginBottom: 10, fontSize: 14 },
-  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
-  chatRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1, marginBottom: 8 },
-  avatar: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center' },
-  avatarSmall: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  chatBox: { padding: 12, borderRadius: 18, borderWidth: 1, marginBottom: 82 },
-  dialogHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10, borderBottomWidth: 1 },
-  bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, marginBottom: 8, maxWidth: '82%' },
-  videoMsgBox: { width: 200, height: 110, backgroundColor: '#0F172A', borderRadius: 12, justifyContent: 'center', alignItems: 'center', padding: 8 },
-  inputRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  videoBtn: { paddingHorizontal: 10, paddingVertical: 11, borderRadius: 14 },
-  input: { borderWidth: 1, borderRadius: 14, padding: 11, fontSize: 14 },
-  sendBtn: { paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, justifyContent: 'center' },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
-  modalCard: { padding: 20, borderRadius: 18, borderWidth: 1 },
-  presetBtn: { padding: 12, borderRadius: 12, alignItems: 'center', marginBottom: 6 },
-  actionBtn: { padding: 13, borderRadius: 12, alignItems: 'center' },
-});
-            
+      {/* ШТОРКА ДЕЙСТВИЙ ПО ДОЛГОМУ НАЖАТИЮ НА ЧАТ (КАК В TELEGRAM) */}
+      <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
+        <View style={styles.sheetOverlay}>
+          <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuChat(null)} />
+          {menuChat ? (
+          
