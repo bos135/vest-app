@@ -1,13 +1,21 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, StyleSheet } from 'react-native';
+import {
+  View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
+  KeyboardAvoidingView, Platform, StyleSheet
+} from 'react-native';
 
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat
 }) {
   const [commentsMap, setCommentsMap] = useState({
-    '1': [{ id: 'c1', author: '@anna_ton', text: 'Крутой старт Vest!' }],
-    r1: [{ id: 'c2', author: '@alex_design', text: 'Отличный интерфейс!' }],
+    '1': [
+      { id: 'c1', author: 'anna_ton', text: 'Очень стильный дизайн, лучше чем в инсте!', time: '5 мин', likes: 4, liked: true },
+      { id: 'c2', author: 'alex_design', text: 'Плавающая панель снизу просто топ 🔥', time: '2 мин', likes: 1, liked: false },
+    ],
+    r1: [
+      { id: 'c3', author: 'maria_style', text: 'Жду когда можно будет залить свои рилсы 😍', time: '12 мин', likes: 7, liked: false },
+    ],
   });
   const [commentItemId, setCommentItemId] = useState(null);
   const [commentText, setCommentText] = useState('');
@@ -16,11 +24,25 @@ export default function FeedScreen({
   const sendComment = () => {
     if (!commentText.trim() || !commentItemId) return;
     const prev = commentsMap[commentItemId] || [];
-    setCommentsMap({
-      ...commentsMap,
-      [commentItemId]: [...prev, { id: Date.now().toString(), author: '@vest_creator', text: commentText }],
-    });
+    const newComment = {
+      id: Date.now().toString(),
+      author: 'vest_creator',
+      text: commentText.trim(),
+      time: 'только что',
+      likes: 0,
+      liked: false,
+    };
+    setCommentsMap({ ...commentsMap, [commentItemId]: [...prev, newComment] });
     setCommentText('');
+  };
+
+  const toggleCommentLike = (commentId) => {
+    if (!commentItemId) return;
+    const list = commentsMap[commentItemId] || [];
+    const updated = list.map((c) =>
+      c.id === commentId ? { ...c, liked: !c.liked, likes: c.liked ? c.likes - 1 : c.likes + 1 } : c
+    );
+    setCommentsMap({ ...commentsMap, [commentItemId]: updated });
   };
 
   const activeComments = commentItemId ? commentsMap[commentItemId] || [] : [];
@@ -95,91 +117,70 @@ export default function FeedScreen({
         </ScrollView>
       )}
 
-      {/* Окно комментариев */}
-      <Modal visible={commentItemId !== null} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={[styles.sheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>Комментарии ({activeComments.length})</Text>
-              <TouchableOpacity onPress={() => setCommentItemId(null)}>
-                <Text style={{ color: theme.primary, fontWeight: '700' }}>Закрыть</Text>
+      {/* ШТОРКА КОММЕНТАРИЕВ КАК В INSTAGRAM */}
+      <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
+          <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
+
+          <View style={[styles.igSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            {/* Полоска-ручка сверху как в Instagram */}
+            <View style={styles.dragHandleWrap}>
+              <View style={[styles.dragHandle, { backgroundColor: theme.textSec }]} />
+            </View>
+
+            <View style={[styles.igHeader, { borderBottomColor: theme.border }]}>
+              <View style={{ width: 50 }} />
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>Комментарии</Text>
+              <TouchableOpacity onPress={() => setCommentItemId(null)} style={{ width: 50, alignItems: 'flex-end' }}>
+                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>Готово</Text>
               </TouchableOpacity>
             </View>
-            <ScrollView style={{ maxHeight: 220, marginVertical: 10 }}>
+
+            <ScrollView style={styles.igList} contentContainerStyle={{ paddingVertical: 12 }}>
               {activeComments.length === 0 ? (
-                <Text style={{ color: theme.textSec }}>Пока нет комментариев</Text>
+                <View style={{ alignItems: 'center', marginTop: 40 }}>
+                  <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>Комментариев пока нет</Text>
+                  <Text style={{ color: theme.textSec, fontSize: 13, marginTop: 4 }}>Начните обсуждение первым.</Text>
+                </View>
               ) : (
                 activeComments.map((c) => (
-                  <View key={c.id} style={[styles.cItem, { backgroundColor: theme.card }]}>
-                    <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>{c.author}</Text>
-                    <Text style={{ color: theme.text }}>{c.text}</Text>
+                  <View key={c.id} style={styles.igCommentRow}>
+                    <View style={[styles.igAvatar, { backgroundColor: theme.primary }]}>
+                      <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>{c.author[0].toUpperCase()}</Text>
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>{c.author}</Text>
+                        <Text style={{ color: theme.textSec, fontSize: 11 }}>{c.time}</Text>
+                      </View>
+                      <Text style={{ color: theme.text, fontSize: 14, marginTop: 3, lineHeight: 19 }}>{c.text}</Text>
+                      <TouchableOpacity onPress={() => setCommentText(`@${c.author} `)} style={{ marginTop: 5 }}>
+                        <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '700' }}>Ответить</Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    <TouchableOpacity onPress={() => toggleCommentLike(c.id)} style={{ alignItems: 'center', paddingLeft: 8 }}>
+                      <Text style={{ fontSize: 14 }}>{c.liked ? '❤️' : '🤍'}</Text>
+                      {c.likes > 0 ? (
+                        <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 2 }}>{c.likes}</Text>
+                      ) : null}
+                    </TouchableOpacity>
                   </View>
                 ))
               )}
             </ScrollView>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TextInput
-                value={commentText}
-                onChangeText={setCommentText}
-                placeholder="Ваш комментарий..."
-                placeholderTextColor={theme.textSec}
-                style={[styles.input, { flex: 1, backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
-              />
-              <TouchableOpacity style={[styles.sendBtn, { backgroundColor: theme.primary }]} onPress={sendComment}>
-                <Text style={{ color: '#FFF', fontWeight: '700' }}>OK</Text>
-              </TouchableOpacity>
+
+            {/* Панель быстрых реакций */}
+            <View style={[styles.emojiBar, { borderTopColor: theme.border }]}>
+              {['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'].map((em) => (
+                <TouchableOpacity key={em} onPress={() => setCommentText(commentText + em)}>
+                  <Text style={{ fontSize: 22 }}>{em}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
-          </View>
-        </View>
-      </Modal>
 
-      {/* Окно отправки поста/рилса в чат */}
-      <Modal visible={shareItem !== null} transparent animationType="fade">
-        <View style={styles.modalBg}>
-          <View style={[styles.sheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 10 }}>Отправить в чат:</Text>
-            {[
-              { id: 'c1', name: 'Избранное' },
-              { id: 'c2', name: 'VIP Клуб Vest' },
-            ].map((chat) => (
-              <TouchableOpacity
-                key={chat.id}
-                style={[styles.cItem, { backgroundColor: theme.card }]}
-                onPress={() => {
-                  onShareToChat(chat.id, shareItem);
-                  setShareItem(null);
-                }}
-              >
-                <Text style={{ color: theme.text, fontWeight: '700' }}>➤ {chat.name}</Text>
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity style={{ marginTop: 8, alignItems: 'center' }} onPress={() => setShareItem(null)}>
-              <Text style={{ color: theme.textSec }}>Отмена</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: 16 },
-  topHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
-  brand: { fontSize: 24, fontWeight: '900' },
-  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16 },
-  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
-  media: { height: 150, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginVertical: 10 },
-  reel: { height: 240, borderRadius: 18, padding: 18, justifyContent: 'space-between', marginBottom: 14 },
-  actionsRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  postBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
-  reelBtn: { backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
-  reelBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
-  sheet: { padding: 20, borderRadius: 20, borderWidth: 1 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cItem: { padding: 12, borderRadius: 12, marginBottom: 8 },
-  input: { borderWidth: 1, borderRadius: 12, padding: 11 },
-  sendBtn: { paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' },
-});
-            
+            {/* Поле ввода комментария снизу */}
+            <View style={[styles.igInputBar, { borderTopColor: theme.border }]}>
+              <View style={[styles.igAvatarSmall, { backgroundColor: theme.accent }]}>
+        
