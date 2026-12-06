@@ -1,52 +1,62 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
 import { INITIAL_CHATS } from './data';
 
 const GLOBAL_USERS = [
   { id: 'u1', name: 'Алексей Дизайнер', username: '@alex_design', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн', isNft: false },
   { id: 'u2', name: 'Анна Крипто', username: '@anna_ton', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн', isNft: false },
-  { id: 'u3', name: 'Мария Мода', username: '@maria_style', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'был(а) недавно', isNft: false },
 ];
 
-export function ChatsScreen({ theme, isTablet, myHandle }) {
+export function ChatsScreen({ theme, isTablet }) {
   const [folder, setFolder] = useState('all');
   const [search, setSearch] = useState('');
   const [chats, setChats] = useState(INITIAL_CHATS);
   const [activeId, setActiveId] = useState(isTablet ? 'c1' : null);
   const [input, setInput] = useState('');
+  const [videoModal, setVideoModal] = useState(false);
+  const [videoCaption, setVideoCaption] = useState('');
+
   const [msgs, setMsgs] = useState({
     c1: [{ id: '1', text: 'Добро пожаловать в Vest!', time: '12:00', me: true }],
     c2: [{ id: '2', text: 'Закрытый чат держателей NFT Vest', time: '11:45', me: false }],
-    c3: [{ id: '3', text: 'Привет! Как дела с приложением?', time: 'Вчера', me: false }],
   });
 
   const q = search.trim().toLowerCase();
   const list = chats.filter(
     (c) => (folder === 'all' || c.folder === folder) && (c.name.toLowerCase().includes(q) || (c.username && c.username.includes(q)))
   );
-
-  // Глобальный поиск пользователей по @username
-  const foundUsers = q.length > 0
-    ? GLOBAL_USERS.filter((u) => u.username.includes(q) || u.name.toLowerCase().includes(q))
-    : [];
+  const foundUsers = q.length > 0 ? GLOBAL_USERS.filter((u) => u.username.includes(q) || u.name.toLowerCase().includes(q)) : [];
 
   const openUserChat = (user) => {
-    if (!chats.find((c) => c.id === user.id)) {
-      setChats([user, ...chats]);
-    }
+    if (!chats.find((c) => c.id === user.id)) setChats([user, ...chats]);
     setActiveId(user.id);
     setSearch('');
   };
 
   const currentChat = chats.find((c) => c.id === activeId);
 
+  const getTime = () => {
+    const now = new Date();
+    return `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+  };
+
   const send = () => {
     if (!input.trim() || !activeId) return;
     const prev = msgs[activeId] || [];
-    const now = new Date();
-    const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
-    setMsgs({ ...msgs, [activeId]: [...prev, { id: Date.now().toString(), text: input, time, me: true }] });
+    setMsgs({ ...msgs, [activeId]: [...prev, { id: Date.now().toString(), text: input, time: getTime(), me: true }] });
     setInput('');
+  };
+
+  const sendVideo = (presetTitle) => {
+    if (!activeId) return;
+    const title = presetTitle || videoCaption.trim() || 'Видеоролик с планшета (0:15)';
+    const prev = msgs[activeId] || [];
+    setMsgs({
+      ...msgs,
+      [activeId]: [...prev, { id: Date.now().toString(), isVideo: true, videoTitle: title, time: getTime(), me: true }],
+    });
+    setVideoCaption('');
+    setVideoModal(false);
   };
 
   const renderList = () => (
@@ -62,11 +72,7 @@ export function ChatsScreen({ theme, isTablet, myHandle }) {
       />
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
         {['all', 'personal', 'nft'].map((f) => (
-          <TouchableOpacity
-            key={f}
-            onPress={() => setFolder(f)}
-            style={[styles.pill, { backgroundColor: folder === f ? theme.primary : theme.card }]}
-          >
+          <TouchableOpacity key={f} onPress={() => setFolder(f)} style={[styles.pill, { backgroundColor: folder === f ? theme.primary : theme.card }]}>
             <Text style={{ color: folder === f ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>
               {f === 'all' ? 'Все' : f === 'personal' ? 'Личные' : 'NFT-чаты'}
             </Text>
@@ -75,50 +81,40 @@ export function ChatsScreen({ theme, isTablet, myHandle }) {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
-        {foundUsers.length > 0 ? (
-          <View style={{ marginBottom: 12 }}>
-            <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '800', marginBottom: 6 }}>ГЛОБАЛЬНЫЙ ПОИСК ПО ЮЗУ</Text>
-            {foundUsers.map((u) => (
-              <TouchableOpacity
-                key={u.id}
-                onPress={() => openUserChat(u)}
-                style={[styles.chatRow, { backgroundColor: theme.surface, borderColor: theme.primary }]}
-              >
-                <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
-                  <Text style={{ color: '#FFF', fontWeight: '800' }}>{u.name[0]}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.text, fontWeight: '700' }}>{u.name}</Text>
-                  <Text style={{ color: theme.primary, fontSize: 13 }}>{u.username}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        ) : null}
-
-        {list.map((c) => (
-          <TouchableOpacity
-            key={c.id}
-            onPress={() => setActiveId(c.id)}
-            style={[
-              styles.chatRow,
-              { backgroundColor: c.id === activeId ? theme.card : theme.surface, borderColor: c.isNft ? theme.accent : theme.border },
-            ]}
-          >
-            <View style={[styles.avatar, { backgroundColor: c.isNft ? theme.accent : theme.primary }]}>
-              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
+        {foundUsers.map((u) => (
+          <TouchableOpacity key={u.id} onPress={() => openUserChat(u)} style={[styles.chatRow, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
+            <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
+              <Text style={{ color: '#FFF', fontWeight: '800' }}>{u.name[0]}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <View style={styles.rowBetween}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
-                <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.time}</Text>
-              </View>
-              <Text style={{ color: theme.textSec, fontSize: 13, marginTop: 2 }} numberOfLines={1}>
-                {(msgs[c.id] && msgs[c.id][msgs[c.id].length - 1]?.text) || c.lastMsg}
-              </Text>
+              <Text style={{ color: theme.text, fontWeight: '700' }}>{u.name}</Text>
+              <Text style={{ color: theme.primary, fontSize: 13 }}>{u.username}</Text>
             </View>
           </TouchableOpacity>
         ))}
+
+        {list.map((c) => {
+          const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
+          const preview = last ? (last.isVideo ? '🎬 Видеосообщение' : last.text) : c.lastMsg;
+          return (
+            <TouchableOpacity
+              key={c.id}
+              onPress={() => setActiveId(c.id)}
+              style={[styles.chatRow, { backgroundColor: c.id === activeId ? theme.card : theme.surface, borderColor: c.isNft ? theme.accent : theme.border }]}
+            >
+              <View style={[styles.avatar, { backgroundColor: c.isNft ? theme.accent : theme.primary }]}>
+                <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
+                  <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.time}</Text>
+                </View>
+                <Text style={{ color: theme.textSec, fontSize: 13, marginTop: 2 }} numberOfLines={1}>{preview}</Text>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -138,7 +134,7 @@ export function ChatsScreen({ theme, isTablet, myHandle }) {
           </View>
           <View>
             <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{currentChat.name}</Text>
-            <Text style={{ color: '#10B981', fontSize: 12 }}>{currentChat.username || 'в сети'}</Text>
+            <Text style={{ color: '#10B981', fontSize: 12 }}>в сети</Text>
           </View>
         </View>
 
@@ -148,17 +144,31 @@ export function ChatsScreen({ theme, isTablet, myHandle }) {
               key={m.id}
               style={[styles.bubble, { alignSelf: m.me ? 'flex-end' : 'flex-start', backgroundColor: m.me ? theme.primary : theme.card }]}
             >
-              <Text style={{ color: m.me ? '#FFF' : theme.text, fontSize: 14 }}>{m.text}</Text>
-              <Text style={{ color: m.me ? '#DBEAFE' : theme.textSec, fontSize: 10, alignSelf: 'flex-end', marginTop: 2 }}>{m.time}</Text>
+              {m.isVideo ? (
+                <TouchableOpacity
+                  style={styles.videoMsgBox}
+                  onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${m.videoTitle}`)}
+                >
+                  <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '900' }}>▶</Text>
+                  <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }}>{m.videoTitle}</Text>
+                  <Text style={{ color: '#DBEAFE', fontSize: 11 }}>HD • Нажмите для просмотра</Text>
+                </TouchableOpacity>
+              ) : (
+                <Text style={{ color: m.me ? '#FFF' : theme.text, fontSize: 14 }}>{m.text}</Text>
+              )}
+              <Text style={{ color: m.me ? '#DBEAFE' : theme.textSec, fontSize: 10, alignSelf: 'flex-end', marginTop: 4 }}>{m.time}</Text>
             </View>
           ))}
         </ScrollView>
 
         <View style={styles.inputRow}>
+          <TouchableOpacity style={[styles.videoBtn, { backgroundColor: theme.accent }]} onPress={() => setVideoModal(true)}>
+            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 12 }}>🎬 Видео</Text>
+          </TouchableOpacity>
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="Написать сообщение..."
+            placeholder="Сообщение..."
             placeholderTextColor={theme.textSec}
             style={[styles.input, { flex: 1, backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
           />
@@ -166,40 +176,23 @@ export function ChatsScreen({ theme, isTablet, myHandle }) {
             <Text style={{ color: '#FFF', fontWeight: '800' }}>OK</Text>
           </TouchableOpacity>
         </View>
-      </View>
-    );
-  };
 
-  return (
-    <View style={[styles.screen, { backgroundColor: theme.bg, flexDirection: isTablet ? 'row' : 'column', gap: 12 }]}>
-      {isTablet ? (
-        <>
-          {renderList()}
-          {renderDialog()}
-        </>
-      ) : activeId ? (
-        renderDialog()
-      ) : (
-        renderList()
-      )}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 22, fontWeight: '800', marginBottom: 10 },
-  searchInput: { borderWidth: 1, borderRadius: 12, padding: 10, marginBottom: 10, fontSize: 14 },
-  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
-  chatRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1, marginBottom: 8 },
-  avatar: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center' },
-  avatarSmall: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  chatBox: { padding: 12, borderRadius: 18, borderWidth: 1, marginBottom: 82 },
-  dialogHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10, borderBottomWidth: 1 },
-  bubble: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, marginBottom: 6, maxWidth: '80%' },
-  inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { borderWidth: 1, borderRadius: 14, padding: 11, fontSize: 14 },
-  sendBtn: { paddingHorizontal: 16, paddingVertical: 11, borderRadius: 14, justifyContent: 'center' },
-});
-              
+        <Modal visible={videoModal} transparent animationType="fade">
+          <View style={styles.modalBg}>
+            <View style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800', marginBottom: 10 }}>Отправить видео в чат</Text>
+              <TextInput
+                value={videoCaption}
+                onChangeText={setVideoCaption}
+                placeholder="Название или подпись к видео..."
+                placeholderTextColor={theme.textSec}
+                style={[styles.searchInput, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+              />
+              <TouchableOpacity style={[styles.presetBtn, { backgroundColor: theme.card }]} onPress={() => sendVideo('Видеокружок (0:12)')}>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>⭕ Быстрый видеокружок (0:12)</Text>
+              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+                <TouchableOpacity style={[styles.actionBtn, { flex: 1, backgroundColor: theme.card }]} onPress={() => setVideoModal(false)}>
+                  <Text style={{ color: theme.text }}>Отмена</Text>
+                </TouchableOpacity>
+                  
