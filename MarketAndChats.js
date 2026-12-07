@@ -290,5 +290,75 @@ export function ChatsScreen({ theme, isTablet, posts = [] }) {
       <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
         <View style={styles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuChat(null)} />
-          {menuChat ? (
-          
+                    {menuChat ? (
+            <View style={[styles.tgSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 12 }}>{menuChat.name}</Text>
+
+              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'pinned')}>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                  {menuChat.pinned ? '📌 Открепить чат' : '📌 Закрепить сверху'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'muted')}>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                  {menuChat.muted ? '🔔 Включить звук уведомлений' : '🔕 Отключить звук'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'archived')}>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                  {menuChat.archived ? '📤 Вернуть из архива' : '📥 Убрать в архив'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'unread')}>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                  {menuChat.unread ? '✓ Пометить прочитанным' : '🔵 Пометить непрочитанным'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.tgAction, { backgroundColor: '#EF444422' }]} onPress={() => deleteChat(menuChat.id)}>
+                <Text style={{ color: '#EF4444', fontWeight: '800' }}>🗑 Удалить чат</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={{ alignItems: 'center', paddingTop: 8 }} onPress={() => setMenuChat(null)}>
+                <Text style={{ color: theme.textSec, fontWeight: '600' }}>Отмена</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+        </View>
+      </Modal>
+
+      <UserProfileModal
+        username={viewingUser}
+        theme={theme}
+        posts={posts}
+        onClose={() => setViewingUser(null)}
+        onMessageUser={() => setViewingUser(null)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: 16 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '800', marginBottom: 10 },
+  searchInput: { borderWidth: 1, borderRadius: 12, padding: 11, marginBottom: 10, fontSize: 14 },
+  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
+  chatRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1, marginBottom: 8 },
+  avatar: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center' },
+  avatarSmall: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  unreadDot: { width: 10, height: 10, borderRadius: 5, marginLeft: 8 },
+  chatBox: { padding: 12, borderRadius: 18, borderWidth: 1, marginBottom: 82 },
+  dialogHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 10, borderBottomWidth: 1 },
+  bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, marginBottom: 8, maxWidth: '82%' },
+  videoMsgBox: { width: 200, height: 110, backgroundColor: '#0F172A', borderRadius: 12, justifyContent: 'center', alignItems: 'center', padding: 8 },
+  inputRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  videoBtn: { paddingHorizontal: 10, paddingVertical: 11, borderRadius: 14 },
+  input: { borderWidth: 1, borderRadius: 14, padding: 11, fontSize: 14 },
+  sendBtn: { paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, justifyContent: 'center' },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
+  modalCard: { padding: 20, borderRadius: 18, borderWidth: 1 },
+  presetBtn: { padding: 12, borderRadius: 12, alignItems: 'center', marginBottom: 6 },
+  actionBtn: { padding: 13, borderRadius: 12, alignItems: 'center' },
+  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  tgSheet: { padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
+  tgAction: { padding: 14, borderRadius: 14, marginBottom: 8 },
+});
