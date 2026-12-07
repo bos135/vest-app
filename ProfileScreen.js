@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import NftCard from './NftCard';
 import SettingsModal from './SettingsModal';
@@ -106,17 +105,10 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
           <Text style={[styles.title, { color: theme.text }]}>{userHandle.replace('@', '')}</Text>
         </TouchableOpacity>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity onPress={() => setTopupModal(true)} style={{ borderRadius: 12, overflow: 'hidden' }}>
-            <LinearGradient
-              colors={['#F59E0B', '#F97316']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.vsdPill}
-            >
-              <Ionicons name="star" size={13} color="#FFF" />
-              <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>{vsdBalance} VSD</Text>
-              <Ionicons name="add" size={14} color="#FFF" />
-            </LinearGradient>
+          <TouchableOpacity onPress={() => setTopupModal(true)} style={[styles.vsdPill, { backgroundColor: '#F59E0B' }]}>
+            <Ionicons name="star" size={13} color="#FFF" />
+            <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>{vsdBalance} VSD</Text>
+            <Ionicons name="add" size={14} color="#FFF" />
           </TouchableOpacity>
           <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]} onPress={() => setSettingsOpen(true)}>
             <Ionicons name="settings-outline" size={18} color={theme.text} />
@@ -126,16 +118,11 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
 
       {/* Hero профиля */}
       <View style={[styles.hero, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <LinearGradient
-          colors={theme.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.avatarRing}
-        >
+        <View style={[styles.avatarRing, { borderColor: theme.primary }]}>
           <View style={[styles.avatarInner, { backgroundColor: theme.primary, borderColor: theme.surface }]}>
             <Text style={styles.avatarText}>{userName[0] || 'V'}</Text>
           </View>
-        </LinearGradient>
+        </View>
 
         <Text style={[styles.name, { color: theme.text }]}>{userName}</Text>
         <Text style={[styles.bio, { color: theme.textSec }]}>{userBio}</Text>
@@ -163,16 +150,9 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <Ionicons name="create-outline" size={16} color={theme.text} />
             <Text style={{ color: theme.text, fontWeight: '600', marginLeft: 4 }}>Изменить</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }} onPress={() => setNftModal(true)}>
-            <LinearGradient
-              colors={theme.gradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.gradientBtn}
-            >
-              <Ionicons name="add-circle-outline" size={16} color="#FFF" />
-              <Text style={{ color: '#FFF', fontWeight: '800', marginLeft: 4 }}>Выпустить NFT</Text>
-            </LinearGradient>
+          <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary, flex: 1 }]} onPress={() => setNftModal(true)}>
+            <Ionicons name="add-circle-outline" size={16} color="#FFF" />
+            <Text style={{ color: '#FFF', fontWeight: '800', marginLeft: 4 }}>Выпустить NFT</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -306,10 +286,8 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
               <TouchableOpacity style={[styles.outlineBtn, { flex: 1, borderColor: theme.border }]} onPress={() => setNftModal(false)}>
                 <Text style={{ color: theme.text }}>Отмена</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }} onPress={handleReleaseNft}>
-                <LinearGradient colors={theme.gradient} style={styles.gradientBtn}>
-                  <Text style={{ color: '#FFF', fontWeight: '800' }}>В магазин</Text>
-                </LinearGradient>
+              <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary, flex: 1 }]} onPress={handleReleaseNft}>
+                <Text style={{ color: '#FFF', fontWeight: '800' }}>В магазин</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -328,10 +306,8 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             </View>
             <TextInput value={userName} onChangeText={setUserName} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
             <TextInput value={userBio} onChangeText={setUserBio} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
-            <TouchableOpacity style={{ borderRadius: 12, overflow: 'hidden' }} onPress={() => setEditModal(false)}>
-              <LinearGradient colors={theme.gradient} style={styles.gradientBtn}>
-                <Text style={{ color: '#FFF', fontWeight: '800' }}>Сохранить</Text>
-              </LinearGradient>
+            <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
+              <Text style={{ color: '#FFF', fontWeight: '800' }}>Сохранить</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -349,7 +325,7 @@ const styles = StyleSheet.create({
   iconBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
   vsdPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   hero: { padding: 20, borderRadius: 24, borderWidth: 1, alignItems: 'center' },
-  avatarRing: { width: 90, height: 90, borderRadius: 45, padding: 3, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
+  avatarRing: { width: 90, height: 90, borderRadius: 45, borderWidth: 2, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
   avatarInner: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, justifyContent: 'center', alignItems: 'center' },
   avatarText: { color: '#FFF', fontSize: 32, fontWeight: '900' },
   name: { fontSize: 22, fontWeight: '900' },
