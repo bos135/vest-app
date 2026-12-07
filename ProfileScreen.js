@@ -32,12 +32,10 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
   const [profileTab, setProfileTab] = useState('shop');
   const [vsdBalance, setVsdBalance] = useState(1200);
   const [ownedIds, setOwnedIds] = useState([]);
-  const [vip, setVip] = useState(false);
 
-  // Настройки приватности
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
-  const [myListModal, setMyListModal] = useState(null); // 'followers' | 'following' | null
+  const [myListModal, setMyListModal] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
 
   const [userName, setUserName] = useState('Создатель Vest');
@@ -46,30 +44,35 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
 
   const [nftTitle, setNftTitle] = useState('');
   const [nftPrice, setNftPrice] = useState('');
-  const [nftEmoji, setNftEmoji] = useState('💎');
-  const [nftSupply, setNftSupply] = useState('1 / 50');
   const [nftStyle, setNftStyle] = useState('gold');
 
   const handleBuyNft = (item) => {
-    if (ownedIds.includes(item.id)) return Alert.alert('Уже куплено', 'Этот NFT уже в вашей коллекции.');
+    if (ownedIds.includes(item.id)) {
+      Alert.alert('Уже куплено', 'Этот NFT уже в вашей коллекции.');
+      return;
+    }
     if (vsdBalance < item.priceVsd) {
       Alert.alert('Недостаточно VSD', 'Пополните баланс VSD.');
-      return setTopupModal(true);
+      setTopupModal(true);
+      return;
     }
     setVsdBalance(vsdBalance - item.priceVsd);
     setOwnedIds([...ownedIds, item.id]);
-    Alert.alert('Поздравляем!', `Вы купили "${item.title}" за ${item.priceVsd} VSD!`);
+    Alert.alert('Поздравляем!', 'Вы купили ' + item.title + ' за ' + item.priceVsd + ' VSD!');
   };
 
   const handleReleaseNft = () => {
     const priceNum = parseInt(nftPrice, 10);
-    if (!nftTitle.trim() || !priceNum) return Alert.alert('Ошибка', 'Введите название и цену в VSD');
+    if (!nftTitle.trim() || !priceNum) {
+      Alert.alert('Ошибка', 'Введите название и цену в VSD');
+      return;
+    }
     onAddNft({
       id: Date.now().toString(),
       title: nftTitle,
-      emoji: nftEmoji || '💎',
+      emoji: '💎',
       priceVsd: priceNum,
-      supply: nftSupply || '1 / 50',
+      supply: '1 / 50',
       desc: 'Эксклюзив от создателя Vest',
       styleType: nftStyle,
     });
@@ -92,18 +95,17 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       />
     );
   }
-
-  return (
+    return (
     <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]} contentContainerStyle={{ paddingBottom: 110 }}>
       <View style={styles.rowBetween}>
         <TouchableOpacity onPress={() => setSettingsOpen(true)}>
           <Text style={[styles.title, { color: theme.text }]}>
-            {isPrivateAccount ? '🔒 ' : ''}{userHandle}
+            {(isPrivateAccount ? '🔒 ' : '') + userHandle}
           </Text>
         </TouchableOpacity>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TouchableOpacity style={[styles.vsdPill, { backgroundColor: '#F59E0B22', borderColor: '#F59E0B' }]} onPress={() => setTopupModal(true)}>
-            <Text style={{ color: '#F59E0B', fontWeight: '900', fontSize: 13 }}>⭐ {vsdBalance} VSD +</Text>
+            <Text style={{ color: '#F59E0B', fontWeight: '900', fontSize: 13 }}>{'⭐ ' + vsdBalance + ' VSD +'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.btnSmall, { backgroundColor: theme.card, borderColor: theme.border }]} onPress={() => setSettingsOpen(true)}>
             <Text style={{ color: theme.text, fontWeight: '600' }}>Настройки</Text>
@@ -115,10 +117,9 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
         <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
           <Text style={styles.avatarText}>{userName[0] || 'V'}</Text>
         </View>
-        <Text style={[styles.name, { color: theme.text }]}>{userName} {vip ? '💎' : ''}</Text>
+        <Text style={[styles.name, { color: theme.text }]}>{userName}</Text>
         <Text style={[styles.bio, { color: theme.textSec }]}>{userBio}</Text>
 
-        {/* Кликабельная статистика Подписчиков и Подписок */}
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Text style={[styles.statNum, { color: theme.text }]}>{posts.length + reels.length}</Text>
@@ -147,7 +148,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 14, marginBottom: 12 }}>
         {[
           { k: 'shop', l: 'Магазин NFT' },
-          { k: 'my_nft', l: `Мои (${ownedIds.length})` },
+          { k: 'my_nft', l: 'Мои (' + ownedIds.length + ')' },
           { k: 'posts', l: 'Посты' },
         ].map((t) => (
           <TouchableOpacity key={t.k} onPress={() => setProfileTab(t.k)} style={[styles.tabPill, { backgroundColor: profileTab === t.k ? theme.primary : theme.card }]}>
@@ -177,13 +178,12 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
         ))
       )}
 
-      {/* Окно моих подписчиков и подписок */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
         <View style={styles.sheetBg}>
           <View style={[styles.sheetCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.rowBetween}>
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>
-                {myListModal === 'followers' ? 'Ваши подписчики' : hideFollowingList ? 'Ваши подписки (Скрыты от других 🙈)' : 'Ваши подписки'}
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>
+                {myListModal === 'followers' ? 'Ваши подписчики' : hideFollowingList ? 'Ваши подписки (Скрыты 🙈)' : 'Ваши подписки'}
               </Text>
               <TouchableOpacity onPress={() => setMyListModal(null)}>
                 <Text style={{ color: theme.primary, fontWeight: '700' }}>Закрыть</Text>
@@ -200,3 +200,67 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
                   }}
                 >
                   <View style={[styles.smallAvatar, { backgroundColor: person.color }]}>
+                    <Text style={{ color: '#FFF', fontWeight: '800' }}>{person.name[0]}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.text, fontWeight: '700' }}>{person.name}</Text>
+                    <Text style={{ color: theme.textSec, fontSize: 12 }}>{'@' + person.handle}</Text>
+                  </View>
+                  <Text style={{ color: theme.primary, fontWeight: '700' }}>Профиль ›</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={topupModal} transparent animationType="fade">
+        <View style={styles.modalBg}>
+          <View style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 10 }]}>Пополнить баланс VSD ⭐</Text>
+            {VSD_PACKS.map((p) => (
+              <TouchableOpacity
+                key={p.amount}
+                style={[styles.packRow, { backgroundColor: theme.card, borderColor: theme.border }]}
+                onPress={() => {
+                  setVsdBalance(vsdBalance + p.amount);
+                  setTopupModal(false);
+                }}
+              >
+                <Text style={{ color: '#F59E0B', fontWeight: '900' }}>{'⭐ ' + p.amount + ' VSD'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{p.rub}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity style={[styles.outlineBtn, { borderColor: theme.border, marginTop: 6 }]} onPress={() => setTopupModal(false)}>
+              <Text style={{ color: theme.text }}>Закрыть</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={nftModal} transparent animationType="fade">
+        <View style={styles.modalBg}>
+          <View style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 12 }]}>Выпустить NFT в магазин</Text>
+            <TextInput value={nftTitle} onChangeText={setNftTitle} placeholder="Название NFT" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TextInput value={nftPrice} onChangeText={setNftPrice} keyboardType="number-pad" placeholder="Цена в VSD (500)" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity style={[styles.outlineBtn, { flex: 1, borderColor: theme.border }]} onPress={() => setNftModal(false)}>
+                <Text style={{ color: theme.text }}>Отмена</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.primaryBtn, { flex: 1, backgroundColor: theme.accent }]} onPress={handleReleaseNft}>
+                <Text style={{ color: '#FFF', fontWeight: '700' }}>В магазин</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={editModal} transparent animationType="fade">
+        <View style={styles.modalBg}>
+          <View style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 12 }]}>Редактировать</Text>
+            <TextInput value={userName} onChangeText={setUserName} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TextInput value={userBio} onChangeText={setUserBio} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
+            
