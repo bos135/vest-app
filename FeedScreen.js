@@ -3,7 +3,6 @@ import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
   KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
@@ -108,14 +107,9 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
 
           {stories.map((s) => (
             <TouchableOpacity key={s.id} onPress={() => onOpenStory(s)} style={{ alignItems: 'center', width: 76 }}>
-              <LinearGradient
-                colors={theme.gradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{ width: 72, height: 72, borderRadius: 36, padding: 3, justifyContent: 'center', alignItems: 'center' }}
-              >
+              <View style={{ width: 72, height: 72, borderRadius: 36, padding: 3, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: theme.primary }}>
                 <Image source={{ uri: s.uri }} style={{ width: 62, height: 62, borderRadius: 31, borderWidth: 2, borderColor: theme.bg }} />
-              </LinearGradient>
+              </View>
               <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6 }} numberOfLines={1}>{s.author || 'Вы'}</Text>
             </TouchableOpacity>
           ))}
@@ -275,10 +269,7 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
   return (
     <View style={[styles.reel, { backgroundColor: reel.bg }]}>
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280} style={{ flex: 1 }}>
-        <LinearGradient
-          colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.75)']}
-          style={StyleSheet.absoluteFill}
-        />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <View style={{ flex: 1, paddingRight: 60 }}>
@@ -325,7 +316,8 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
       ) : null}
     </View>
   );
-  }
+            }
+
 // ---------- Главный компонент ----------
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
