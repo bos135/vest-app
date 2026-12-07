@@ -1,4 +1,4 @@
-```javascript
+import React, { useState } from 'react';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
 import NftCard from './NftCard';
@@ -262,5 +262,45 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 12 }]}>Редактировать</Text>
             <TextInput value={userName} onChangeText={setUserName} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
             <TextInput value={userBio} onChangeText={setUserBio} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
-            
+                        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
+              <Text style={{ color: '#FFF', fontWeight: '700' }}>Сохранить</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <UserProfileModal username={viewingUser} theme={theme} posts={posts} onClose={() => setViewingUser(null)} onMessageUser={() => setViewingUser(null)} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: 16 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  title: { fontSize: 18, fontWeight: '800' },
+  vsdPill: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, borderWidth: 1 },
+  btnSmall: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, borderWidth: 1 },
+  hero: { padding: 18, borderRadius: 20, borderWidth: 1, alignItems: 'center' },
+  avatar: { width: 74, height: 74, borderRadius: 37, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
+  avatarText: { color: '#FFF', fontSize: 30, fontWeight: '800' },
+  name: { fontSize: 19, fontWeight: '800' },
+  bio: { fontSize: 13, textAlign: 'center', marginTop: 4 },
+  statsRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginVertical: 14 },
+  statItem: { alignItems: 'center' },
+  statNum: { fontSize: 18, fontWeight: '800' },
+  tabPill: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  card: { padding: 14, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+  cardTitle: { fontSize: 16, fontWeight: '700' },
+  packRow: { flexDirection: 'row', justifyContent: 'space-between', padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 8 },
+  outlineBtn: { padding: 12, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
+  accentBtn: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
+  modalCard: { padding: 20, borderRadius: 18, borderWidth: 1 },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  sheetCard: { height: '65%', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderTopWidth: 1 },
+  personRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
+  smallAvatar: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  input: { borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
+  primaryBtn: { padding: 14, borderRadius: 12, alignItems: 'center' },
+});
