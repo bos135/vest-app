@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
-import { INITIAL_CHATS } from './data';
+import React, { useState, useRef, useCallback } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet, Pressable } from 'react-native';
 import UserProfileModal from './UserProfileModal';
 
 const GLOBAL_USERS = [
@@ -9,33 +8,123 @@ const GLOBAL_USERS = [
   { id: 'u3', name: 'Мария Мода', username: '@maria_style', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'был(а) недавно', isNft: false },
 ];
 
-export function ChatsScreen({ theme, isTablet, posts = [] }) {
+const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
+
+function useDoubleTap(onDoubleTap) {
+  const lastTap = useRef(0);
+  return useCallback(() => {
+    const now = Date.now();
+    if (now - lastTap.current < 300) {
+      onDoubleTap();
+      lastTap.current = 0;
+    } else {
+      lastTap.current = now;
+    }
+  }, [onDoubleTap]);
+}
+
+// ---------- Карточка пересланного поста в чате ----------
+function SharedPostCard({ theme, sharedPost }) {
+  if (!sharedPost) return null;
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={() => Alert.alert(sharedPost.type || 'Пост', sharedPost.title || '')}
+      style={{ backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 12, padding: 8, marginBottom: 6, minWidth: 180 }}
+    >
+      <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.85 }}>
+        📎 {sharedPost.type || 'Публикация'}
+      </Text>
+      <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }} numberOfLines={2}>
+        {sharedPost.title || 'Без названия'}
+      </Text>
+      {sharedPost.author ? (
+        <Text style={{ color: '#DBEAFE', fontSize: 11, marginTop: 4 }}>@{String(sharedPost.author).replace('@', '')}</Text>
+      ) : null}
+    </TouchableOpacity>
+  );
+}
+
+// ---------- Одно сообщение ----------
+function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
+
+  const reactionsEntries = message.reactions
+    ? Object.entries(message.reactions).filter(([k, v]) => k !== 'me' && v > 0)
+    : [];
+
+  return (
+    <View style={{ marginBottom: 8 }}>
+      <Pressable
+        onPress={handleTap}
+        onLongPress={() => setPickerOpen((v) => !v)}
+        delayLongPress={280}
+        style={[styles.bubble, { alignSelf: message.me ? 'flex-end' : 'flex-start', backgroundColor: message.me ? theme.primary : theme.card }]}
+      >
+        {message.sharedPost ? <SharedPostCard theme={theme} sharedPost={message.sharedPost} /> : null}
+        {message.isVideo ? (
+          <TouchableOpacity
+            style={styles.videoMsgBox}
+            onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${message.videoTitle}`)}
+          >
+            <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '900' }}>▶</Text>
+            <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }}>{message.videoTitle}</Text>
+            <Text style={{ color: '#DBEAFE', fontSize: 11 }}>HD • Нажмите для просмотра</Text>
+          </TouchableOpacity>
+        ) : null}
+        {message.text ? (
+          <Text style={{ color: message.me ? '#FFF' : theme.text, fontSize: 14 }}>{message.text}</Text>
+        ) : null}
+        <Text style={{ color: message.me ? '#DBEAFE' : theme.textSec, fontSize: 10, alignSelf: 'flex-end', marginTop: 4 }}>{message.time}</Text>
+      </Pressable>
+
+      {reactionsEntries.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4, alignSelf: message.me ? 'flex-end' : 'flex-start' }}>
+          {reactionsEntries.map(([emoji, count]) => (
+            <View key={emoji} style={{ backgroundColor: theme.card, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
+              <Text style={{ color: theme.text, fontSize: 12 }}>{emoji} {count}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {pickerOpen ? (
+        <View
+          style={[
+            styles.reactionPanel,
+            { backgroundColor: theme.surface, borderColor: theme.border, alignSelf: message.me ? 'flex-end' : 'flex-start' },
+          ]}
+        >
+          {QUICK_EMOJIS.map((e) => (
+            <TouchableOpacity
+              key={e}
+              onPress={() => { onToggleMessageReaction(chatId, message.id, e); setPickerOpen(false); }}
+              style={{ padding: 6 }}
+            >
+              <Text style={{ fontSize: 22 }}>{e}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+          }
+export function ChatsScreen({
+  theme, isTablet, posts = [],
+  chats, setChats,
+  msgs, setMsgs,
+  onToggleMessageReaction,
+}) {
   const [folder, setFolder] = useState('all');
   const [search, setSearch] = useState('');
-  const [chats, setChats] = useState(
-    INITIAL_CHATS.map((c, idx) => ({
-      ...c,
-      username: idx === 0 ? '@vest_creator' : idx === 1 ? '@vip_club' : '@alex_design',
-      pinned: false,
-      muted: false,
-      archived: false,
-      unread: false,
-    }))
-  );
   const [activeId, setActiveId] = useState(isTablet ? 'c1' : null);
   const [input, setInput] = useState('');
   const [videoModal, setVideoModal] = useState(false);
   const [videoCaption, setVideoCaption] = useState('');
 
-  // Меню долгого нажатия (как в Telegram) и просмотр профиля из чата
   const [menuChat, setMenuChat] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
-
-  const [msgs, setMsgs] = useState({
-    c1: [{ id: '1', text: 'Добро пожаловать в Vest!', time: '12:00', me: true }],
-    c2: [{ id: '2', text: 'Закрытый чат держателей NFT Vest', time: '11:45', me: false }],
-    c3: [{ id: '3', text: 'Привет! Как дела с приложением?', time: 'Вчера', me: false }],
-  });
 
   const q = search.trim().toLowerCase();
   const archivedCount = chats.filter((c) => c.archived).length;
@@ -96,7 +185,8 @@ export function ChatsScreen({ theme, isTablet, posts = [] }) {
     setVideoCaption('');
     setVideoModal(false);
   };
-    const renderList = () => (
+
+  const renderList = () => (
     <View style={{ flex: isTablet ? 0.42 : 1 }}>
       <Text style={[styles.title, { color: theme.text }]}>Чаты</Text>
       <TextInput
@@ -142,7 +232,9 @@ export function ChatsScreen({ theme, isTablet, posts = [] }) {
         ) : (
           list.map((c) => {
             const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
-            const preview = last ? (last.isVideo ? '🎬 Видеосообщение' : last.text) : c.lastMsg;
+            const preview = last
+              ? (last.isVideo ? '🎬 Видеосообщение' : last.sharedPost ? `📎 ${last.sharedPost.type || 'Публикация'}` : last.text)
+              : c.lastMsg;
             return (
               <TouchableOpacity
                 key={c.id}
@@ -188,7 +280,6 @@ export function ChatsScreen({ theme, isTablet, posts = [] }) {
             </TouchableOpacity>
           ) : null}
 
-          {/* Нажатие на профиль в шапке чата открывает страницу пользователя */}
           <TouchableOpacity
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
             onPress={() => setViewingUser(currentChat.username || currentChat.name)}
@@ -207,24 +298,13 @@ export function ChatsScreen({ theme, isTablet, posts = [] }) {
 
         <ScrollView style={{ flex: 1, paddingVertical: 10 }}>
           {(msgs[activeId] || []).map((m) => (
-            <View
+            <MessageBubble
               key={m.id}
-              style={[styles.bubble, { alignSelf: m.me ? 'flex-end' : 'flex-start', backgroundColor: m.me ? theme.primary : theme.card }]}
-            >
-              {m.isVideo ? (
-                <TouchableOpacity
-                  style={styles.videoMsgBox}
-                  onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${m.videoTitle}`)}
-                >
-                  <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '900' }}>▶</Text>
-                  <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }}>{m.videoTitle}</Text>
-                  <Text style={{ color: '#DBEAFE', fontSize: 11 }}>HD • Нажмите для просмотра</Text>
-                </TouchableOpacity>
-              ) : (
-                <Text style={{ color: m.me ? '#FFF' : theme.text, fontSize: 14 }}>{m.text}</Text>
-              )}
-              <Text style={{ color: m.me ? '#DBEAFE' : theme.textSec, fontSize: 10, alignSelf: 'flex-end', marginTop: 4 }}>{m.time}</Text>
-            </View>
+              theme={theme}
+              message={m}
+              chatId={activeId}
+              onToggleMessageReaction={onToggleMessageReaction}
+            />
           ))}
         </ScrollView>
 
@@ -286,11 +366,10 @@ export function ChatsScreen({ theme, isTablet, posts = [] }) {
         renderList()
       )}
 
-      {/* ШТОРКА ДЕЙСТВИЙ ПО ДОЛГОМУ НАЖАТИЮ НА ЧАТ (КАК В TELEGRAM) */}
       <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
         <View style={styles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuChat(null)} />
-                    {menuChat ? (
+          {menuChat ? (
             <View style={[styles.tgSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 12 }}>{menuChat.name}</Text>
 
@@ -358,6 +437,7 @@ const styles = StyleSheet.create({
   modalCard: { padding: 20, borderRadius: 18, borderWidth: 1 },
   presetBtn: { padding: 12, borderRadius: 12, alignItems: 'center', marginBottom: 6 },
   actionBtn: { padding: 13, borderRadius: 12, alignItems: 'center' },
+  reactionPanel: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 6, padding: 6, borderRadius: 16, borderWidth: 1 },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   tgSheet: { padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
   tgAction: { padding: 14, borderRadius: 14, marginBottom: 8 },
