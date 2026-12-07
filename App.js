@@ -4,7 +4,6 @@ import {
   useWindowDimensions, SafeAreaView, Modal, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
@@ -81,7 +80,7 @@ export default function App() {
             />
           ) : null}
           <TouchableOpacity
-            style={{ borderRadius: 14, overflow: 'hidden' }}
+            style={[styles.btn, { backgroundColor: theme.primary }]}
             onPress={() => {
               if (!codeSent) {
                 setCodeSent(true);
@@ -91,14 +90,7 @@ export default function App() {
               }
             }}
           >
-            <LinearGradient
-              colors={theme.gradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.btn}
-            >
-              <Text style={styles.btnText}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
-            </LinearGradient>
+            <Text style={styles.btnText}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -249,7 +241,7 @@ export default function App() {
         )}
       </View>
 
-      {/* Floating bar с градиентом */}
+      {/* Floating bar */}
       <View style={styles.floatingWrap} pointerEvents="box-none">
         <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           {tabs.slice(0, 2).map((t) => {
@@ -269,14 +261,9 @@ export default function App() {
           })}
 
           <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
-            <LinearGradient
-              colors={theme.gradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.plusBtn}
-            >
+            <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
               <Ionicons name="add" size={28} color="#FFF" />
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
 
           {tabs.slice(2).map((t) => {
@@ -334,17 +321,10 @@ export default function App() {
                 <Text style={{ color: theme.text, fontWeight: '600' }}>Закрыть</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }}
+                style={[styles.btn, { flex: 1, backgroundColor: theme.primary }]}
                 onPress={publish}
               >
-                <LinearGradient
-                  colors={theme.gradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.btn}
-                >
-                  <Text style={styles.btnText}>Опубликовать</Text>
-                </LinearGradient>
+                <Text style={styles.btnText}>Опубликовать</Text>
               </TouchableOpacity>
             </View>
           </View>
