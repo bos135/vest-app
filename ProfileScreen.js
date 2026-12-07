@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
 import NftCard from './NftCard';
