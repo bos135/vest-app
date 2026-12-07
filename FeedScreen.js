@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, ScrollView as RNScrollView
+  KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
@@ -74,7 +74,7 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
 }
 
 // ---------- Просмотр истории ----------
-function StoryViewer({ theme, story, onClose }) {
+function StoryViewer({ story, onClose }) {
   const [progress, setProgress] = useState(0);
   const timer = useRef(null);
 
@@ -119,7 +119,7 @@ function StoryViewer({ theme, story, onClose }) {
   );
 }
 
-// ---------- Карточка поста/рилса с реакциями ----------
+// ---------- Бейджи реакций ----------
 function ReactionBadges({ reactions, theme }) {
   if (!reactions) return null;
   const entries = Object.entries(reactions).filter(([k, v]) => k !== 'me' && v > 0);
@@ -135,6 +135,103 @@ function ReactionBadges({ reactions, theme }) {
   );
 }
 
+// ---------- Карточка поста ----------
+function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const handleTap = useDoubleTap(() => onTogglePostReaction(post.id, '❤️'));
+
+  return (
+    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <TouchableOpacity onPress={onOpenUser} style={styles.authorHeader}>
+        <View style={[styles.miniAvatar, { backgroundColor: post.color }]}>
+          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 12 }}>{post.author[0].toUpperCase()}</Text>
+        </View>
+        <Text style={{ color: theme.text, fontWeight: '800' }}>@{post.author}</Text>
+        <Text style={{ color: theme.textSec, fontSize: 12 }}> • {post.type}</Text>
+      </TouchableOpacity>
+
+      <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
+        <View style={[styles.media, { backgroundColor: post.color }]}>
+          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>[{post.type}]</Text>
+        </View>
+      </Pressable>
+      <Text style={{ color: theme.text, marginBottom: 12, fontSize: 15 }}>{post.caption}</Text>
+
+      <View style={styles.actionsRow}>
+        <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={() => onTogglePostLike(post.id)}>
+          <Text style={{ color: post.liked ? '#EF4444' : theme.text, fontWeight: '700' }}>{post.liked ? '❤️' : '🤍'} {post.likes}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={onOpenComments}>
+          <Text style={{ color: theme.text, fontWeight: '700' }}>💬 {count}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={() => setPickerOpen((v) => !v)}>
+          <Text style={{ color: theme.text, fontWeight: '700' }}>😊</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={onOpenShare}>
+          <Text style={{ color: theme.primary, fontWeight: '700' }}>➤ Отправить</Text>
+        </TouchableOpacity>
+      </View>
+
+      <ReactionBadges theme={theme} reactions={post.reactions} />
+
+      {pickerOpen ? (
+        <View style={[styles.reactionPanel, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          {QUICK_EMOJIS.map((e) => (
+            <TouchableOpacity key={e} onPress={() => { onTogglePostReaction(post.id, e); setPickerOpen(false); }} style={{ padding: 6 }}>
+              <Text style={{ fontSize: 22 }}>{e}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// ---------- Карточка рилса ----------
+function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const handleTap = useDoubleTap(() => onToggleReelReaction(reel.id, '❤️'));
+
+  return (
+    <View style={[styles.reel, { backgroundColor: reel.bg }]}>
+      <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
+        <TouchableOpacity onPress={onOpenUser}>
+          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 17 }}>{reel.author} ›</Text>
+        </TouchableOpacity>
+        <Text style={{ color: '#FFF', marginVertical: 6, fontSize: 15 }}>{reel.title}</Text>
+        <Text style={{ color: '#CBD5E1', fontSize: 12 }}>Просмотров: {reel.views}</Text>
+      </Pressable>
+
+      <View style={styles.actionsRow}>
+        <TouchableOpacity style={styles.reelBtn} onPress={() => onToggleReelLike(reel.id)}>
+          <Text style={styles.reelBtnText}>{reel.liked ? '❤️' : '🤍'} {reel.likes}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.reelBtn} onPress={onOpenComments}>
+          <Text style={styles.reelBtnText}>💬 {count}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.reelBtn} onPress={() => setPickerOpen((v) => !v)}>
+          <Text style={styles.reelBtnText}>😊</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.reelBtn} onPress={onOpenShare}>
+          <Text style={styles.reelBtnText}>➤ Отправить</Text>
+        </TouchableOpacity>
+      </View>
+
+      <ReactionBadges theme={theme} reactions={reel.reactions} />
+
+      {pickerOpen ? (
+        <View style={[styles.reactionPanel, { backgroundColor: 'rgba(0,0,0,0.75)', borderColor: theme.border }]}>
+          {QUICK_EMOJIS.map((e) => (
+            <TouchableOpacity key={e} onPress={() => { onToggleReelReaction(reel.id, e); setPickerOpen(false); }} style={{ padding: 6 }}>
+              <Text style={{ fontSize: 22 }}>{e}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+  }
+// ---------- Главный компонент ----------
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -153,7 +250,6 @@ export default function FeedScreen({
   const [commentText, setCommentText] = useState('');
   const [shareItem, setShareItem] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
-  const [reactionPickerId, setReactionPickerId] = useState(null);
   const [activeStory, setActiveStory] = useState(null);
 
   const sendComment = () => {
@@ -238,7 +334,7 @@ export default function FeedScreen({
         </ScrollView>
       )}
 
-      <StoryViewer theme={theme} story={activeStory} onClose={() => setActiveStory(null)} />
+      <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
       {/* Шторка комментариев */}
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
@@ -251,4 +347,132 @@ export default function FeedScreen({
             <View style={[styles.igHeader, { borderBottomColor: theme.border }]}>
               <View style={{ width: 50 }} />
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>Комментарии</Text>
-              <TouchableOpacity onPress={() => setCommentItemId(null)} style={{
+              <TouchableOpacity onPress={() => setCommentItemId(null)} style={{ width: 50, alignItems: 'flex-end' }}>
+                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>Готово</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.igList} contentContainerStyle={{ paddingVertical: 12 }}>
+              {activeComments.map((c) => (
+                <View key={c.id} style={styles.igCommentRow}>
+                  <TouchableOpacity
+                    onPress={() => { setCommentItemId(null); setViewingUser(c.author); }}
+                    style={[styles.igAvatar, { backgroundColor: theme.primary }]}
+                  >
+                    <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>{c.author[0].toUpperCase()}</Text>
+                  </TouchableOpacity>
+                  <View style={{ flex: 1 }}>
+                    <TouchableOpacity onPress={() => { setCommentItemId(null); setViewingUser(c.author); }}>
+                      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>
+                        {c.author} <Text style={{ color: theme.textSec, fontWeight: '400', fontSize: 11 }}>{c.time}</Text>
+                      </Text>
+                    </TouchableOpacity>
+                    <Text style={{ color: theme.text, fontSize: 14, marginTop: 3 }}>{c.text}</Text>
+                    <TouchableOpacity onPress={() => setCommentText(`@${c.author} `)} style={{ marginTop: 5 }}>
+                      <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '700' }}>Ответить</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <TouchableOpacity onPress={() => toggleCommentLike(c.id)} style={{ alignItems: 'center', paddingLeft: 8 }}>
+                    <Text style={{ fontSize: 14 }}>{c.liked ? '❤️' : '🤍'}</Text>
+                    {c.likes > 0 ? <Text style={{ color: theme.textSec, fontSize: 11 }}>{c.likes}</Text> : null}
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </ScrollView>
+
+            <View style={[styles.emojiBar, { borderTopColor: theme.border }]}>
+              {QUICK_EMOJIS.map((em) => (
+                <TouchableOpacity key={em} onPress={() => setCommentText(commentText + em)}>
+                  <Text style={{ fontSize: 22 }}>{em}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={[styles.igInputBar, { borderTopColor: theme.border }]}>
+              <View style={[styles.igAvatarSmall, { backgroundColor: theme.accent }]}>
+                <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>V</Text>
+              </View>
+              <TextInput
+                value={commentText}
+                onChangeText={setCommentText}
+                placeholder="Добавьте комментарий..."
+                placeholderTextColor={theme.textSec}
+                style={[styles.igInput, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+              />
+              {commentText.trim().length > 0 ? (
+                <TouchableOpacity style={[styles.igSendBtn, { backgroundColor: theme.primary }]} onPress={sendComment}>
+                  <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 16 }}>↑</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Модалка выбора чата для отправки */}
+      <Modal visible={shareItem !== null} transparent animationType="fade">
+        <View style={styles.modalBg}>
+          <View style={[styles.shareCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 10 }}>Отправить в чат:</Text>
+            {[{ id: 'c1', name: 'Избранное' }, { id: 'c2', name: 'VIP Клуб Vest' }, { id: 'c3', name: 'Алексей (Дизайн)' }].map((chat) => (
+              <TouchableOpacity
+                key={chat.id}
+                style={[styles.cItem, { backgroundColor: theme.card }]}
+                onPress={() => {
+                  onShareToChat(chat.id, shareItem);
+                  setShareItem(null);
+                }}
+              >
+                <Text style={{ color: theme.text, fontWeight: '700' }}>➤ {chat.name}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity style={{ marginTop: 8, alignItems: 'center' }} onPress={() => setShareItem(null)}>
+              <Text style={{ color: theme.textSec }}>Отмена</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <UserProfileModal
+        username={viewingUser}
+        theme={theme}
+        posts={posts}
+        onClose={() => setViewingUser(null)}
+        onMessageUser={(handle) => onShareToChat('c1', { type: 'Диалог', title: `Чат с ${handle}` })}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingHorizontal: 16 },
+  topHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
+  brand: { fontSize: 24, fontWeight: '900' },
+  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16 },
+  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+  authorHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  miniAvatar: { width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 8 },
+  media: { height: 150, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginVertical: 6 },
+  reel: { height: 260, borderRadius: 18, padding: 18, justifyContent: 'space-between', marginBottom: 14 },
+  actionsRow: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
+  postBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  reelBtn: { backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  reelBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
+  reactionPanel: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 10, padding: 6, borderRadius: 16, borderWidth: 1 },
+  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  igSheet: { height: '76%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
+  dragHandleWrap: { alignItems: 'center', paddingTop: 10, paddingBottom: 4 },
+  dragHandle: { width: 40, height: 4, borderRadius: 2, opacity: 0.4 },
+  igHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  igList: { flex: 1, paddingHorizontal: 16 },
+  igCommentRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 18 },
+  igAvatar: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  igAvatarSmall: { width: 32, height: 32, borderRadius: 16, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
+  emojiBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 8, borderTopWidth: 1 },
+  igInputBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1 },
+  igInput: { flex: 1, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, fontSize: 14 },
+  igSendBtn: { width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
+  shareCard: { padding: 20, borderRadius: 20, borderWidth: 1 },
+  cItem: { padding: 12, borderRadius: 12, marginBottom: 8 },
+});
