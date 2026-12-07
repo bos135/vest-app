@@ -4,6 +4,8 @@ import {
   useWindowDimensions, SafeAreaView, Modal, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
@@ -26,7 +28,6 @@ export default function App() {
   const [reels, setReels] = useState(INITIAL_REELS);
   const [nfts, setNfts] = useState(INITIAL_NFTS);
 
-  // ---- Чаты и сообщения (подняты из ChatsScreen) ----
   const [chats, setChats] = useState(() =>
     INITIAL_CHATS.map((c, idx) => ({
       ...c,
@@ -44,7 +45,6 @@ export default function App() {
     c3: [{ id: '3', text: 'Привет! Как дела с приложением?', time: 'Вчера', me: false }],
   });
 
-  // ---- Истории ----
   const [stories, setStories] = useState([]);
 
   const addStory = (story) => {
@@ -63,14 +63,25 @@ export default function App() {
       <SafeAreaView style={[styles.center, { backgroundColor: theme.bg }]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <View style={[styles.authBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.logo, { color: theme.primary }]}>VEST</Text>
-          <Text style={[styles.sub, { color: theme.textSec }]}>Вход по номеру телефона (РФ без блокировок)</Text>
-          <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+          <Text style={[styles.logo, { color: theme.text }]}>Vest</Text>
+          <Text style={{ color: theme.accent, fontSize: 14, textAlign: 'center', marginBottom: 4 }}>✨</Text>
+          <Text style={[styles.sub, { color: theme.textSec }]}>Вход по номеру телефона</Text>
+          <TextInput
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+          />
           {codeSent ? (
-            <TextInput placeholder="Код из SMS (1234)" placeholderTextColor={theme.textSec} keyboardType="number-pad" style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TextInput
+              placeholder="Код из SMS (1234)"
+              placeholderTextColor={theme.textSec}
+              keyboardType="number-pad"
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+            />
           ) : null}
           <TouchableOpacity
-            style={[styles.btn, { backgroundColor: theme.primary }]}
+            style={{ borderRadius: 14, overflow: 'hidden' }}
             onPress={() => {
               if (!codeSent) {
                 setCodeSent(true);
@@ -80,14 +91,20 @@ export default function App() {
               }
             }}
           >
-            <Text style={styles.btnText}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
+            <LinearGradient
+              colors={theme.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.btn}
+            >
+              <Text style={styles.btnText}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
   }
 
-  // ---- Лайки (как было) ----
   const togglePostLike = (id) => {
     setPosts(posts.map((p) => (p.id === id ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 } : p)));
   };
@@ -96,7 +113,6 @@ export default function App() {
     setReels(reels.map((r) => (r.id === id ? { ...r, liked: !r.liked, likes: r.liked ? r.likes - 1 : r.likes + 1 } : r)));
   };
 
-  // ---- Реакции эмодзи (Задача 3) ----
   const applyReaction = (reactions, emoji) => {
     const next = { ...(reactions || {}) };
     const current = next.me;
@@ -145,9 +161,7 @@ export default function App() {
     });
   };
 
-  // ---- Отправка поста/рилса в чат (Задача 1) ----
   const handleShareToChat = (chatId, item) => {
-    // Если чата нет — создаём
     setChats((prev) => {
       if (prev.find((c) => c.id === chatId)) return prev;
       return [
@@ -195,6 +209,12 @@ export default function App() {
     setCreateModal(false);
   };
 
+  const tabs = [
+    { key: 'feed', label: 'Лента', icon: 'home', iconOutline: 'home-outline' },
+    { key: 'chats', label: 'Чаты', icon: 'chatbubbles', iconOutline: 'chatbubbles-outline' },
+    { key: 'profile', label: 'Профиль', icon: 'person', iconOutline: 'person-outline' },
+  ];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -229,44 +249,102 @@ export default function App() {
         )}
       </View>
 
+      {/* Floating bar с градиентом */}
       <View style={styles.floatingWrap} pointerEvents="box-none">
         <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <TouchableOpacity onPress={() => setTab('feed')} style={styles.navBtn}>
-            <Text style={{ color: tab === 'feed' ? theme.primary : theme.textSec, fontWeight: '800', fontSize: 14 }}>Лента</Text>
+          {tabs.slice(0, 2).map((t) => {
+            const active = tab === t.key;
+            return (
+              <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
+                <Ionicons
+                  name={active ? t.icon : t.iconOutline}
+                  size={22}
+                  color={active ? theme.primary : theme.textSec}
+                />
+                <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+
+          <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
+            <LinearGradient
+              colors={theme.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.plusBtn}
+            >
+              <Ionicons name="add" size={28} color="#FFF" />
+            </LinearGradient>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => setTab('chats')} style={styles.navBtn}>
-            <Text style={{ color: tab === 'chats' ? theme.primary : theme.textSec, fontWeight: '800', fontSize: 14 }}>Чаты</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => setCreateModal(true)} style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-            <Text style={{ color: '#FFF', fontSize: 26, fontWeight: '600', lineHeight: 28 }}>+</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => setTab('profile')} style={styles.navBtn}>
-            <Text style={{ color: tab === 'profile' ? theme.primary : theme.textSec, fontWeight: '800', fontSize: 14 }}>Профиль</Text>
-          </TouchableOpacity>
+          {tabs.slice(2).map((t) => {
+            const active = tab === t.key;
+            return (
+              <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
+                <Ionicons
+                  name={active ? t.icon : t.iconOutline}
+                  size={22}
+                  color={active ? theme.primary : theme.textSec}
+                />
+                <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
+      {/* Модалка «Новая публикация» */}
       <Modal visible={createModal} transparent animationType="fade">
         <View style={styles.modalBg}>
           <View style={[styles.authBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.logo, { color: theme.text, fontSize: 20 }]}>Новая публикация</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, justifyContent: 'center' }}>
-              {['Фото', 'Видео', 'Рилс'].map((t) => (
-                <TouchableOpacity key={t} onPress={() => setPostType(t)} style={[styles.pill, { backgroundColor: postType === t ? theme.primary : theme.card }]}>
-                  <Text style={{ color: postType === t ? '#FFF' : theme.text, fontWeight: '600' }}>{t}</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>Новая публикация</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, justifyContent: 'center' }}>
+              {[
+                { k: 'Фото', icon: 'image-outline' },
+                { k: 'Видео', icon: 'videocam-outline' },
+                { k: 'Рилс', icon: 'film-outline' },
+              ].map((t) => (
+                <TouchableOpacity
+                  key={t.k}
+                  onPress={() => setPostType(t.k)}
+                  style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
+                >
+                  <Ionicons name={t.icon} size={14} color={postType === t.k ? '#FFF' : theme.text} />
+                  <Text style={{ color: postType === t.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <TextInput value={postText} onChangeText={setPostText} placeholder={`Опишите ваш ${postType}...`} placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TextInput
+              value={postText}
+              onChangeText={setPostText}
+              placeholder={`Опишите ваш ${postType.toLowerCase()}...`}
+              placeholderTextColor={theme.textSec}
+              multiline
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border, minHeight: 90, textAlignVertical: 'top' }]}
+            />
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: theme.card }]} onPress={() => setCreateModal(false)}>
-                <Text style={{ color: theme.text }}>Закрыть</Text>
+              <TouchableOpacity
+                style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
+                onPress={() => setCreateModal(false)}
+              >
+                <Text style={{ color: theme.text, fontWeight: '600' }}>Закрыть</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: theme.primary }]} onPress={publish}>
-                <Text style={styles.btnText}>Опубликовать</Text>
+              <TouchableOpacity
+                style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }}
+                onPress={publish}
+              >
+                <LinearGradient
+                  colors={theme.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.btn}
+                >
+                  <Text style={styles.btnText}>Опубликовать</Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
           </View>
@@ -278,20 +356,34 @@ export default function App() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  authBox: { width: '100%', maxWidth: 400, padding: 20, borderRadius: 20, borderWidth: 1 },
-  logo: { fontSize: 28, fontWeight: '900', textAlign: 'center', marginBottom: 6 },
-  sub: { fontSize: 13, textAlign: 'center', marginBottom: 16 },
-  input: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
-  btn: { padding: 14, borderRadius: 12, alignItems: 'center' },
-  btnText: { color: '#FFF', fontWeight: '700' },
-  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16 },
+  authBox: { width: '100%', maxWidth: 400, padding: 22, borderRadius: 24, borderWidth: 1 },
+  logo: { fontSize: 34, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
+  sub: { fontSize: 13, textAlign: 'center', marginBottom: 18, marginTop: 4 },
+  input: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12, fontSize: 15 },
+  btn: { paddingVertical: 15, borderRadius: 14, alignItems: 'center' },
+  btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  outlineBtn: { paddingVertical: 14, borderRadius: 14, alignItems: 'center', borderWidth: 1 },
+  typePill: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16,
+  },
+  modalTitle: { fontSize: 19, fontWeight: '800', textAlign: 'center', marginBottom: 14 },
   floatingWrap: { position: 'absolute', bottom: 18, left: 0, right: 0, alignItems: 'center', paddingHorizontal: 16 },
   floatingBar: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    width: '100%', maxWidth: 420, height: 62, borderRadius: 31, borderWidth: 1, paddingHorizontal: 22,
-    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, elevation: 8,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
+    width: '100%', maxWidth: 420, height: 68, borderRadius: 34, borderWidth: 1, paddingHorizontal: 14,
+    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
   },
-  navBtn: { paddingVertical: 8, paddingHorizontal: 6 },
-  plusBtn: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center' },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  navBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
+  plusWrap: {
+    width: 54, height: 54, borderRadius: 27,
+    marginTop: -20,
+    shadowColor: '#3B82F6', shadowOpacity: 0.5, shadowRadius: 10, elevation: 10,
+  },
+  plusBtn: {
+    width: 54, height: 54, borderRadius: 27,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: 20 },
 });
