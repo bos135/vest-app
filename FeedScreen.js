@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert
+  KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
@@ -22,8 +22,41 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
-// ---------- Ряд историй ----------
+// ---------- Большое сердце при двойном тапе ----------
+function HeartBurst({ trigger }) {
+  const scale = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+
+  React.useEffect(() => {
+    if (!trigger) return;
+    scale.setValue(0);
+    opacity.setValue(1);
+    Animated.parallel([
+      Animated.spring(scale, { toValue: 1.2, friction: 4, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 0, duration: 650, delay: 250, useNativeDriver: true }),
+    ]).start();
+  }, [trigger]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0, left: 0, right: 0, bottom: 0,
+        justifyContent: 'center', alignItems: 'center',
+        opacity,
+        transform: [{ scale }],
+      }}
+    >
+      <Text style={{ fontSize: 90 }}>❤️</Text>
+    </Animated.View>
+  );
+}
+
+// ---------- Ряд историй (сворачиваемый) ----------
 function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
+  const [collapsed, setCollapsed] = useState(false);
+
   const pickFromGallery = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -49,26 +82,37 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
   };
 
   return (
-    <View style={{ paddingVertical: 12 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 14 }}>
-        <TouchableOpacity onPress={pickFromGallery} style={{ alignItems: 'center', width: 72 }}>
-          <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: theme.border, justifyContent: 'center', alignItems: 'center' }}>
-            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: theme.card, justifyContent: 'center', alignItems: 'center' }}>
-              <Text style={{ fontSize: 22, color: theme.text }}>+</Text>
-            </View>
-          </View>
-          <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6 }} numberOfLines={1}>Ваша история</Text>
+    <View style={{ paddingVertical: collapsed ? 6 : 12, borderBottomWidth: 1, borderBottomColor: theme.border }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginBottom: collapsed ? 0 : 8 }}>
+        <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13, letterSpacing: 0.5 }}>ИСТОРИИ</Text>
+        <TouchableOpacity onPress={() => setCollapsed((v) => !v)} hitSlop={10} style={{ padding: 4 }}>
+          <Text style={{ color: theme.textSec, fontWeight: '800', fontSize: 14 }}>
+            {collapsed ? 'Показать ▾' : 'Свернуть ▴'}
+          </Text>
         </TouchableOpacity>
+      </View>
 
-        {stories.map((s) => (
-          <TouchableOpacity key={s.id} onPress={() => onOpenStory(s)} style={{ alignItems: 'center', width: 72 }}>
-            <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: theme.primary, padding: 3 }}>
-              <Image source={{ uri: s.uri }} style={{ width: 56, height: 56, borderRadius: 28 }} />
+      {!collapsed ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 14 }}>
+          <TouchableOpacity onPress={pickFromGallery} style={{ alignItems: 'center', width: 72 }}>
+            <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: theme.border, justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: theme.card, justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 22, color: theme.text }}>+</Text>
+              </View>
             </View>
-            <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6 }} numberOfLines={1}>{s.author || 'Вы'}</Text>
+            <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6 }} numberOfLines={1}>Ваша история</Text>
           </TouchableOpacity>
-        ))}
-      </ScrollView>
+
+          {stories.map((s) => (
+            <TouchableOpacity key={s.id} onPress={() => onOpenStory(s)} style={{ alignItems: 'center', width: 72 }}>
+              <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: theme.primary, padding: 3 }}>
+                <Image source={{ uri: s.uri }} style={{ width: 56, height: 56, borderRadius: 28 }} />
+              </View>
+              <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6 }} numberOfLines={1}>{s.author || 'Вы'}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      ) : null}
     </View>
   );
 }
@@ -135,10 +179,18 @@ function ReactionBadges({ reactions, theme }) {
   );
 }
 
-// ---------- Карточка поста ----------
+// ---------- Карточка поста (двойной тап = лайк, без 😊) ----------
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const handleTap = useDoubleTap(() => onTogglePostReaction(post.id, '❤️'));
+  const [burstKey, setBurstKey] = useState(0);
+
+  const handleDouble = useCallback(() => {
+    // Двойной тап ставит лайк (как в Instagram). Снять — только кнопкой 🤍/❤️
+    if (!post.liked) onTogglePostLike(post.id);
+    setBurstKey((k) => k + 1);
+  }, [post.id, post.liked, onTogglePostLike]);
+
+  const handleTap = useDoubleTap(handleDouble);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -153,6 +205,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
         <View style={[styles.media, { backgroundColor: post.color }]}>
           <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>[{post.type}]</Text>
+          <HeartBurst trigger={burstKey} />
         </View>
       </Pressable>
       <Text style={{ color: theme.text, marginBottom: 12, fontSize: 15 }}>{post.caption}</Text>
@@ -163,9 +216,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
         <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={onOpenComments}>
           <Text style={{ color: theme.text, fontWeight: '700' }}>💬 {count}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={() => setPickerOpen((v) => !v)}>
-          <Text style={{ color: theme.text, fontWeight: '700' }}>😊</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.postBtn, { backgroundColor: theme.card }]} onPress={onOpenShare}>
           <Text style={{ color: theme.primary, fontWeight: '700' }}>➤ Отправить</Text>
@@ -187,10 +237,17 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
   );
 }
 
-// ---------- Карточка рилса ----------
+// ---------- Карточка рилса (двойной тап = лайк, без 😊) ----------
 function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const handleTap = useDoubleTap(() => onToggleReelReaction(reel.id, '❤️'));
+  const [burstKey, setBurstKey] = useState(0);
+
+  const handleDouble = useCallback(() => {
+    if (!reel.liked) onToggleReelLike(reel.id);
+    setBurstKey((k) => k + 1);
+  }, [reel.id, reel.liked, onToggleReelLike]);
+
+  const handleTap = useDoubleTap(handleDouble);
 
   return (
     <View style={[styles.reel, { backgroundColor: reel.bg }]}>
@@ -200,6 +257,7 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
         </TouchableOpacity>
         <Text style={{ color: '#FFF', marginVertical: 6, fontSize: 15 }}>{reel.title}</Text>
         <Text style={{ color: '#CBD5E1', fontSize: 12 }}>Просмотров: {reel.views}</Text>
+        <HeartBurst trigger={burstKey} />
       </Pressable>
 
       <View style={styles.actionsRow}>
@@ -208,9 +266,6 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
         </TouchableOpacity>
         <TouchableOpacity style={styles.reelBtn} onPress={onOpenComments}>
           <Text style={styles.reelBtnText}>💬 {count}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.reelBtn} onPress={() => setPickerOpen((v) => !v)}>
-          <Text style={styles.reelBtnText}>😊</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.reelBtn} onPress={onOpenShare}>
           <Text style={styles.reelBtnText}>➤ Отправить</Text>
@@ -229,8 +284,8 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
         </View>
       ) : null}
     </View>
-  );
-  }
+  );  
+}
 // ---------- Главный компонент ----------
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
@@ -452,8 +507,8 @@ const styles = StyleSheet.create({
   card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
   authorHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   miniAvatar: { width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 8 },
-  media: { height: 150, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginVertical: 6 },
-  reel: { height: 260, borderRadius: 18, padding: 18, justifyContent: 'space-between', marginBottom: 14 },
+  media: { height: 150, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginVertical: 6, overflow: 'hidden' },
+  reel: { height: 260, borderRadius: 18, padding: 18, justifyContent: 'space-between', marginBottom: 14, overflow: 'hidden' },
   actionsRow: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
   postBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   reelBtn: { backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
