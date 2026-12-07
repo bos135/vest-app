@@ -1,6 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet, Pressable } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import UserProfileModal from './UserProfileModal';
 
@@ -59,11 +58,6 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
     ? Object.entries(message.reactions).filter(([k, v]) => k !== 'me' && v > 0)
     : [];
 
-  const BubbleWrap = message.me ? LinearGradient : View;
-  const bubbleWrapProps = message.me
-    ? { colors: theme.gradient, start: { x: 0, y: 0 }, end: { x: 1, y: 1 } }
-    : {};
-
   return (
     <View style={{ marginBottom: 8 }}>
       <Pressable
@@ -72,12 +66,11 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
         delayLongPress={280}
         style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '82%' }]}
       >
-        <BubbleWrap
-          {...bubbleWrapProps}
+        <View
           style={[
             styles.bubble,
             message.me
-              ? { borderTopRightRadius: 6 }
+              ? { backgroundColor: theme.primary, borderTopRightRadius: 6 }
               : { backgroundColor: theme.card, borderTopLeftRadius: 6 },
           ]}
         >
@@ -99,7 +92,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
             <Text style={{ color: message.me ? 'rgba(255,255,255,0.75)' : theme.textSec, fontSize: 10 }}>{message.time}</Text>
             {message.me ? <Ionicons name="checkmark-done" size={12} color="rgba(255,255,255,0.8)" /> : null}
           </View>
-        </BubbleWrap>
+        </View>
       </Pressable>
 
       {reactionsEntries.length > 0 ? (
@@ -132,7 +125,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
       ) : null}
     </View>
   );
-}
+                        }
 export function ChatsScreen({
   theme, isTablet, posts = [],
   chats, setChats,
@@ -248,9 +241,9 @@ export function ChatsScreen({
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         {foundUsers.map((u) => (
           <TouchableOpacity key={u.id} onPress={() => openUserChat(u)} style={[styles.chatRow, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
-            <LinearGradient colors={theme.gradient} style={styles.avatar}>
+            <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
               <Text style={{ color: '#FFF', fontWeight: '800' }}>{u.name[0]}</Text>
-            </LinearGradient>
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.text, fontWeight: '700' }}>{u.name}</Text>
               <Text style={{ color: theme.primary, fontSize: 13 }}>{u.username}</Text>
@@ -279,15 +272,9 @@ export function ChatsScreen({
                 delayLongPress={250}
                 style={[styles.chatRow, { backgroundColor: c.id === activeId ? theme.card : theme.surface, borderColor: c.isNft ? theme.accent : theme.border }]}
               >
-                {c.isNft ? (
-                  <LinearGradient colors={[theme.accent, theme.primary]} style={styles.avatar}>
-                    <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
-                  </LinearGradient>
-                ) : (
-                  <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
-                    <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
-                  </View>
-                )}
+                <View style={[styles.avatar, { backgroundColor: c.isNft ? theme.accent : theme.primary }]}>
+                  <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
+                </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.rowBetween}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}>
@@ -329,9 +316,9 @@ export function ChatsScreen({
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
             onPress={() => setViewingUser(currentChat.username || currentChat.name)}
           >
-            <LinearGradient colors={currentChat.isNft ? [theme.accent, theme.primary] : theme.gradient} style={styles.avatarSmall}>
+            <View style={[styles.avatarSmall, { backgroundColor: currentChat.isNft ? theme.accent : theme.primary }]}>
               <Text style={{ color: '#FFF', fontWeight: '700' }}>{currentChat.name[0]}</Text>
-            </LinearGradient>
+            </View>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{currentChat.name}</Text>
@@ -377,10 +364,8 @@ export function ChatsScreen({
               style={{ flex: 1, color: theme.text, fontSize: 14 }}
             />
           </View>
-          <TouchableOpacity style={{ borderRadius: 22, overflow: 'hidden' }} onPress={send}>
-            <LinearGradient colors={theme.gradient} style={styles.sendBtn}>
-              <Ionicons name="send" size={18} color="#FFF" />
-            </LinearGradient>
+          <TouchableOpacity style={[styles.sendBtn, { backgroundColor: theme.primary }]} onPress={send}>
+            <Ionicons name="send" size={18} color="#FFF" />
           </TouchableOpacity>
         </View>
 
@@ -408,10 +393,8 @@ export function ChatsScreen({
                 <TouchableOpacity style={[styles.actionBtn, { flex: 1, backgroundColor: theme.card }]} onPress={() => setVideoModal(false)}>
                   <Text style={{ color: theme.text }}>Отмена</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }} onPress={() => sendVideo()}>
-                  <LinearGradient colors={theme.gradient} style={styles.actionBtn}>
-                    <Text style={{ color: '#FFF', fontWeight: '700' }}>Отправить</Text>
-                  </LinearGradient>
+                <TouchableOpacity style={[styles.actionBtn, { flex: 1, backgroundColor: theme.primary }]} onPress={() => sendVideo()}>
+                  <Text style={{ color: '#FFF', fontWeight: '700' }}>Отправить</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -518,6 +501,6 @@ const styles = StyleSheet.create({
   actionBtn: { padding: 13, borderRadius: 12, alignItems: 'center' },
   reactionPanel: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 6, padding: 6, borderRadius: 16, borderWidth: 1 },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-    tgSheet: { padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
+  tgSheet: { padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
   tgAction: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, marginBottom: 8 },
 });
