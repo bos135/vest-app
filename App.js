@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert
+  useWindowDimensions, SafeAreaView, Modal, Alert, ActivityIndicator
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
@@ -13,6 +14,8 @@ import FeedScreen from './FeedScreen';
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
+
+  const [fontsLoaded] = useFonts({ ...Ionicons.font });
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
@@ -57,13 +60,20 @@ export default function App() {
   const [postText, setPostText] = useState('');
   const [postType, setPostType] = useState('Фото');
 
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.bg, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
   if (!isLoggedIn) {
     return (
       <SafeAreaView style={[styles.center, { backgroundColor: theme.bg }]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <View style={[styles.authBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.logo, { color: theme.text }]}>Vest</Text>
-          <Text style={{ color: theme.accent, fontSize: 14, textAlign: 'center', marginBottom: 4 }}>✨</Text>
           <Text style={[styles.sub, { color: theme.textSec }]}>Вход по номеру телефона</Text>
           <TextInput
             value={phone}
@@ -206,7 +216,6 @@ export default function App() {
     { key: 'chats', label: 'Чаты', icon: 'chatbubbles', iconOutline: 'chatbubbles-outline' },
     { key: 'profile', label: 'Профиль', icon: 'person', iconOutline: 'person-outline' },
   ];
-
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
