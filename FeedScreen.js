@@ -175,8 +175,7 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-}
-
+                   }
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -266,10 +265,8 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280} style={{ flex: 1 }}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.3)' }]} />
 
-        {/* Двойной тап - сердце */}
         <HeartBurst trigger={burstKey} />
 
-        {/* Информация снизу слева */}
         <View style={{ position: 'absolute', left: 16, right: 80, bottom: 40 }}>
           <TouchableOpacity onPress={onOpenUser} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
             <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' }}>
@@ -283,7 +280,6 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
           </View>
         </View>
 
-        {/* Кнопки справа (TikTok-стиль) */}
         <View style={{ position: 'absolute', right: 12, bottom: 50, alignItems: 'center', gap: 20 }}>
           <TouchableOpacity style={styles.tiktokBtn} onPress={() => onToggleReelLike(reel.id)}>
             <Text style={{ fontSize: 30 }}>{reel.liked ? '❤️' : '🤍'}</Text>
@@ -299,7 +295,6 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
           </TouchableOpacity>
         </View>
 
-        {/* Эмодзи-реакции */}
         {pickerOpen ? (
           <View style={[styles.reactionPanel, { backgroundColor: 'rgba(0,0,0,0.85)', borderColor: theme.border, position: 'absolute', bottom: 100, left: 16, right: 16 }]}>
             {QUICK_EMOJIS.map((e) => (
@@ -315,7 +310,6 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
     </View>
   );
 }
-
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -338,9 +332,9 @@ export default function FeedScreen({
   const [activeStory, setActiveStory] = useState(null);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [reelTab, setReelTab] = useState('foryou');
-const reelData = reelTab === 'friends'
-  ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
-  : reels;
+  const reelData = reelTab === 'friends'
+    ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
+    : reels;
 
   const sendComment = () => {
     if (!commentText.trim() || !commentItemId) return;
@@ -379,9 +373,9 @@ const reelData = reelTab === 'friends'
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {feedMode === 'reels' ? (
-        // ===== TIKTOK-РЕЖИМ: ПОЛНОЭКРАННАЯ ВЕРТИКАЛЬНАЯ ЛЕНТА =====
+        // ===== TIKTOK-РЕЖИМ =====
         <View style={{ flex: 1, backgroundColor: '#000' }}>
-                    {/* Верхняя панель рилсов */}
+          {/* Верхняя панель рилсов */}
           <View style={{ position: 'absolute', top: 50, left: 0, right: 0, zIndex: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 }}>
             <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
               <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '700' }}>‹</Text>
@@ -399,42 +393,51 @@ const reelData = reelTab === 'friends'
             </TouchableOpacity>
           </View>
 
-          <FlatList
-            data={reels}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item, index }) => {
-              const count = (commentsMap[item.id] || []).length;
-              return (
-                <ReelCard
-                  theme={theme}
-                  reel={item}
-                  count={count}
-                  height={SCREEN_HEIGHT}
-                  onToggleReelLike={onToggleReelLike}
-                  onToggleReelReaction={onToggleReelReaction}
-                  onOpenComments={() => setCommentItemId(item.id)}
-                  onOpenShare={() => setShareItem({ id: item.id, title: item.title, type: 'Рилс', author: item.author, color: item.bg })}
-                  onOpenUser={() => setViewingUser(item.author)}
-                />
-              );
-            }}
-            pagingEnabled
-            showsVerticalScrollIndicator={false}
-            snapToInterval={SCREEN_HEIGHT}
-            snapToAlignment="start"
-            decelerationRate="fast"
-            onViewableItemsChanged={onViewableItemsChanged}
-            viewabilityConfig={viewabilityConfig}
-            getItemLayout={(data, index) => ({
-              length: SCREEN_HEIGHT,
-              offset: SCREEN_HEIGHT * index,
-              index,
-            })}
-          />
+          {reelData.length === 0 ? (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+              <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '700', marginBottom: 8 }}>Пока нет рилсов от друзей</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, textAlign: 'center' }}>
+                Подпишитесь на авторов, чтобы видеть их рилсы здесь
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              data={reelData}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => {
+                const count = (commentsMap[item.id] || []).length;
+                return (
+                  <ReelCard
+                    theme={theme}
+                    reel={item}
+                    count={count}
+                    height={SCREEN_HEIGHT}
+                    onToggleReelLike={onToggleReelLike}
+                    onToggleReelReaction={onToggleReelReaction}
+                    onOpenComments={() => setCommentItemId(item.id)}
+                    onOpenShare={() => setShareItem({ id: item.id, title: item.title, type: 'Рилс', author: item.author, color: item.bg })}
+                    onOpenUser={() => setViewingUser(item.author)}
+                  />
+                );
+              }}
+              pagingEnabled
+              showsVerticalScrollIndicator={false}
+              snapToInterval={SCREEN_HEIGHT}
+              snapToAlignment="start"
+              decelerationRate="fast"
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={viewabilityConfig}
+              getItemLayout={(data, index) => ({
+                length: SCREEN_HEIGHT,
+                offset: SCREEN_HEIGHT * index,
+                index,
+              })}
+            />
+          )}
 
           {/* Индикатор текущего рилса */}
           <View style={{ position: 'absolute', top: 90, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 4, zIndex: 10 }}>
-            {reels.map((r, i) => (
+            {reelData.map((r, i) => (
               <View
                 key={r.id}
                 style={{
@@ -450,7 +453,7 @@ const reelData = reelTab === 'friends'
       ) : (
         // ===== РЕЖИМ ПОСТОВ =====
         <View style={{ flex: 1 }}>
-          {/* Шапка: логотип по центру, иконки по краям */}
+          {/* Шапка */}
           <View style={[styles.topHeader, { borderBottomColor: theme.border }]}>
             <View style={{ flex: 1, alignItems: 'flex-start' }}>
               <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -512,7 +515,6 @@ const reelData = reelTab === 'friends'
 
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
-      {/* Шторка комментариев */}
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
@@ -588,7 +590,6 @@ const reelData = reelTab === 'friends'
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Модалка выбора чата для отправки */}
       <Modal visible={shareItem !== null} transparent animationType="fade">
         <View style={styles.modalBg}>
           <View style={[styles.shareCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -663,14 +664,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 14, marginBottom: 12, padding: 8,
     borderRadius: 16, borderWidth: 1,
   },
-  reel: {
-    height: 420, borderRadius: 20, marginBottom: 16, overflow: 'hidden',
-  },
-  tiktokBtn: {
-    alignItems: 'center',
-    gap: 4,
-    padding: 6,
-  },
+  tiktokBtn: { alignItems: 'center', gap: 4, padding: 6 },
   tiktokBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
 
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
