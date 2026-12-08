@@ -1,7 +1,8 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated
+  KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated,
+  FlatList, useWindowDimensions
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
@@ -247,7 +248,8 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
   );
 }
 
-function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
+// ---------- Полноэкранный рилс (TikTok-стиль) ----------
+function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -259,51 +261,56 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
   const handleTap = useDoubleTap(handleDouble);
 
   return (
-    <View style={[styles.reel, { backgroundColor: reel.bg }]}>
+    <View style={{ width: '100%', height, backgroundColor: reel.bg }}>
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280} style={{ flex: 1 }}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.3)' }]} />
 
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, paddingRight: 60 }}>
-            <TouchableOpacity onPress={onOpenUser} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 17 }}>{reel.author} ›</Text>
-            </TouchableOpacity>
-            <Text style={{ color: '#FFF', marginTop: 8, fontSize: 15, fontWeight: '600' }}>{reel.title}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
-              <Text style={{ color: '#CBD5E1', fontSize: 12 }}>👁 {reel.views}</Text>
+        {/* Двойной тап - сердце */}
+        <HeartBurst trigger={burstKey} />
+
+        {/* Информация снизу слева */}
+        <View style={{ position: 'absolute', left: 16, right: 80, bottom: 40 }}>
+          <TouchableOpacity onPress={onOpenUser} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+            <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 15 }}>{reel.author.replace('@', '')[0].toUpperCase()}</Text>
             </View>
+            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{reel.author} ›</Text>
+          </TouchableOpacity>
+          <Text style={{ color: '#FFF', fontSize: 15, fontWeight: '600', marginBottom: 6 }}>{reel.title}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Text style={{ color: '#CBD5E1', fontSize: 12 }}>👁 {reel.views}</Text>
           </View>
         </View>
 
-        <View style={styles.reelSideActions}>
-          <TouchableOpacity style={styles.reelSideBtn} onPress={() => onToggleReelLike(reel.id)}>
-            <Text style={{ fontSize: 24 }}>{reel.liked ? '❤️' : '🤍'}</Text>
-            <Text style={styles.reelSideText}>{reel.likes}</Text>
+        {/* Кнопки справа (TikTok-стиль) */}
+        <View style={{ position: 'absolute', right: 12, bottom: 50, alignItems: 'center', gap: 20 }}>
+          <TouchableOpacity style={styles.tiktokBtn} onPress={() => onToggleReelLike(reel.id)}>
+            <Text style={{ fontSize: 30 }}>{reel.liked ? '❤️' : '🤍'}</Text>
+            <Text style={styles.tiktokBtnText}>{reel.likes}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.reelSideBtn} onPress={onOpenComments}>
-            <Text style={{ fontSize: 22 }}>💬</Text>
-            <Text style={styles.reelSideText}>{count}</Text>
+          <TouchableOpacity style={styles.tiktokBtn} onPress={onOpenComments}>
+            <Text style={{ fontSize: 28 }}>💬</Text>
+            <Text style={styles.tiktokBtnText}>{count}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.reelSideBtn} onPress={onOpenShare}>
-            <Text style={{ fontSize: 22 }}>➤</Text>
-            <Text style={styles.reelSideText}>Отпр.</Text>
+          <TouchableOpacity style={styles.tiktokBtn} onPress={onOpenShare}>
+            <Text style={{ fontSize: 28 }}>➤</Text>
+            <Text style={styles.tiktokBtnText}>Отпр.</Text>
           </TouchableOpacity>
         </View>
 
-        <HeartBurst trigger={burstKey} />
+        {/* Эмодзи-реакции */}
+        {pickerOpen ? (
+          <View style={[styles.reactionPanel, { backgroundColor: 'rgba(0,0,0,0.85)', borderColor: theme.border, position: 'absolute', bottom: 100, left: 16, right: 16 }]}>
+            {QUICK_EMOJIS.map((e) => (
+              <TouchableOpacity key={e} onPress={() => { onToggleReelReaction(reel.id, e); setPickerOpen(false); }} style={{ padding: 6 }}>
+                <Text style={{ fontSize: 22 }}>{e}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
       </Pressable>
 
       <ReactionBadges theme={theme} reactions={reel.reactions} />
-
-      {pickerOpen ? (
-        <View style={[styles.reactionPanel, { backgroundColor: 'rgba(0,0,0,0.85)', borderColor: theme.border, position: 'absolute', bottom: 16, left: 16, right: 16 }]}>
-          {QUICK_EMOJIS.map((e) => (
-            <TouchableOpacity key={e} onPress={() => { onToggleReelReaction(reel.id, e); setPickerOpen(false); }} style={{ padding: 6 }}>
-              <Text style={{ fontSize: 22 }}>{e}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -313,6 +320,7 @@ export default function FeedScreen({
   onTogglePostLike, onToggleReelLike, onShareToChat,
   stories = [], onAddStory, onTogglePostReaction, onToggleReelReaction,
 }) {
+  const { height: SCREEN_HEIGHT } = useWindowDimensions();
   const [commentsMap, setCommentsMap] = useState({
     '1': [
       { id: 'c1', author: 'anna_ton', text: 'Очень стильный дизайн, лучше чем в инсте!', time: '5 мин', likes: 4, liked: true },
@@ -327,6 +335,7 @@ export default function FeedScreen({
   const [shareItem, setShareItem] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
   const [activeStory, setActiveStory] = useState(null);
+  const [activeReelIndex, setActiveReelIndex] = useState(0);
 
   const sendComment = () => {
     if (!commentText.trim() || !commentItemId) return;
@@ -354,89 +363,144 @@ export default function FeedScreen({
 
   const activeComments = commentItemId ? commentsMap[commentItemId] || [] : [];
 
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setActiveReelIndex(viewableItems[0].index || 0);
+    }
+  }).current;
+
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      {/* Шапка: логотип по центру, иконки по краям */}
-      <View style={[styles.topHeader, { borderBottomColor: theme.border }]}>
-        <View style={{ flex: 1, alignItems: 'flex-start' }}>
-          <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
-            <Text style={{ fontSize: 17 }}>🔍</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[styles.brand, { color: theme.text }]}>Vest</Text>
-        </View>
-
-        <View style={{ flex: 1, alignItems: 'flex-end' }}>
-          <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
-            <Text style={{ fontSize: 17 }}>🔔</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Переключатель Посты / Рилсы */}
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
-        <TouchableOpacity
-          onPress={() => setFeedMode('posts')}
-          style={[styles.modePill, { backgroundColor: feedMode === 'posts' ? theme.primary : theme.card }]}
-        >
-          <Text style={{ fontSize: 13 }}>▦</Text>
-          <Text style={{ color: feedMode === 'posts' ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>Посты</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setFeedMode('reels')}
-          style={[styles.modePill, { backgroundColor: feedMode === 'reels' ? theme.primary : theme.card }]}
-        >
-          <Text style={{ fontSize: 13 }}>🎞</Text>
-          <Text style={{ color: feedMode === 'reels' ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>Рилсы</Text>
-        </TouchableOpacity>
-      </View>
-
-      <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
-
       {feedMode === 'reels' ? (
-        <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 12, paddingBottom: 110 }}>
-          {reels.map((r) => {
-            const count = (commentsMap[r.id] || []).length;
-            return (
-              <ReelCard
+        // ===== TIKTOK-РЕЖИМ: ПОЛНОЭКРАННАЯ ВЕРТИКАЛЬНАЯ ЛЕНТА =====
+        <View style={{ flex: 1, backgroundColor: '#000' }}>
+          {/* Верхняя панель рилсов */}
+          <View style={{ position: 'absolute', top: 50, left: 0, right: 0, zIndex: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 }}>
+            <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
+              <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '700' }}>‹</Text>
+            </TouchableOpacity>
+            <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '800' }}>Рилсы</Text>
+            <TouchableOpacity style={{ padding: 8 }}>
+              <Text style={{ color: '#FFF', fontSize: 18 }}>🔍</Text>
+            </TouchableOpacity>
+          </View>
+
+          <FlatList
+            data={reels}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item, index }) => {
+              const count = (commentsMap[item.id] || []).length;
+              return (
+                <ReelCard
+                  theme={theme}
+                  reel={item}
+                  count={count}
+                  height={SCREEN_HEIGHT}
+                  onToggleReelLike={onToggleReelLike}
+                  onToggleReelReaction={onToggleReelReaction}
+                  onOpenComments={() => setCommentItemId(item.id)}
+                  onOpenShare={() => setShareItem({ id: item.id, title: item.title, type: 'Рилс', author: item.author, color: item.bg })}
+                  onOpenUser={() => setViewingUser(item.author)}
+                />
+              );
+            }}
+            pagingEnabled
+            showsVerticalScrollIndicator={false}
+            snapToInterval={SCREEN_HEIGHT}
+            snapToAlignment="start"
+            decelerationRate="fast"
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={viewabilityConfig}
+            getItemLayout={(data, index) => ({
+              length: SCREEN_HEIGHT,
+              offset: SCREEN_HEIGHT * index,
+              index,
+            })}
+          />
+
+          {/* Индикатор текущего рилса */}
+          <View style={{ position: 'absolute', top: 90, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 4, zIndex: 10 }}>
+            {reels.map((r, i) => (
+              <View
                 key={r.id}
-                theme={theme}
-                reel={r}
-                count={count}
-                onToggleReelLike={onToggleReelLike}
-                onToggleReelReaction={onToggleReelReaction}
-                onOpenComments={() => setCommentItemId(r.id)}
-                onOpenShare={() => setShareItem({ id: r.id, title: r.title, type: 'Рилс', author: r.author, color: r.bg })}
-                onOpenUser={() => setViewingUser(r.author)}
+                style={{
+                  width: i === activeReelIndex ? 16 : 6,
+                  height: 6,
+                  borderRadius: 3,
+                  backgroundColor: i === activeReelIndex ? '#FFF' : 'rgba(255,255,255,0.4)',
+                }}
               />
-            );
-          })}
-        </ScrollView>
+            ))}
+          </View>
+        </View>
       ) : (
-        <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 12, paddingBottom: 110 }}>
-          {posts.map((p) => {
-            const count = (commentsMap[p.id] || []).length;
-            return (
-              <PostCard
-                key={p.id}
-                theme={theme}
-                post={p}
-                count={count}
-                onTogglePostLike={onTogglePostLike}
-                onTogglePostReaction={onTogglePostReaction}
-                onOpenComments={() => setCommentItemId(p.id)}
-                onOpenShare={() => setShareItem({ id: p.id, title: p.caption, type: p.type, author: p.author, color: p.color })}
-                onOpenUser={() => setViewingUser(p.author)}
-              />
-            );
-          })}
-        </ScrollView>
+        // ===== РЕЖИМ ПОСТОВ =====
+        <View style={{ flex: 1 }}>
+          {/* Шапка: логотип по центру, иконки по краям */}
+          <View style={[styles.topHeader, { borderBottomColor: theme.border }]}>
+            <View style={{ flex: 1, alignItems: 'flex-start' }}>
+              <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <Text style={{ fontSize: 17 }}>🔍</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={[styles.brand, { color: theme.text }]}>Vest</Text>
+            </View>
+
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <Text style={{ fontSize: 17 }}>🔔</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Переключатель Посты / Рилсы */}
+          <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
+            <TouchableOpacity
+              onPress={() => setFeedMode('posts')}
+              style={[styles.modePill, { backgroundColor: feedMode === 'posts' ? theme.primary : theme.card }]}
+            >
+              <Text style={{ fontSize: 13 }}>▦</Text>
+              <Text style={{ color: feedMode === 'posts' ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>Посты</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setFeedMode('reels')}
+              style={[styles.modePill, { backgroundColor: feedMode === 'reels' ? theme.primary : theme.card }]}
+            >
+              <Text style={{ fontSize: 13 }}>🎞</Text>
+              <Text style={{ color: feedMode === 'reels' ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>Рилсы</Text>
+            </TouchableOpacity>
+          </View>
+
+          <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
+
+          <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 12, paddingBottom: 110 }}>
+            {posts.map((p) => {
+              const count = (commentsMap[p.id] || []).length;
+              return (
+                <PostCard
+                  key={p.id}
+                  theme={theme}
+                  post={p}
+                  count={count}
+                  onTogglePostLike={onTogglePostLike}
+                  onTogglePostReaction={onTogglePostReaction}
+                  onOpenComments={() => setCommentItemId(p.id)}
+                  onOpenShare={() => setShareItem({ id: p.id, title: p.caption, type: p.type, author: p.author, color: p.color })}
+                  onOpenUser={() => setViewingUser(p.author)}
+                />
+              );
+            })}
+          </ScrollView>
+        </View>
       )}
 
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
+      {/* Шторка комментариев */}
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
@@ -512,6 +576,7 @@ export default function FeedScreen({
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Модалка выбора чата для отправки */}
       <Modal visible={shareItem !== null} transparent animationType="fade">
         <View style={styles.modalBg}>
           <View style={[styles.shareCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -588,19 +653,13 @@ const styles = StyleSheet.create({
   },
   reel: {
     height: 420, borderRadius: 20, marginBottom: 16, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
   },
-  reelSideActions: {
-    position: 'absolute', right: 12, bottom: 20, gap: 18, alignItems: 'center',
+  tiktokBtn: {
+    alignItems: 'center',
+    gap: 4,
+    padding: 6,
   },
-  reelSideBtn: {
-    alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    paddingVertical: 8, paddingHorizontal: 8, borderRadius: 24,
-    minWidth: 48,
-  },
-  reelSideText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  tiktokBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
 
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   igSheet: { height: '76%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
