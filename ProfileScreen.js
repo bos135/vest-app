@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
 import NftCard from './NftCard';
+import NftDetailModal from './NftDetailModal';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
 
@@ -22,6 +23,9 @@ const MY_FOLLOWING = [
   { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
 ];
 
+const EMOJI_CHOICES = ['🎁', '🌹', '🧸', '💖', '🐉', '☁️', '🚀', '💎', '🔥', '⭐', '🎨', '🏆', '🦄', '🌟', '💫'];
+const ANIMATION_CHOICES = ['pulse', 'float', 'glow', 'spin', 'shake'];
+
 export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogout, posts, reels, nfts, onAddNft }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
@@ -29,8 +33,10 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
   const [topupModal, setTopupModal] = useState(false);
 
   const [profileTab, setProfileTab] = useState('shop');
+  const [nftFilter, setNftFilter] = useState('gifts');
   const [vsdBalance, setVsdBalance] = useState(1200);
-  const [ownedIds, setOwnedIds] = useState([]);
+  const [selectedNft, setSelectedNft] = useState(null);
+  const [detailVisible, setDetailVisible] = useState(false);
 
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
@@ -43,11 +49,20 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
 
   const [nftTitle, setNftTitle] = useState('');
   const [nftPrice, setNftPrice] = useState('');
-  const [nftStyle, setNftStyle] = useState('gold');
+  const [nftEmoji, setNftEmoji] = useState('🎁');
+  const [nftAnimation, setNftAnimation] = useState('pulse');
+  const [nftIsGift, setNftIsGift] = useState(true);
 
+  const currentUser = '@vest_creator';
+
+  // ===== Логика NFT =====
   const handleBuyNft = (item) => {
-    if (ownedIds.includes(item.id)) {
-      Alert.alert('Уже куплено', 'Этот NFT уже в вашей коллекции.');
+    if (item.owner === currentUser) {
+      Alert.alert('Это ваш NFT', 'Вы уже владеете этим NFT.');
+      return;
+    }
+    if (!item.forSale) {
+      Alert.alert('Не на продаже', 'Этот NFT не выставлен на продажу.');
       return;
     }
     if (vsdBalance < item.priceVsd) {
@@ -56,8 +71,53 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       return;
     }
     setVsdBalance(vsdBalance - item.priceVsd);
-    setOwnedIds([...ownedIds, item.id]);
-    Alert.alert('Поздравляем!', 'Вы купили ' + item.title + ' за ' + item.priceVsd + ' VSD!');
+    // Обновляем NFT: owner = текущий, forSale = false
+    onAddNft && onAddNft({
+      ...item,
+      owner: currentUser,
+      forSale: false,
+    });
+    Alert.alert('Поздравляем!', `Вы купили ${item.title} за ⭐ ${item.priceVsd} VSD!`);
+  };
+
+  const handleListForSale = (item) => {
+    if (item.owner !== currentUser) {
+      Alert.alert('Нет прав', 'Только владелец может выставить NFT на продажу.');
+      return;
+    }
+    Alert.prompt
+      ? Alert.prompt(
+          'Выставить на продажу',
+          `Введите цену в VSD (текущая: ${item.priceVsd})`,
+          (value) => {
+            const price = parseInt(value, 10);
+            if (price && price > 0) {
+              onAddNft && onAddNft({ ...item, priceVsd: price, forSale: true });
+              Alert.alert('Готово', `${item.title} выставлен за ⭐ ${price} VSD`);
+            }
+          },
+          'plain-text',
+          String(item.priceVsd)
+        )
+      : (() => {
+          const newPrice = item.priceVsd;
+          onAddNft && onAddNft({ ...item, priceVsd: newPrice, forSale: true });
+          Alert.alert('Готово', `${item.title} выставлен на продажу`);
+        })();
+  };
+
+  const handleRemoveFromSale = (item) => {
+    if (item.owner !== currentUser) {
+      Alert.alert('Нет прав', 'Только владелец может снять NFT с продажи.');
+      return;
+    }
+    onAddNft && onAddNft({ ...item, forSale: false });
+    Alert.alert('Готово', `${item.title} снят с продажи`);
+  };
+
+  const handleOpenNft = (item) => {
+    setSelectedNft(item);
+    setDetailVisible(true);
   };
 
   const handleReleaseNft = () => {
@@ -66,20 +126,41 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       Alert.alert('Ошибка', 'Введите название и цену в VSD');
       return;
     }
+    if (nftIsGift && currentUser !== '@vest_creator') {
+      Alert.alert('Нет прав', 'Только создатель Vest может выпускать подарки.');
+      return;
+    }
     onAddNft({
       id: Date.now().toString(),
       title: nftTitle,
-      emoji: '💎',
+      emoji: nftEmoji,
+      animation: nftAnimation,
       priceVsd: priceNum,
-      supply: '1 / 50',
-      desc: 'Эксклюзив от создателя Vest',
-      styleType: nftStyle,
+      supply: nftIsGift ? '1 / 100' : '1 / 50',
+      desc: nftIsGift ? 'Подарок от Vest' : 'Эксклюзивный NFT',
+      isGift: nftIsGift,
+      forSale: true,
+      creator: currentUser,
+      owner: currentUser,
     });
     setNftTitle('');
     setNftPrice('');
+    setNftEmoji('🎁');
+    setNftAnimation('pulse');
+    setNftIsGift(true);
     setNftModal(false);
     setProfileTab('shop');
+    setNftFilter(nftIsGift ? 'gifts' : 'nfts');
   };
+
+  // Фильтрация NFT
+  const filteredNfts = (() => {
+    if (nftFilter === 'gifts') return nfts.filter((n) => n.isGift);
+    if (nftFilter === 'nfts') return nfts.filter((n) => !n.isGift);
+    if (nftFilter === 'mine') return nfts.filter((n) => n.owner === currentUser);
+    if (nftFilter === 'forsale') return nfts.filter((n) => n.forSale);
+    return nfts;
+  })();
 
   if (settingsOpen) {
     return (
@@ -151,16 +232,15 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
           </TouchableOpacity>
           <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary, flex: 1 }]} onPress={() => setNftModal(true)}>
             <Text style={{ fontSize: 15, color: '#FFF' }}>+</Text>
-            <Text style={{ color: '#FFF', fontWeight: '800', marginLeft: 4 }}>Выпустить NFT</Text>
+            <Text style={{ color: '#FFF', fontWeight: '800', marginLeft: 4 }}>Создать NFT</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Табы */}
+      {/* Табы профиля */}
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 14, marginBottom: 12 }}>
         {[
-          { k: 'shop', l: 'Магазин', icon: '🏪' },
-          { k: 'my_nft', l: `Мои (${ownedIds.length})`, icon: '🖼' },
+          { k: 'shop', l: 'NFT Маркет', icon: '🛒' },
           { k: 'posts', l: 'Посты', icon: '▦' },
         ].map((t) => (
           <TouchableOpacity
@@ -175,16 +255,44 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       </View>
 
       {profileTab === 'shop' ? (
-        <View style={styles.grid}>
-          {nfts.map((n) => (
-            <NftCard key={n.id} item={n} theme={theme} owned={ownedIds.includes(n.id)} onBuy={() => handleBuyNft(n)} />
-          ))}
-        </View>
-      ) : profileTab === 'my_nft' ? (
-        <View style={styles.grid}>
-          {nfts.filter((n) => ownedIds.includes(n.id)).map((n) => (
-            <NftCard key={n.id} item={n} theme={theme} owned={true} onBuy={() => {}} />
-          ))}
+        <View>
+          {/* Фильтры маркета */}
+          <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+            {[
+              { k: 'gifts', l: '🎁 Подарки' },
+              { k: 'nfts', l: '🎨 NFT' },
+              { k: 'mine', l: '👤 Мои' },
+              { k: 'forsale', l: '📤 На продаже' },
+            ].map((f) => (
+              <TouchableOpacity
+                key={f.k}
+                onPress={() => setNftFilter(f.k)}
+                style={[styles.filterPill, { backgroundColor: nftFilter === f.k ? theme.primary : theme.card }]}
+              >
+                <Text style={{ color: nftFilter === f.k ? '#FFF' : theme.text, fontWeight: '700', fontSize: 12 }}>{f.l}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Сетка NFT */}
+          {filteredNfts.length === 0 ? (
+            <View style={{ alignItems: 'center', padding: 30 }}>
+              <Text style={{ color: theme.textSec, fontSize: 14 }}>Здесь пока пусто</Text>
+            </View>
+          ) : (
+            <View style={styles.grid}>
+              {filteredNfts.map((n) => (
+                <NftCard
+                  key={n.id}
+                  item={n}
+                  theme={theme}
+                  currentUser={currentUser}
+                  onOpen={handleOpenNft}
+                  onBuy={handleBuyNft}
+                />
+              ))}
+            </View>
+          )}
         </View>
       ) : (
         posts.map((p) => (
@@ -197,7 +305,6 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
           </View>
         ))
       )}
-
       {/* Модалка подписчики/подписки */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
         <View style={styles.sheetBg}>
@@ -269,27 +376,96 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
         </View>
       </Modal>
 
-      {/* Выпуск NFT */}
+      {/* Создание NFT */}
       <Modal visible={nftModal} transparent animationType="fade">
         <View style={styles.modalBg}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <ScrollView style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border, maxHeight: '85%' }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <Text style={[styles.cardTitle, { color: theme.text }]}>Выпустить NFT</Text>
+              <Text style={[styles.cardTitle, { color: theme.text }]}>Создать NFT</Text>
               <TouchableOpacity onPress={() => setNftModal(false)}>
                 <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
-            <TextInput value={nftTitle} onChangeText={setNftTitle} placeholder="Название NFT" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
-            <TextInput value={nftPrice} onChangeText={setNftPrice} keyboardType="number-pad" placeholder="Цена в VSD (500)" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+
+            <TextInput
+              value={nftTitle}
+              onChangeText={setNftTitle}
+              placeholder="Название NFT"
+              placeholderTextColor={theme.textSec}
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+            />
+            <TextInput
+              value={nftPrice}
+              onChangeText={setNftPrice}
+              keyboardType="number-pad"
+              placeholder="Цена в VSD (500)"
+              placeholderTextColor={theme.textSec}
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+            />
+
+            {/* Выбор эмодзи */}
+            <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '700', marginBottom: 6 }}>ЭМОДЗИ</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {EMOJI_CHOICES.map((em) => (
+                <TouchableOpacity
+                  key={em}
+                  onPress={() => setNftEmoji(em)}
+                  style={{
+                    width: 42, height: 42, borderRadius: 12,
+                    justifyContent: 'center', alignItems: 'center',
+                    backgroundColor: nftEmoji === em ? theme.primary : theme.card,
+                  }}
+                >
+                  <Text style={{ fontSize: 22 }}>{em}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* Выбор анимации */}
+            <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '700', marginBottom: 6 }}>АНИМАЦИЯ</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {ANIMATION_CHOICES.map((anim) => (
+                <TouchableOpacity
+                  key={anim}
+                  onPress={() => setNftAnimation(anim)}
+                  style={{
+                    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10,
+                    backgroundColor: nftAnimation === anim ? theme.primary : theme.card,
+                  }}
+                >
+                  <Text style={{ color: nftAnimation === anim ? '#FFF' : theme.text, fontWeight: '700', fontSize: 12 }}>
+                    {anim}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* Подарок? */}
+            <TouchableOpacity
+              onPress={() => setNftIsGift((v) => !v)}
+              style={{
+                flexDirection: 'row', alignItems: 'center', gap: 8,
+                padding: 12, borderRadius: 12, marginBottom: 14,
+                backgroundColor: nftIsGift ? '#F59E0B22' : theme.card,
+                borderWidth: 1, borderColor: nftIsGift ? '#F59E0B' : theme.border,
+              }}
+            >
+              <Text style={{ fontSize: 20 }}>{nftIsGift ? '✅' : '⬜'}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>Сделать подарком</Text>
+                <Text style={{ color: theme.textSec, fontSize: 11 }}>Подарки может создавать только создатель Vest</Text>
+              </View>
+            </TouchableOpacity>
+
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TouchableOpacity style={[styles.outlineBtn, { flex: 1, borderColor: theme.border }]} onPress={() => setNftModal(false)}>
                 <Text style={{ color: theme.text }}>Отмена</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary, flex: 1 }]} onPress={handleReleaseNft}>
-                <Text style={{ color: '#FFF', fontWeight: '800' }}>В магазин</Text>
+                <Text style={{ color: '#FFF', fontWeight: '800' }}>Создать</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
 
@@ -312,6 +488,17 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
         </View>
       </Modal>
 
+      <NftDetailModal
+        visible={detailVisible}
+        item={selectedNft}
+        theme={theme}
+        currentUser={currentUser}
+        onClose={() => setDetailVisible(false)}
+        onBuy={handleBuyNft}
+        onListForSale={handleListForSale}
+        onRemoveFromSale={handleRemoveFromSale}
+      />
+
       <UserProfileModal username={viewingUser} theme={theme} posts={posts} onClose={() => setViewingUser(null)} onMessageUser={() => setViewingUser(null)} />
     </ScrollView>
   );
@@ -333,6 +520,7 @@ const styles = StyleSheet.create({
   statItem: { alignItems: 'center' },
   statNum: { fontSize: 20, fontWeight: '900' },
   tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, paddingVertical: 10, borderRadius: 12, justifyContent: 'center' },
+  filterPill: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   card: { padding: 14, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
   cardTitle: { fontSize: 17, fontWeight: '800' },
