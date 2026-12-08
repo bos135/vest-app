@@ -175,7 +175,8 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-            }
+    }
+
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -308,7 +309,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
-  }
+        }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -382,7 +383,6 @@ export default function FeedScreen({
       {feedMode === 'reels' ? (
         // ===== TIKTOK-РЕЖИМ =====
         <View style={{ flex: 1, backgroundColor: '#000' }}>
-          {/* Верхняя панель рилсов */}
           <View style={{ position: 'absolute', top: 50, left: 0, right: 0, zIndex: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 }}>
             <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
               <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '700' }}>‹</Text>
@@ -442,7 +442,6 @@ export default function FeedScreen({
             />
           )}
 
-          {/* Индикатор текущего рилса */}
           <View style={{ position: 'absolute', top: 90, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 4, zIndex: 10 }}>
             {reelData.map((r, i) => (
               <View
@@ -497,8 +496,10 @@ export default function FeedScreen({
             </TouchableOpacity>
           </View>
 
+          {/* Истории — закреплены сверху, не скроллятся с постами */}
           <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
 
+          {/* Посты — скроллятся под историями */}
           <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 12, paddingBottom: 110 }}>
             {posts.map((p) => {
               const count = (commentsMap[p.id] || []).length;
