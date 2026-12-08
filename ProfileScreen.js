@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import NftCard from './NftCard';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
@@ -101,17 +100,17 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       {/* Верхняя строка */}
       <View style={styles.rowBetween}>
         <TouchableOpacity onPress={() => setSettingsOpen(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name={isPrivateAccount ? 'lock-closed' : 'at'} size={18} color={theme.text} />
+          <Text style={{ fontSize: 16 }}>{isPrivateAccount ? '🔒' : '@'}</Text>
           <Text style={[styles.title, { color: theme.text }]}>{userHandle.replace('@', '')}</Text>
         </TouchableOpacity>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TouchableOpacity onPress={() => setTopupModal(true)} style={[styles.vsdPill, { backgroundColor: '#F59E0B' }]}>
-            <Ionicons name="star" size={13} color="#FFF" />
+            <Text style={{ fontSize: 13 }}>⭐</Text>
             <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>{vsdBalance} VSD</Text>
-            <Ionicons name="add" size={14} color="#FFF" />
+            <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>+</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]} onPress={() => setSettingsOpen(true)}>
-            <Ionicons name="settings-outline" size={18} color={theme.text} />
+            <Text style={{ fontSize: 17 }}>⚙️</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -147,11 +146,11 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             style={[styles.outlineBtn, { borderColor: theme.border, flex: 1 }]}
             onPress={() => setEditModal(true)}
           >
-            <Ionicons name="create-outline" size={16} color={theme.text} />
+            <Text style={{ fontSize: 15 }}>✏️</Text>
             <Text style={{ color: theme.text, fontWeight: '600', marginLeft: 4 }}>Изменить</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary, flex: 1 }]} onPress={() => setNftModal(true)}>
-            <Ionicons name="add-circle-outline" size={16} color="#FFF" />
+            <Text style={{ fontSize: 15, color: '#FFF' }}>+</Text>
             <Text style={{ color: '#FFF', fontWeight: '800', marginLeft: 4 }}>Выпустить NFT</Text>
           </TouchableOpacity>
         </View>
@@ -160,16 +159,16 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
       {/* Табы */}
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 14, marginBottom: 12 }}>
         {[
-          { k: 'shop', l: 'Магазин', icon: 'storefront-outline' },
-          { k: 'my_nft', l: `Мои (${ownedIds.length})`, icon: 'albums-outline' },
-          { k: 'posts', l: 'Посты', icon: 'grid-outline' },
+          { k: 'shop', l: 'Магазин', icon: '🏪' },
+          { k: 'my_nft', l: `Мои (${ownedIds.length})`, icon: '🖼' },
+          { k: 'posts', l: 'Посты', icon: '▦' },
         ].map((t) => (
           <TouchableOpacity
             key={t.k}
             onPress={() => setProfileTab(t.k)}
             style={[styles.tabPill, { backgroundColor: profileTab === t.k ? theme.primary : theme.card }]}
           >
-            <Ionicons name={t.icon} size={14} color={profileTab === t.k ? '#FFF' : theme.textSec} />
+            <Text style={{ fontSize: 13 }}>{t.icon}</Text>
             <Text style={{ color: profileTab === t.k ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>{t.l}</Text>
           </TouchableOpacity>
         ))}
@@ -191,7 +190,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
         posts.map((p) => (
           <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-              <Ionicons name={p.type === 'Видео' ? 'videocam-outline' : 'image-outline'} size={13} color={theme.primary} />
+              <Text style={{ fontSize: 13 }}>{p.type === 'Видео' ? '🎬' : '🖼'}</Text>
               <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>{p.type}</Text>
             </View>
             <Text style={{ color: theme.text }}>{p.caption}</Text>
@@ -209,7 +208,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
                 {myListModal === 'followers' ? 'Подписчики' : hideFollowingList ? 'Подписки (скрыты)' : 'Подписки'}
               </Text>
               <TouchableOpacity onPress={() => setMyListModal(null)}>
-                <Ionicons name="close" size={22} color={theme.textSec} />
+                <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
             <ScrollView style={{ marginTop: 12 }}>
@@ -229,7 +228,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
                     <Text style={{ color: theme.text, fontWeight: '700' }}>{person.name}</Text>
                     <Text style={{ color: theme.textSec, fontSize: 12 }}>{'@' + person.handle}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={theme.textSec} />
+                  <Text style={{ color: theme.textSec, fontSize: 18 }}>›</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -244,7 +243,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>Пополнить VSD</Text>
               <TouchableOpacity onPress={() => setTopupModal(false)}>
-                <Ionicons name="close" size={22} color={theme.textSec} />
+                <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
             {VSD_PACKS.map((p) => (
@@ -257,7 +256,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
                 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Ionicons name="star" size={16} color="#F59E0B" />
+                  <Text style={{ fontSize: 16 }}>⭐</Text>
                   <Text style={{ color: '#F59E0B', fontWeight: '900' }}>{p.amount} VSD</Text>
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '700' }}>{p.rub}</Text>
@@ -277,7 +276,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>Выпустить NFT</Text>
               <TouchableOpacity onPress={() => setNftModal(false)}>
-                <Ionicons name="close" size={22} color={theme.textSec} />
+                <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
             <TextInput value={nftTitle} onChangeText={setNftTitle} placeholder="Название NFT" placeholderTextColor={theme.textSec} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
@@ -301,7 +300,7 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>Редактировать</Text>
               <TouchableOpacity onPress={() => setEditModal(false)}>
-                <Ionicons name="close" size={22} color={theme.textSec} />
+                <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
             <TextInput value={userName} onChangeText={setUserName} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
