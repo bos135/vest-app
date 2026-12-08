@@ -235,7 +235,13 @@ export default function App() {
           <ProfileScreen
             theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
             onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels} nfts={nfts}
-            onAddNft={(item) => setNfts([item, ...nfts])}
+            onAddNft={(item) => {
+  setNfts((prev) => {
+    const exists = prev.find((n) => n.id === item.id);
+    if (exists) return prev.map((n) => (n.id === item.id ? item : n));
+    return [item, ...prev];
+  });
+}}
           />
         )}
       </View>
