@@ -310,7 +310,7 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
       ) : null}
     </View>
   );
-            }
+}
 
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
@@ -368,9 +368,8 @@ export default function FeedScreen({
           </TouchableOpacity>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={[styles.brand, { color: theme.text }]}>Vest</Text>
-          <Text style={{ fontSize: 14, color: theme.accent }}>✨</Text>
         </View>
 
         <View style={{ flex: 1, alignItems: 'flex-end' }}>
