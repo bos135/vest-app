@@ -9,6 +9,7 @@ import UserProfileModal from './UserProfileModal';
 
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
 const STORY_DURATION = 5000;
+const FRIEND_AUTHORS = ['@vest_official'];
 
 function useDoubleTap(onDoubleTap) {
   const lastTap = useRef(0);
