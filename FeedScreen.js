@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
   KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated,
@@ -175,7 +175,7 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-                   }
+            }
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -248,7 +248,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
   );
 }
 
-// ---------- Полноэкранный рилс (TikTok-стиль) ----------
 function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -309,13 +308,21 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
-}
+  }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
   stories = [], onAddStory, onTogglePostReaction, onToggleReelReaction,
+  onReelsModeChange,
 }) {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
+
+  useEffect(() => {
+    if (onReelsModeChange) {
+      onReelsModeChange(feedMode === 'reels');
+    }
+  }, [feedMode, onReelsModeChange]);
+
   const [commentsMap, setCommentsMap] = useState({
     '1': [
       { id: 'c1', author: 'anna_ton', text: 'Очень стильный дизайн, лучше чем в инсте!', time: '5 мин', likes: 4, liked: true },
