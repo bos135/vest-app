@@ -25,6 +25,7 @@ export default function App() {
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [nfts, setNfts] = useState(INITIAL_NFTS);
+  const [hideBottomBar, setHideBottomBar] = useState(false);
 
   const [chats, setChats] = useState(() =>
     INITIAL_CHATS.map((c, idx) => ({
@@ -219,6 +220,7 @@ export default function App() {
             onAddStory={addStory}
             onTogglePostReaction={togglePostReaction}
             onToggleReelReaction={toggleReelReaction}
+            onReelsModeChange={setHideBottomBar}
           />
         )}
         {tab === 'chats' && (
@@ -238,40 +240,42 @@ export default function App() {
         )}
       </View>
 
-      {/* Floating bar */}
-      <View style={styles.floatingWrap} pointerEvents="box-none">
-        <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {tabs.slice(0, 2).map((t) => {
-            const active = tab === t.key;
-            return (
-              <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
-                <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
-                  {t.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+      {/* Floating bar — скрыт в режиме рилсов */}
+      {!hideBottomBar && (
+        <View style={styles.floatingWrap} pointerEvents="box-none">
+          <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            {tabs.slice(0, 2).map((t) => {
+              const active = tab === t.key;
+              return (
+                <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
+                  <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
+                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
+                    {t.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
 
-          <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
-            <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-              <Text style={{ color: '#FFF', fontSize: 28, fontWeight: '600', lineHeight: 30 }}>+</Text>
-            </View>
-          </TouchableOpacity>
+            <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
+              <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
+                <Text style={{ color: '#FFF', fontSize: 28, fontWeight: '600', lineHeight: 30 }}>+</Text>
+              </View>
+            </TouchableOpacity>
 
-          {tabs.slice(2).map((t) => {
-            const active = tab === t.key;
-            return (
-              <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
-                <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
-                  {t.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+            {tabs.slice(2).map((t) => {
+              const active = tab === t.key;
+              return (
+                <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
+                  <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
+                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
+                    {t.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
-      </View>
+      )}
 
       {/* Модалка «Новая публикация» */}
       <Modal visible={createModal} transparent animationType="fade">
