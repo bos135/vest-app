@@ -175,8 +175,7 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-    }
-
+        }
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -309,7 +308,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
-        }
+            }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -496,11 +495,9 @@ export default function FeedScreen({
             </TouchableOpacity>
           </View>
 
-          {/* Истории — закреплены сверху, не скроллятся с постами */}
-          <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
-
-          {/* Посты — скроллятся под историями */}
-          <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 12, paddingBottom: 110 }}>
+          {/* Посты + истории — скроллятся вместе, истории уезжают вверх как в Instagram */}
+          <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 0, paddingBottom: 110 }}>
+            <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
             {posts.map((p) => {
               const count = (commentsMap[p.id] || []).length;
               return (
