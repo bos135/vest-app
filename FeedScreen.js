@@ -337,6 +337,10 @@ export default function FeedScreen({
   const [viewingUser, setViewingUser] = useState(null);
   const [activeStory, setActiveStory] = useState(null);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
+  const [reelTab, setReelTab] = useState('foryou');
+const reelData = reelTab === 'friends'
+  ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
+  : reels;
 
   const sendComment = () => {
     if (!commentText.trim() || !commentItemId) return;
