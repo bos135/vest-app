@@ -381,12 +381,19 @@ const reelData = reelTab === 'friends'
       {feedMode === 'reels' ? (
         // ===== TIKTOK-РЕЖИМ: ПОЛНОЭКРАННАЯ ВЕРТИКАЛЬНАЯ ЛЕНТА =====
         <View style={{ flex: 1, backgroundColor: '#000' }}>
-          {/* Верхняя панель рилсов */}
+                    {/* Верхняя панель рилсов */}
           <View style={{ position: 'absolute', top: 50, left: 0, right: 0, zIndex: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 }}>
             <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
               <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '700' }}>‹</Text>
             </TouchableOpacity>
-            <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '800' }}>Рилсы</Text>
+            <View style={{ flexDirection: 'row', gap: 18 }}>
+              <TouchableOpacity onPress={() => setReelTab('foryou')}>
+                <Text style={{ color: reelTab === 'foryou' ? '#FFF' : 'rgba(255,255,255,0.55)', fontSize: 16, fontWeight: '800' }}>Для вас</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setReelTab('friends')}>
+                <Text style={{ color: reelTab === 'friends' ? '#FFF' : 'rgba(255,255,255,0.55)', fontSize: 16, fontWeight: '800' }}>Друзья</Text>
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity style={{ padding: 8 }}>
               <Text style={{ color: '#FFF', fontSize: 18 }}>🔍</Text>
             </TouchableOpacity>
