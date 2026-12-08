@@ -23,7 +23,6 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
-// ---------- Большое сердце при двойном тапе ----------
 function HeartBurst({ trigger }) {
   const scale = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(0)).current;
@@ -54,7 +53,6 @@ function HeartBurst({ trigger }) {
   );
 }
 
-// ---------- Ряд историй (сворачиваемый) ----------
 function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -119,7 +117,6 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
   );
 }
 
-// ---------- Просмотр истории ----------
 function StoryViewer({ story, onClose }) {
   const [progress, setProgress] = useState(0);
   const timer = useRef(null);
@@ -165,7 +162,6 @@ function StoryViewer({ story, onClose }) {
   );
 }
 
-// ---------- Бейджи реакций ----------
 function ReactionBadges({ reactions, theme }) {
   if (!reactions) return null;
   const entries = Object.entries(reactions).filter(([k, v]) => k !== 'me' && v > 0);
@@ -181,7 +177,6 @@ function ReactionBadges({ reactions, theme }) {
   );
 }
 
-// ---------- Карточка поста ----------
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -254,7 +249,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
   );
 }
 
-// ---------- Карточка рилса ----------
 function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -318,7 +312,6 @@ function ReelCard({ theme, reel, count, onToggleReelLike, onToggleReelReaction, 
   );
             }
 
-// ---------- Главный компонент ----------
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -367,16 +360,20 @@ export default function FeedScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      {/* Шапка */}
+      {/* Шапка: логотип по центру, иконки по краям */}
       <View style={[styles.topHeader, { borderBottomColor: theme.border }]}>
+        <View style={{ flex: 1, alignItems: 'flex-start' }}>
+          <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <Ionicons name="search-outline" size={19} color={theme.text} />
+          </TouchableOpacity>
+        </View>
+
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={[styles.brand, { color: theme.text }]}>Vest</Text>
           <Text style={{ fontSize: 14, color: theme.accent }}>✨</Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
-            <Ionicons name="search-outline" size={19} color={theme.text} />
-          </TouchableOpacity>
+
+        <View style={{ flex: 1, alignItems: 'flex-end' }}>
           <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <Ionicons name="notifications-outline" size={19} color={theme.text} />
           </TouchableOpacity>
@@ -445,7 +442,6 @@ export default function FeedScreen({
 
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
-      {/* Шторка комментариев */}
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
@@ -521,7 +517,6 @@ export default function FeedScreen({
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Модалка выбора чата для отправки */}
       <Modal visible={shareItem !== null} transparent animationType="fade">
         <View style={styles.modalBg}>
           <View style={[styles.shareCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
