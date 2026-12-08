@@ -4,7 +4,6 @@ import {
   useWindowDimensions, SafeAreaView, Modal, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
@@ -201,9 +200,9 @@ export default function App() {
   };
 
   const tabs = [
-    { key: 'feed', label: 'Лента', icon: 'home', iconOutline: 'home-outline' },
-    { key: 'chats', label: 'Чаты', icon: 'chatbubbles', iconOutline: 'chatbubbles-outline' },
-    { key: 'profile', label: 'Профиль', icon: 'person', iconOutline: 'person-outline' },
+    { key: 'feed', label: 'Лента', icon: '🏠', iconOutline: '🏠' },
+    { key: 'chats', label: 'Чаты', icon: '💬', iconOutline: '💬' },
+    { key: 'profile', label: 'Профиль', icon: '👤', iconOutline: '👤' },
   ];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -246,11 +245,7 @@ export default function App() {
             const active = tab === t.key;
             return (
               <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                <Ionicons
-                  name={active ? t.icon : t.iconOutline}
-                  size={22}
-                  color={active ? theme.primary : theme.textSec}
-                />
+                <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
                 <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
                   {t.label}
                 </Text>
@@ -260,7 +255,7 @@ export default function App() {
 
           <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
             <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-              <Ionicons name="add" size={28} color="#FFF" />
+              <Text style={{ color: '#FFF', fontSize: 28, fontWeight: '600', lineHeight: 30 }}>+</Text>
             </View>
           </TouchableOpacity>
 
@@ -268,11 +263,7 @@ export default function App() {
             const active = tab === t.key;
             return (
               <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                <Ionicons
-                  name={active ? t.icon : t.iconOutline}
-                  size={22}
-                  color={active ? theme.primary : theme.textSec}
-                />
+                <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
                 <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
                   {t.label}
                 </Text>
@@ -289,16 +280,16 @@ export default function App() {
             <Text style={[styles.modalTitle, { color: theme.text }]}>Новая публикация</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, justifyContent: 'center' }}>
               {[
-                { k: 'Фото', icon: 'image-outline' },
-                { k: 'Видео', icon: 'videocam-outline' },
-                { k: 'Рилс', icon: 'film-outline' },
+                { k: 'Фото', icon: '🖼' },
+                { k: 'Видео', icon: '🎬' },
+                { k: 'Рилс', icon: '🎞' },
               ].map((t) => (
                 <TouchableOpacity
                   key={t.k}
                   onPress={() => setPostType(t.k)}
                   style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
                 >
-                  <Ionicons name={t.icon} size={14} color={postType === t.k ? '#FFF' : theme.text} />
+                  <Text style={{ fontSize: 14 }}>{t.icon}</Text>
                   <Text style={{ color: postType === t.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
                 </TouchableOpacity>
               ))}
