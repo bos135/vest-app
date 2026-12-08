@@ -1,6 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import UserProfileModal from './UserProfileModal';
 
 const GLOBAL_USERS = [
@@ -24,7 +23,6 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
-// ---------- Карточка пересланного поста в чате ----------
 function SharedPostCard({ theme, sharedPost }) {
   if (!sharedPost) return null;
   return (
@@ -34,7 +32,7 @@ function SharedPostCard({ theme, sharedPost }) {
       style={{ backgroundColor: 'rgba(0,0,0,0.22)', borderRadius: 14, padding: 10, marginBottom: 6, minWidth: 190 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-        <Ionicons name="attach" size={14} color="#FFF" />
+        <Text style={{ color: '#FFF', fontSize: 12 }}>📎</Text>
         <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
           {sharedPost.type || 'Публикация'}
         </Text>
@@ -49,7 +47,6 @@ function SharedPostCard({ theme, sharedPost }) {
   );
 }
 
-// ---------- Одно сообщение ----------
 function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
@@ -80,7 +77,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
               style={styles.videoMsgBox}
               onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${message.videoTitle}`)}
             >
-              <Ionicons name="play-circle" size={28} color="#FFF" />
+              <Text style={{ fontSize: 28 }}>▶</Text>
               <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }}>{message.videoTitle}</Text>
               <Text style={{ color: '#DBEAFE', fontSize: 11 }}>HD • Нажмите для просмотра</Text>
             </TouchableOpacity>
@@ -90,7 +87,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3, marginTop: 4 }}>
             <Text style={{ color: message.me ? 'rgba(255,255,255,0.75)' : theme.textSec, fontSize: 10 }}>{message.time}</Text>
-            {message.me ? <Ionicons name="checkmark-done" size={12} color="rgba(255,255,255,0.8)" /> : null}
+            {message.me ? <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11 }}>✓✓</Text> : null}
           </View>
         </View>
       </Pressable>
@@ -125,7 +122,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
       ) : null}
     </View>
   );
-                        }
+            }
 export function ChatsScreen({
   theme, isTablet, posts = [],
   chats, setChats,
@@ -207,19 +204,19 @@ export function ChatsScreen({
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <Text style={[styles.title, { color: theme.text }]}>Чаты</Text>
         <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          <Ionicons name="create-outline" size={18} color={theme.text} />
+          <Text style={{ fontSize: 17 }}>✏️</Text>
         </TouchableOpacity>
       </View>
 
       <View style={[styles.searchWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
-        <Ionicons name="search-outline" size={16} color={theme.textSec} />
+        <Text style={{ fontSize: 15 }}>🔍</Text>
         <TextInput
           value={search}
           onChangeText={setSearch}
           autoCapitalize="none"
           placeholder="Поиск по @юзернейму или имени..."
           placeholderTextColor={theme.textSec}
-          style={{ flex: 1, color: theme.text, fontSize: 14, paddingVertical: 0 }}
+          style={{ flex: 1, color: theme.text, fontSize: 14, paddingVertical: 0, marginLeft: 6 }}
         />
       </View>
 
@@ -278,16 +275,16 @@ export function ChatsScreen({
                 <View style={{ flex: 1 }}>
                   <View style={styles.rowBetween}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}>
-                      {c.pinned ? <Ionicons name="pin" size={12} color={theme.textSec} /> : null}
+                      {c.pinned ? <Text style={{ fontSize: 11 }}>📌</Text> : null}
                       <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>{c.name}</Text>
-                      {c.muted ? <Ionicons name="notifications-off-outline" size={12} color={theme.textSec} /> : null}
+                      {c.muted ? <Text style={{ fontSize: 11 }}>🔕</Text> : null}
                     </View>
                     <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.time}</Text>
                   </View>
                   <View style={styles.rowBetween}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, marginTop: 2 }}>
-                      {last && last.isVideo ? <Ionicons name="videocam" size={12} color={theme.textSec} /> : null}
-                      {last && last.sharedPost ? <Ionicons name="attach" size={12} color={theme.textSec} /> : null}
+                      {last && last.isVideo ? <Text style={{ fontSize: 11 }}>🎬</Text> : null}
+                      {last && last.sharedPost ? <Text style={{ fontSize: 11 }}>📎</Text> : null}
                       <Text style={{ color: theme.textSec, fontSize: 13, flex: 1 }} numberOfLines={1}>{preview}</Text>
                     </View>
                     {c.unread ? <View style={[styles.unreadDot, { backgroundColor: theme.primary }]} /> : null}
@@ -308,7 +305,7 @@ export function ChatsScreen({
         <View style={[styles.dialogHeader, { borderBottomColor: theme.border }]}>
           {!isTablet ? (
             <TouchableOpacity onPress={() => setActiveId(null)} style={{ marginRight: 8 }}>
-              <Ionicons name="chevron-back" size={22} color={theme.primary} />
+              <Text style={{ color: theme.primary, fontSize: 22, fontWeight: '700' }}>‹</Text>
             </TouchableOpacity>
           ) : null}
 
@@ -322,7 +319,7 @@ export function ChatsScreen({
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{currentChat.name}</Text>
-                {currentChat.muted ? <Ionicons name="notifications-off-outline" size={13} color={theme.textSec} /> : null}
+                {currentChat.muted ? <Text style={{ fontSize: 12 }}>🔕</Text> : null}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.success }} />
@@ -332,10 +329,10 @@ export function ChatsScreen({
           </TouchableOpacity>
 
           <TouchableOpacity style={{ padding: 6 }}>
-            <Ionicons name="videocam-outline" size={20} color={theme.primary} />
+            <Text style={{ fontSize: 20 }}>🎬</Text>
           </TouchableOpacity>
           <TouchableOpacity style={{ padding: 6 }}>
-            <Ionicons name="ellipsis-vertical" size={18} color={theme.textSec} />
+            <Text style={{ fontSize: 18, color: theme.textSec, fontWeight: '700' }}>⋮</Text>
           </TouchableOpacity>
         </View>
 
@@ -353,7 +350,7 @@ export function ChatsScreen({
 
         <View style={styles.inputRow}>
           <TouchableOpacity style={[styles.attachBtn, { backgroundColor: theme.accent }]} onPress={() => setVideoModal(true)}>
-            <Ionicons name="videocam" size={18} color="#FFF" />
+            <Text style={{ fontSize: 18 }}>🎬</Text>
           </TouchableOpacity>
           <View style={[styles.inputWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <TextInput
@@ -365,7 +362,7 @@ export function ChatsScreen({
             />
           </View>
           <TouchableOpacity style={[styles.sendBtn, { backgroundColor: theme.primary }]} onPress={send}>
-            <Ionicons name="send" size={18} color="#FFF" />
+            <Text style={{ color: '#FFF', fontSize: 18, fontWeight: '800' }}>➤</Text>
           </TouchableOpacity>
         </View>
 
@@ -375,7 +372,7 @@ export function ChatsScreen({
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <Text style={{ color: theme.text, fontSize: 17, fontWeight: '800' }}>Отправить видео</Text>
                 <TouchableOpacity onPress={() => setVideoModal(false)}>
-                  <Ionicons name="close" size={22} color={theme.textSec} />
+                  <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
                 </TouchableOpacity>
               </View>
               <TextInput
@@ -386,8 +383,8 @@ export function ChatsScreen({
                 style={[styles.searchInput, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
               />
               <TouchableOpacity style={[styles.presetBtn, { backgroundColor: theme.card }]} onPress={() => sendVideo('Видеокружок (0:12)')}>
-                <Ionicons name="radio-button-on" size={16} color={theme.primary} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Быстрый видеокружок (0:12)</Text>
+                <Text style={{ fontSize: 16 }}>⭕</Text>
+                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 8 }}>Быстрый видеокружок (0:12)</Text>
               </TouchableOpacity>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
                 <TouchableOpacity style={[styles.actionBtn, { flex: 1, backgroundColor: theme.card }]} onPress={() => setVideoModal(false)}>
@@ -426,32 +423,32 @@ export function ChatsScreen({
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 14 }}>{menuChat.name}</Text>
 
               <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'pinned')}>
-                <Ionicons name="pin-outline" size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                <Text style={{ fontSize: 16 }}>📌</Text>
+                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
                   {menuChat.pinned ? 'Открепить чат' : 'Закрепить сверху'}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'muted')}>
-                <Ionicons name={menuChat.muted ? 'notifications-outline' : 'notifications-off-outline'} size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                <Text style={{ fontSize: 16 }}>{menuChat.muted ? '🔔' : '🔕'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
                   {menuChat.muted ? 'Включить звук' : 'Отключить звук'}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'archived')}>
-                <Ionicons name={menuChat.archived ? 'archive' : 'archive-outline'} size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                <Text style={{ fontSize: 16 }}>{menuChat.archived ? '📤' : '📥'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
                   {menuChat.archived ? 'Вернуть из архива' : 'Убрать в архив'}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'unread')}>
-                <Ionicons name={menuChat.unread ? 'checkmark-circle-outline' : 'ellipse-outline'} size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>
+                <Text style={{ fontSize: 16 }}>{menuChat.unread ? '✓' : '🔵'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
                   {menuChat.unread ? 'Пометить прочитанным' : 'Пометить непрочитанным'}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.tgAction, { backgroundColor: 'rgba(239,68,68,0.12)' }]} onPress={() => deleteChat(menuChat.id)}>
-                <Ionicons name="trash-outline" size={18} color={theme.danger} />
-                <Text style={{ color: theme.danger, fontWeight: '800' }}>Удалить чат</Text>
+                <Text style={{ fontSize: 16 }}>🗑</Text>
+                <Text style={{ color: theme.danger, fontWeight: '800', marginLeft: 10 }}>Удалить чат</Text>
               </TouchableOpacity>
               <TouchableOpacity style={{ alignItems: 'center', paddingTop: 8 }} onPress={() => setMenuChat(null)}>
                 <Text style={{ color: theme.textSec, fontWeight: '600' }}>Отмена</Text>
