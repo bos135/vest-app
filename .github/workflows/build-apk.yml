@@ -18,6 +18,10 @@ jobs:
       - run: npm install
       - run: npx expo install expo-asset expo-font @expo/vector-icons
       - run: npx expo prebuild --platform android --clean
+            - name: Add Maven Central mirror
+        run: |
+          cd android
+          sed -i '/mavenCentral()/a\        maven { url "https://maven-central-eu.storage-download.googleapis.com/maven2/" }' settings.gradle
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleRelease
