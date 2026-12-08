@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, ActivityIndicator
+  useWindowDimensions, SafeAreaView, Modal, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
@@ -14,8 +13,6 @@ import FeedScreen from './FeedScreen';
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
-
-  const [fontsLoaded] = useFonts({ ...Ionicons.font });
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
@@ -59,14 +56,6 @@ export default function App() {
   const [createModal, setCreateModal] = useState(false);
   const [postText, setPostText] = useState('');
   const [postType, setPostType] = useState('Фото');
-
-  if (!fontsLoaded) {
-    return (
-      <View style={{ flex: 1, backgroundColor: theme.bg, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
 
   if (!isLoggedIn) {
     return (
