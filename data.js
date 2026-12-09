@@ -67,4 +67,10 @@ export const INITIAL_NFTS = [
   { id: 'n1', title: 'Vest Genesis Pass #01', price: '15 TON (4 500 руб)', desc: 'Доступ ко всем закрытым чатам и VIP-контенту' },
   { id: 'n2', title: 'Founder Badge Gold', price: '5 TON (1 500 руб)', desc: 'Золотая галочка и приоритет в ленте Рилсов' },
 ];
-
+export const TRENDING_HASHTAGS = [
+  { tag: '#vest', count: 12 },
+  { tag: '#nft', count: 8 },
+  { tag: '#мода', count: 6 },
+  { tag: '#стиль', count: 5 },
+  { tag: '#крипто', count: 4 },
+];
