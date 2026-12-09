@@ -21,6 +21,14 @@ const SHARE_CHATS = [
   { id: 'c6', name: 'Артём Крипто', username: '@crypto_art', color: '#7C3AED' },
 ];
 
+const TRENDING_HASHTAGS = [
+  { tag: '#vest', count: 12 },
+  { tag: '#nft', count: 8 },
+  { tag: '#мода', count: 6 },
+  { tag: '#стиль', count: 5 },
+  { tag: '#крипто', count: 4 },
+];
+
 function useDoubleTap(onDoubleTap) {
   const lastTap = useRef(0);
   return useCallback(() => {
@@ -184,7 +192,7 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-  }
+            }
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -367,7 +375,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
-          }
+        }
 // ===== МОДАЛКА УВЕДОМЛЕНИЙ =====
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
@@ -632,6 +640,189 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
       </View>
     </Modal>
   );
+}
+
+// ===== ПОИСК (ПОСТЫ / РИЛСЫ / ХЕШТЕГИ) =====
+function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
+  const [query, setQuery] = useState('');
+  const [tab, setTab] = useState('all');
+
+  React.useEffect(() => {
+    if (visible) {
+      setQuery('');
+      setTab('all');
+    }
+  }, [visible]);
+
+  const q = query.trim().toLowerCase();
+  const hasQuery = q.length > 0;
+
+  const matchedPosts = hasQuery
+    ? posts.filter(
+        (p) =>
+          (p.caption || '').toLowerCase().includes(q) ||
+          (p.author || '').toLowerCase().includes(q)
+      )
+    : [];
+  const matchedReels = hasQuery
+    ? reels.filter(
+        (r) =>
+          (r.title || '').toLowerCase().includes(q) ||
+          (r.author || '').toLowerCase().includes(q)
+      )
+    : [];
+
+  const allTags = {};
+  posts.forEach((p) => {
+    (p.caption || '').match(/#[\wа-яА-ЯёЁ]+/g)?.forEach((t) => {
+      allTags[t] = (allTags[t] || 0) + 1;
+    });
+  });
+  reels.forEach((r) => {
+    (r.title || '').match(/#[\wа-яА-ЯёЁ]+/g)?.forEach((t) => {
+      allTags[t] = (allTags[t] || 0) + 1;
+    });
+  });
+
+  const matchedTags = hasQuery
+    ? Object.entries(allTags)
+        .filter(([tag]) => tag.toLowerCase().includes(q))
+        .map(([tag, count]) => ({ tag, count }))
+        .sort((a, b) => b.count - a.count)
+    : trendingHashtags;
+
+  const showPosts = tab === 'all' || tab === 'posts';
+  const showReels = tab === 'all' || tab === 'reels';
+  const showTags = tab === 'all' || tab === 'tags';
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
+        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onClose} />
+        <View style={[styles.searchSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.shareHandle} />
+
+          <View style={styles.shareHeader}>
+            <TouchableOpacity onPress={onClose} hitSlop={10}>
+              <Text style={{ color: theme.textSec, fontSize: 22 }}>✕</Text>
+            </TouchableOpacity>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>Поиск</Text>
+            <View style={{ width: 22 }} />
+          </View>
+
+          <View style={[styles.shareSearchWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <Text style={{ fontSize: 15 }}>🔍</Text>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Поиск постов, рилсов, #хештегов..."
+              placeholderTextColor={theme.textSec}
+              style={{ flex: 1, color: theme.text, fontSize: 14, marginLeft: 8, paddingVertical: 0 }}
+              autoFocus
+            />
+            {query.length > 0 ? (
+              <TouchableOpacity onPress={() => setQuery('')}>
+                <Text style={{ color: theme.textSec, fontSize: 16 }}>✕</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            {[
+              { k: 'all', l: 'Все' },
+              { k: 'posts', l: 'Посты' },
+              { k: 'reels', l: 'Рилсы' },
+              { k: 'tags', l: 'Хештеги' },
+            ].map((t) => (
+              <TouchableOpacity
+                key={t.k}
+                onPress={() => setTab(t.k)}
+                style={[styles.notifTab, { backgroundColor: tab === t.k ? theme.primary : theme.card }]}
+              >
+                <Text style={{ color: tab === t.k ? '#FFF' : theme.text, fontWeight: '700', fontSize: 12 }}>{t.l}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <ScrollView style={{ maxHeight: 450 }} showsVerticalScrollIndicator={false}>
+            {showTags && matchedTags.length > 0 ? (
+              <View style={{ marginBottom: 16 }}>
+                <Text style={{ color: theme.textSec, fontWeight: '800', fontSize: 12, marginBottom: 8 }}>
+                  {hasQuery ? 'ХЕШТЕГИ' : 'ПОПУЛЯРНЫЕ ХЕШТЕГИ'}
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {matchedTags.map((t) => (
+                    <TouchableOpacity
+                      key={t.tag}
+                      onPress={() => setQuery(t.tag)}
+                      style={[styles.tagPill, { backgroundColor: theme.card, borderColor: theme.border }]}
+                    >
+                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>{t.tag}</Text>
+                      <Text style={{ color: theme.textSec, fontSize: 11 }}>{t.count}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {showPosts && matchedPosts.length > 0 ? (
+              <View style={{ marginBottom: 16 }}>
+                <Text style={{ color: theme.textSec, fontWeight: '800', fontSize: 12, marginBottom: 8 }}>ПОСТЫ</Text>
+                {matchedPosts.map((p) => (
+                  <View
+                    key={p.id}
+                    style={[styles.searchResultRow, { backgroundColor: theme.card, borderColor: theme.border }]}
+                  >
+                    <View style={[styles.searchResultIcon, { backgroundColor: p.color || theme.primary }]}>
+                      <Text style={{ fontSize: 18 }}>🖼</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
+                        @{p.author}
+                      </Text>
+                      <Text style={{ color: theme.textSec, fontSize: 12 }} numberOfLines={1}>
+                        {p.caption}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {showReels && matchedReels.length > 0 ? (
+              <View style={{ marginBottom: 16 }}>
+                <Text style={{ color: theme.textSec, fontWeight: '800', fontSize: 12, marginBottom: 8 }}>РИЛСЫ</Text>
+                {matchedReels.map((r) => (
+                  <View
+                    key={r.id}
+                    style={[styles.searchResultRow, { backgroundColor: theme.card, borderColor: theme.border }]}
+                  >
+                    <View style={[styles.searchResultIcon, { backgroundColor: r.bg || theme.accent }]}>
+                      <Text style={{ fontSize: 18 }}>🎞</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
+                        {r.author}
+                      </Text>
+                      <Text style={{ color: theme.textSec, fontSize: 12 }} numberOfLines={1}>
+                        {r.title}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {hasQuery && matchedPosts.length === 0 && matchedReels.length === 0 && matchedTags.length === 0 ? (
+              <Text style={{ color: theme.textSec, textAlign: 'center', padding: 20, fontSize: 14 }}>
+                Ничего не найдено
+              </Text>
+            ) : null}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
     }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
@@ -665,12 +856,12 @@ export default function FeedScreen({
   const [reelTab, setReelTab] = useState('foryou');
   const [notifVisible, setNotifVisible] = useState(false);
   const [readNotifIds, setReadNotifIds] = useState([]);
+  const [searchVisible, setSearchVisible] = useState(false);
 
   const reelData = reelTab === 'friends'
     ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
     : reels;
 
-  // ===== Генерация уведомлений =====
   const generatedNotifications = React.useMemo(() => {
     const now = Date.now();
     const result = [];
@@ -782,7 +973,7 @@ export default function FeedScreen({
                 <Text style={{ color: reelTab === 'friends' ? '#FFF' : 'rgba(255,255,255,0.55)', fontSize: 16, fontWeight: '800' }}>Друзья</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity style={{ padding: 8 }}>
+            <TouchableOpacity style={{ padding: 8 }} onPress={() => setSearchVisible(true)}>
               <Text style={{ color: '#FFF', fontSize: 18 }}>🔍</Text>
             </TouchableOpacity>
           </View>
@@ -849,7 +1040,10 @@ export default function FeedScreen({
           {/* Шапка */}
           <View style={[styles.topHeader, { borderBottomColor: theme.border }]}>
             <View style={{ flex: 1, alignItems: 'flex-start' }}>
-              <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <TouchableOpacity
+                style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+                onPress={() => setSearchVisible(true)}
+              >
                 <Text style={{ fontSize: 17 }}>🔍</Text>
               </TouchableOpacity>
             </View>
@@ -945,6 +1139,15 @@ export default function FeedScreen({
         item={shareItem}
         chats={SHARE_CHATS}
         onSend={handleShareSend}
+      />
+
+      <SearchSheet
+        visible={searchVisible}
+        onClose={() => setSearchVisible(false)}
+        theme={theme}
+        posts={posts}
+        reels={reels}
+        trendingHashtags={TRENDING_HASHTAGS}
       />
 
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
@@ -1076,6 +1279,24 @@ const styles = StyleSheet.create({
   notifHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
   notifTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
 
+  searchSheet: {
+    borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1,
+    paddingHorizontal: 16, paddingBottom: 24, paddingTop: 8,
+    maxHeight: '85%',
+  },
+    tagPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1,
+  },
+  searchResultRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    padding: 10, borderRadius: 12, borderWidth: 1, marginBottom: 8,
+  },
+  searchResultIcon: {
+    width: 38, height: 38, borderRadius: 10,
+    justifyContent: 'center', alignItems: 'center',
+  },
+
   shareOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   shareSheet: {
     borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1,
@@ -1091,7 +1312,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 14,
   },
-    sharePreview: {
+  sharePreview: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     borderWidth: 1, borderRadius: 14, padding: 10, marginBottom: 14,
   },
