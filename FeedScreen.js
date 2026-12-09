@@ -10,6 +10,7 @@ import UserProfileModal from './UserProfileModal';
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
 const STORY_DURATION = 5000;
 const FRIEND_AUTHORS = ['@vest_official'];
+const SUBSCRIBED_AUTHORS = ['anna_ton', 'alex_design', 'maria_style', 'crypto_art', 'vest_official', 'creator_ru'];
 
 function useDoubleTap(onDoubleTap) {
   const lastTap = useRef(0);
@@ -175,7 +176,8 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-        }
+}
+
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -308,7 +310,126 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
-            }
+}
+
+// ===== МОДАЛКА УВЕДОМЛЕНИЙ =====
+function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
+  const [tab, setTab] = useState('all');
+
+  const filtered = tab === 'all'
+    ? notifications
+    : tab === 'subscriptions'
+    ? notifications.filter((n) => n.fromSubscribed)
+    : notifications.filter((n) => n.type === 'mention');
+
+  const groupByDate = (items) => {
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const groups = { today: [], yesterday: [], earlier: [] };
+    items.forEach((n) => {
+      const d = new Date(n.date);
+      if (d.toDateString() === today.toDateString()) groups.today.push(n);
+      else if (d.toDateString() === yesterday.toDateString()) groups.yesterday.push(n);
+      else groups.earlier.push(n);
+    });
+    return groups;
+  };
+
+  const groups = groupByDate(filtered);
+
+  const renderGroup = (title, items) => {
+    if (items.length === 0) return null;
+    return (
+      <View key={title} style={{ marginBottom: 12 }}>
+        <Text style={{ color: theme.textSec, fontWeight: '800', fontSize: 12, letterSpacing: 1, marginBottom: 8, marginLeft: 4 }}>
+          {title}
+        </Text>
+        {items.map((n) => (
+          <TouchableOpacity
+            key={n.id}
+            onPress={() => onOpenItem && onOpenItem(n)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              padding: 12,
+              borderRadius: 14,
+              marginBottom: 6,
+              backgroundColor: n.unread ? theme.card : 'transparent',
+              gap: 12,
+            }}
+          >
+            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: n.avatarColor || theme.primary, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{(n.author || '?')[0].toUpperCase()}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: theme.text, fontSize: 14 }}>
+                <Text style={{ fontWeight: '800' }}>@{n.author}</Text>
+                {' '}
+                {n.type === 'post' ? 'выложил новый пост' : n.type === 'reel' ? 'выложил новый рилс' : 'упомянул вас'}
+              </Text>
+              <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>{n.time}</Text>
+            </View>
+            {n.unread ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.primary }} /> : null}
+            {n.previewColor ? (
+              <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: n.previewColor }} />
+            ) : null}
+          </TouchableOpacity>
+        ))}
+      </View>
+    );
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
+        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onClose} />
+        <View style={[styles.notifSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.dragHandleWrap}>
+            <View style={[styles.dragHandle, { backgroundColor: theme.textSec }]} />
+          </View>
+          <View style={[styles.notifHeader, { borderBottomColor: theme.border }]}>
+            <Text style={{ color: theme.text, fontWeight: '900', fontSize: 20 }}>Уведомления</Text>
+            <TouchableOpacity onPress={onMarkAllRead}>
+              <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>Прочитать все</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
+            {[
+              { k: 'all', l: 'Все' },
+              { k: 'subscriptions', l: 'Подписки' },
+              { k: 'mentions', l: 'Упоминания' },
+            ].map((t) => (
+              <TouchableOpacity
+                key={t.k}
+                onPress={() => setTab(t.k)}
+                style={[styles.notifTab, { backgroundColor: tab === t.k ? theme.primary : theme.card }]}
+              >
+                <Text style={{ color: tab === t.k ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>{t.l}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <ScrollView style={{ paddingHorizontal: 16 }} contentContainerStyle={{ paddingBottom: 24 }}>
+            {filtered.length === 0 ? (
+              <Text style={{ color: theme.textSec, textAlign: 'center', marginTop: 30, fontSize: 14 }}>
+                Пока нет уведомлений
+              </Text>
+            ) : (
+              <>
+                {renderGroup('Сегодня', groups.today)}
+                {renderGroup('Вчера', groups.yesterday)}
+                {renderGroup('Ранее', groups.earlier)}
+              </>
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+    }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -339,9 +460,72 @@ export default function FeedScreen({
   const [activeStory, setActiveStory] = useState(null);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [reelTab, setReelTab] = useState('foryou');
+  const [notifVisible, setNotifVisible] = useState(false);
+  const [readNotifIds, setReadNotifIds] = useState([]);
+
   const reelData = reelTab === 'friends'
     ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
     : reels;
+
+  // ===== Генерация уведомлений из постов и рилсов =====
+  const generatedNotifications = React.useMemo(() => {
+    const now = Date.now();
+    const result = [];
+
+    posts.forEach((p, idx) => {
+      if (SUBSCRIBED_AUTHORS.includes(p.author)) {
+        result.push({
+          id: `notif_post_${p.id}`,
+          type: 'post',
+          author: p.author,
+          time: idx === 0 ? '5 мин' : idx === 1 ? '2 ч' : 'Вчера',
+          date: new Date(now - idx * 3600 * 1000),
+          avatarColor: p.color,
+          previewColor: p.color,
+          fromSubscribed: true,
+          postId: p.id,
+        });
+      }
+    });
+
+    reels.forEach((r, idx) => {
+      const cleanAuthor = r.author.replace('@', '');
+      if (SUBSCRIBED_AUTHORS.includes(cleanAuthor)) {
+        result.push({
+          id: `notif_reel_${r.id}`,
+          type: 'reel',
+          author: cleanAuthor,
+          time: idx === 0 ? '10 мин' : idx === 1 ? '3 ч' : 'Вчера',
+          date: new Date(now - (idx + 1) * 3600 * 1000),
+          avatarColor: r.bg,
+          previewColor: r.bg,
+          fromSubscribed: true,
+          reelId: r.id,
+        });
+      }
+    });
+
+    // Сортируем: новые сверху
+    return result.sort((a, b) => b.date - a.date);
+  }, [posts, reels]);
+
+  // Добавляем статус "прочитано"
+  const notifications = generatedNotifications.map((n) => ({
+    ...n,
+    unread: !readNotifIds.includes(n.id),
+  }));
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  const markAllRead = () => {
+    setReadNotifIds(notifications.map((n) => n.id));
+  };
+
+  const handleOpenNotif = (n) => {
+    setReadNotifIds((prev) => (prev.includes(n.id) ? prev : [...prev, n.id]));
+    setNotifVisible(false);
+    // Можно открыть пост/рилс — пока просто закрываем
+  };
 
   const sendComment = () => {
     if (!commentText.trim() || !commentItemId) return;
@@ -471,8 +655,29 @@ export default function FeedScreen({
             </View>
 
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
-              <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <TouchableOpacity
+                style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+                onPress={() => setNotifVisible(true)}
+              >
                 <Text style={{ fontSize: 17 }}>🔔</Text>
+                {unreadCount > 0 ? (
+                  <View style={{
+                    position: 'absolute',
+                    top: -4,
+                    right: -4,
+                    minWidth: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    backgroundColor: theme.danger,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingHorizontal: 4,
+                  }}>
+                    <Text style={{ color: '#FFF', fontSize: 10, fontWeight: '900' }}>
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </Text>
+                  </View>
+                ) : null}
               </TouchableOpacity>
             </View>
           </View>
@@ -495,7 +700,7 @@ export default function FeedScreen({
             </TouchableOpacity>
           </View>
 
-          {/* Посты + истории — скроллятся вместе, истории уезжают вверх как в Instagram */}
+          {/* Посты + истории */}
           <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: 0, paddingBottom: 110 }}>
             <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
             {posts.map((p) => {
@@ -519,6 +724,15 @@ export default function FeedScreen({
       )}
 
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
+
+      <NotificationsModal
+        visible={notifVisible}
+        onClose={() => setNotifVisible(false)}
+        theme={theme}
+        notifications={notifications}
+        onMarkAllRead={markAllRead}
+        onOpenItem={handleOpenNotif}
+      />
 
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
@@ -660,7 +874,7 @@ const styles = StyleSheet.create({
   media: { height: 320, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   postBody: { paddingHorizontal: 14, paddingBottom: 12 },
   actionsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 12, flexWrap: 'wrap' },
-  actionBtn: {
+    actionBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14,
   },
@@ -671,6 +885,10 @@ const styles = StyleSheet.create({
   },
   tiktokBtn: { alignItems: 'center', gap: 4, padding: 6 },
   tiktokBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+
+  notifSheet: { height: '80%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
+  notifHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  notifTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
 
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   igSheet: { height: '76%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
