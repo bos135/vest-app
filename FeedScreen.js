@@ -12,6 +12,15 @@ const STORY_DURATION = 5000;
 const FRIEND_AUTHORS = ['@vest_official'];
 const SUBSCRIBED_AUTHORS = ['anna_ton', 'alex_design', 'maria_style', 'crypto_art', 'vest_official', 'creator_ru'];
 
+const SHARE_CHATS = [
+  { id: 'c1', name: 'Избранное', username: '@vest_creator', color: '#3B82F6' },
+  { id: 'c2', name: 'VIP Клуб Vest', username: '@vip_club', color: '#8B5CF6' },
+  { id: 'c3', name: 'Алексей (Дизайн)', username: '@alex_design', color: '#10B981' },
+  { id: 'c4', name: 'Анна TON', username: '@anna_ton', color: '#DB2777' },
+  { id: 'c5', name: 'Мария Мода', username: '@maria_style', color: '#D97706' },
+  { id: 'c6', name: 'Артём Крипто', username: '@crypto_art', color: '#7C3AED' },
+];
+
 function useDoubleTap(onDoubleTap) {
   const lastTap = useRef(0);
   return useCallback(() => {
@@ -177,7 +186,6 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
-
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -429,7 +437,159 @@ function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllR
       </View>
     </Modal>
   );
+}
+
+// ===== INSTAGRAM-ШТОРКА «ПОДЕЛИТЬСЯ» =====
+function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState([]);
+
+  React.useEffect(() => {
+    if (visible) {
+      setSearch('');
+      setSelected([]);
     }
+  }, [visible]);
+
+  if (!item) return null;
+
+  const filteredChats = chats.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.username.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const toggleChat = (chatId) => {
+    setSelected((prev) =>
+      prev.includes(chatId) ? prev.filter((id) => id !== chatId) : [...prev, chatId]
+    );
+  };
+
+  const handleSend = () => {
+    if (selected.length === 0) return;
+    selected.forEach((chatId) => onSend(chatId, item));
+    onClose();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.shareOverlay}>
+        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onClose} />
+        <View style={[styles.shareSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.shareHandle} />
+
+          <View style={styles.shareHeader}>
+            <TouchableOpacity onPress={onClose} hitSlop={10}>
+              <Text style={{ color: theme.textSec, fontSize: 22 }}>✕</Text>
+            </TouchableOpacity>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>Отправить</Text>
+            <View style={{ width: 22 }} />
+          </View>
+
+          {/* Превью того, что отправляем */}
+          <View style={[styles.sharePreview, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <View style={[styles.sharePreviewIcon, { backgroundColor: item.color || theme.primary }]}>
+              <Text style={{ fontSize: 20 }}>{item.type === 'Рилс' ? '🎞' : '🖼'}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>{item.title}</Text>
+              <Text style={{ color: theme.textSec, fontSize: 11 }}>{item.type} • @{item.author}</Text>
+            </View>
+          </View>
+
+          {/* Поиск */}
+          <View style={[styles.shareSearchWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <Text style={{ fontSize: 15 }}>🔍</Text>
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Поиск"
+              placeholderTextColor={theme.textSec}
+              style={{ flex: 1, color: theme.text, fontSize: 14, marginLeft: 8, paddingVertical: 0 }}
+            />
+          </View>
+
+          {/* Быстрые контакты */}
+          {search.length === 0 ? (
+            <View style={{ marginBottom: 12 }}>
+              <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 12, marginBottom: 8, marginLeft: 4 }}>БЫСТРАЯ ОТПРАВКА</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingHorizontal: 4 }}>
+                {chats.slice(0, 6).map((c) => {
+                  const isSelected = selected.includes(c.id);
+                  return (
+                    <TouchableOpacity key={c.id} onPress={() => toggleChat(c.id)} style={{ alignItems: 'center', width: 68 }}>
+                      <View style={{
+                        width: 62, height: 62, borderRadius: 31,
+                        backgroundColor: c.color || theme.primary,
+                        justifyContent: 'center', alignItems: 'center',
+                        borderWidth: 3,
+                        borderColor: isSelected ? theme.primary : 'transparent',
+                      }}>
+                        <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 22 }}>{c.name[0].toUpperCase()}</Text>
+                        {isSelected ? (
+                          <View style={{ position: 'absolute', bottom: -2, right: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: theme.surface }}>
+                            <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '900' }}>✓</Text>
+                          </View>
+                        ) : null}
+                      </View>
+                      <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 4 }} numberOfLines={1}>{c.name}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          ) : null}
+
+          {/* Список чатов */}
+          <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
+            {filteredChats.length === 0 ? (
+              <Text style={{ color: theme.textSec, textAlign: 'center', padding: 20, fontSize: 14 }}>Никого не найдено</Text>
+            ) : (
+              filteredChats.map((c) => {
+                const isSelected = selected.includes(c.id);
+                return (
+                  <TouchableOpacity
+                    key={c.id}
+                    onPress={() => toggleChat(c.id)}
+                    style={[styles.shareChatRow, { backgroundColor: theme.card, borderColor: isSelected ? theme.primary : theme.border }]}
+                  >
+                    <View style={[styles.shareChatAvatar, { backgroundColor: c.color || theme.primary }]}>
+                      <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0].toUpperCase()}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }}>{c.name}</Text>
+                      <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
+                    </View>
+                    <View style={{
+                      width: 24, height: 24, borderRadius: 12,
+                      borderWidth: 2,
+                      borderColor: isSelected ? theme.primary : theme.border,
+                      backgroundColor: isSelected ? theme.primary : 'transparent',
+                      justifyContent: 'center', alignItems: 'center',
+                    }}>
+                      {isSelected ? <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '900' }}>✓</Text> : null}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </ScrollView>
+
+          {/* Кнопка Отправить */}
+          <TouchableOpacity
+            style={[styles.shareSendBtn, { backgroundColor: selected.length > 0 ? theme.primary : theme.card }]}
+            onPress={handleSend}
+            disabled={selected.length === 0}
+          >
+            <Text style={{ color: selected.length > 0 ? '#FFF' : theme.textSec, fontWeight: '800', fontSize: 15 }}>
+              {selected.length > 0 ? `Отправить (${selected.length})` : 'Выберите чат'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+                   }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -467,7 +627,7 @@ export default function FeedScreen({
     ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
     : reels;
 
-  // ===== Генерация уведомлений из постов и рилсов =====
+  // ===== Генерация уведомлений =====
   const generatedNotifications = React.useMemo(() => {
     const now = Date.now();
     const result = [];
@@ -505,11 +665,9 @@ export default function FeedScreen({
       }
     });
 
-    // Сортируем: новые сверху
     return result.sort((a, b) => b.date - a.date);
   }, [posts, reels]);
 
-  // Добавляем статус "прочитано"
   const notifications = generatedNotifications.map((n) => ({
     ...n,
     unread: !readNotifIds.includes(n.id),
@@ -524,7 +682,6 @@ export default function FeedScreen({
   const handleOpenNotif = (n) => {
     setReadNotifIds((prev) => (prev.includes(n.id) ? prev : [...prev, n.id]));
     setNotifVisible(false);
-    // Можно открыть пост/рилс — пока просто закрываем
   };
 
   const sendComment = () => {
@@ -560,6 +717,10 @@ export default function FeedScreen({
   }).current;
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
+
+  const handleShareSend = (chatId, item) => {
+    onShareToChat(chatId, item);
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -734,6 +895,15 @@ export default function FeedScreen({
         onOpenItem={handleOpenNotif}
       />
 
+      <ShareSheet
+        visible={shareItem !== null}
+        onClose={() => setShareItem(null)}
+        theme={theme}
+        item={shareItem}
+        chats={SHARE_CHATS}
+        onSend={handleShareSend}
+      />
+
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
@@ -809,33 +979,6 @@ export default function FeedScreen({
         </KeyboardAvoidingView>
       </Modal>
 
-      <Modal visible={shareItem !== null} transparent animationType="fade">
-        <View style={styles.modalBg}>
-          <View style={[styles.shareCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 12 }}>Отправить в чат</Text>
-            {[{ id: 'c1', name: 'Избранное' }, { id: 'c2', name: 'VIP Клуб Vest' }, { id: 'c3', name: 'Алексей (Дизайн)' }].map((chat) => (
-              <TouchableOpacity
-                key={chat.id}
-                style={[styles.chatShareRow, { backgroundColor: theme.card, borderColor: theme.border }]}
-                onPress={() => {
-                  onShareToChat(chat.id, shareItem);
-                  setShareItem(null);
-                }}
-              >
-                <View style={[styles.chatShareAvatar, { backgroundColor: theme.primary }]}>
-                  <Text style={{ color: '#FFF', fontWeight: '800' }}>{chat.name[0]}</Text>
-                </View>
-                <Text style={{ color: theme.text, fontWeight: '700', flex: 1 }}>{chat.name}</Text>
-                <Text style={{ color: theme.primary, fontSize: 16 }}>➤</Text>
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity style={{ marginTop: 10, alignItems: 'center', paddingVertical: 10 }} onPress={() => setShareItem(null)}>
-              <Text style={{ color: theme.textSec, fontWeight: '600' }}>Отмена</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
       <UserProfileModal
         username={viewingUser}
         theme={theme}
@@ -874,7 +1017,7 @@ const styles = StyleSheet.create({
   media: { height: 320, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   postBody: { paddingHorizontal: 14, paddingBottom: 12 },
   actionsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 12, flexWrap: 'wrap' },
-    actionBtn: {
+  actionBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14,
   },
@@ -890,25 +1033,45 @@ const styles = StyleSheet.create({
   notifHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
   notifTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
 
-  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  igSheet: { height: '76%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
-  dragHandleWrap: { alignItems: 'center', paddingTop: 10, paddingBottom: 4 },
-  dragHandle: { width: 40, height: 4, borderRadius: 2, opacity: 0.4 },
-  igHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
-  igList: { flex: 1, paddingHorizontal: 16 },
-  igCommentRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 18 },
-  igAvatar: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  igAvatarSmall: { width: 32, height: 32, borderRadius: 16, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
-  emojiBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 8, borderTopWidth: 1 },
-  igInputBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1 },
-  igInput: { flex: 1, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, fontSize: 14 },
-  igSendBtn: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
-
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
-  shareCard: { padding: 20, borderRadius: 20, borderWidth: 1 },
-  chatShareRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 12, borderRadius: 14, borderWidth: 1, marginBottom: 8,
+  // ===== SHARE SHEET =====
+  shareOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  shareSheet: {
+    borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1,
+    paddingHorizontal: 16, paddingBottom: 24, paddingTop: 8,
+    maxHeight: '85%',
   },
-  chatShareAvatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
+  shareHandle: {
+    width: 40, height: 4, borderRadius: 2,
+    backgroundColor: 'rgba(150,150,150,0.4)',
+    alignSelf: 'center', marginBottom: 12,
+  },
+  shareHeader: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+    sharePreview: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    borderWidth: 1, borderRadius: 14, padding: 10, marginBottom: 14,
+  },
+  sharePreviewIcon: {
+    width: 42, height: 42, borderRadius: 10,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  shareSearchWrap: {
+    flexDirection: 'row', alignItems: 'center',
+    borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10,
+    marginBottom: 14,
+  },
+  shareChatRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    padding: 10, borderRadius: 14, borderWidth: 1, marginBottom: 8,
+  },
+  shareChatAvatar: {
+    width: 44, height: 44, borderRadius: 22,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  shareSendBtn: {
+    marginTop: 14, paddingVertical: 14, borderRadius: 14,
+    alignItems: 'center',
+  },
 });
