@@ -63,7 +63,6 @@ function HeartBurst({ trigger }) {
     </Animated.View>
   );
 }
-
 function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -185,7 +184,7 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-}
+  }
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -213,8 +212,33 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
       </TouchableOpacity>
 
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
-        <View style={[styles.media, { backgroundColor: post.color }]}>
-          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16, opacity: 0.85 }}>[{post.type}]</Text>
+        <View style={[styles.media, { backgroundColor: post.color, overflow: 'hidden' }]}>
+          {post.mediaUri ? (
+            <Image
+              source={{ uri: post.mediaUri }}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16, opacity: 0.85 }}>[{post.type}]</Text>
+          )}
+          {(post.mediaType === 'video' || post.type === 'Видео') ? (
+            <View style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              marginLeft: -22,
+              marginTop: -22,
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: 'rgba(0,0,0,0.6)',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}>
+              <Text style={{ color: '#FFF', fontSize: 20 }}>▶</Text>
+            </View>
+          ) : null}
           <HeartBurst trigger={burstKey} />
         </View>
       </Pressable>
@@ -272,7 +296,32 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
   return (
     <View style={{ width: '100%', height, backgroundColor: reel.bg }}>
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280} style={{ flex: 1 }}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.3)' }]} />
+        {reel.mediaUri ? (
+          <Image
+            source={{ uri: reel.mediaUri }}
+            style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+            resizeMode="cover"
+          />
+        ) : null}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
+
+        {(reel.mediaType === 'video' || reel.mediaUri) ? (
+          <View style={{
+            position: 'absolute',
+            top: '45%',
+            left: '50%',
+            marginLeft: -30,
+            marginTop: -30,
+            width: 60,
+            height: 60,
+            borderRadius: 30,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+            <Text style={{ color: '#FFF', fontSize: 28 }}>▶</Text>
+          </View>
+        ) : null}
 
         <HeartBurst trigger={burstKey} />
 
@@ -318,8 +367,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
       <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
-}
-
+          }
 // ===== МОДАЛКА УВЕДОМЛЕНИЙ =====
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
@@ -486,7 +534,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             <View style={{ width: 22 }} />
           </View>
 
-          {/* Превью того, что отправляем */}
           <View style={[styles.sharePreview, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <View style={[styles.sharePreviewIcon, { backgroundColor: item.color || theme.primary }]}>
               <Text style={{ fontSize: 20 }}>{item.type === 'Рилс' ? '🎞' : '🖼'}</Text>
@@ -497,7 +544,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             </View>
           </View>
 
-          {/* Поиск */}
           <View style={[styles.shareSearchWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <Text style={{ fontSize: 15 }}>🔍</Text>
             <TextInput
@@ -509,7 +555,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             />
           </View>
 
-          {/* Быстрые контакты */}
           {search.length === 0 ? (
             <View style={{ marginBottom: 12 }}>
               <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 12, marginBottom: 8, marginLeft: 4 }}>БЫСТРАЯ ОТПРАВКА</Text>
@@ -540,7 +585,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             </View>
           ) : null}
 
-          {/* Список чатов */}
           <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
             {filteredChats.length === 0 ? (
               <Text style={{ color: theme.textSec, textAlign: 'center', padding: 20, fontSize: 14 }}>Никого не найдено</Text>
@@ -575,7 +619,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             )}
           </ScrollView>
 
-          {/* Кнопка Отправить */}
           <TouchableOpacity
             style={[styles.shareSendBtn, { backgroundColor: selected.length > 0 ? theme.primary : theme.card }]}
             onPress={handleSend}
@@ -589,7 +632,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
       </View>
     </Modal>
   );
-                   }
+    }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -1033,7 +1076,6 @@ const styles = StyleSheet.create({
   notifHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
   notifTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
 
-  // ===== SHARE SHEET =====
   shareOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   shareSheet: {
     borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1,
@@ -1074,4 +1116,18 @@ const styles = StyleSheet.create({
     marginTop: 14, paddingVertical: 14, borderRadius: 14,
     alignItems: 'center',
   },
+
+  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  igSheet: { height: '76%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
+  dragHandleWrap: { alignItems: 'center', paddingTop: 10, paddingBottom: 4 },
+  dragHandle: { width: 40, height: 4, borderRadius: 2, opacity: 0.4 },
+  igHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  igList: { flex: 1, paddingHorizontal: 16 },
+  igCommentRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 18 },
+  igAvatar: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  igAvatarSmall: { width: 32, height: 32, borderRadius: 16, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
+  emojiBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 8, borderTopWidth: 1 },
+  igInputBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1 },
+  igInput: { flex: 1, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, fontSize: 14 },
+  igSendBtn: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
 });
