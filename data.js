@@ -52,8 +52,9 @@ export const INITIAL_POSTS = [
 ];
 
 export const INITIAL_REELS = [
-  { id: 'r1', author: '@vest_official', title: 'Обзор функций Vest на планшете', views: '12.4K', likes: 940, bg: '#1E3A8A' },
-  { id: 'r2', author: '@creator_ru', title: 'Как монетизировать контент через NFT', views: '8.1K', likes: 615, bg: '#4C1D95' },
+  { id: 'r1', author: '@vest_official', title: 'Обзор функций Vest на планшете #vest #обзор', views: '12.4K', likes: 940, liked: false, bg: '#1E3A8A' },
+  { id: 'r2', author: '@creator_ru', title: 'Как монетизировать контент через NFT #nft #монетизация', views: '8.1K', likes: 615, liked: false, bg: '#4C1D95' },
+  { id: 'r3', author: '@maria_style', title: 'Тренды весны 2026 #мода #стиль', views: '5.2K', likes: 320, liked: false, bg: '#DB2777' },
 ];
 
 export const INITIAL_CHATS = [
