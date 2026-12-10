@@ -21,8 +21,7 @@ export default function App() {
   const [phone, setPhone] = useState('+7 ');
   const [codeSent, setCodeSent] = useState(false);
 
-  const [tab, setTab] = useState('feed');
-  const [feedMode, setFeedMode] = useState('posts');
+  const [tab, setTab] = useState('posts');
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [nfts, setNfts] = useState(INITIAL_NFTS);
@@ -188,7 +187,6 @@ export default function App() {
     setTab('chats');
   };
 
-  // ===== ВЫБОР МЕДИА ИЗ ГАЛЕРЕИ =====
   const pickMedia = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -213,7 +211,6 @@ export default function App() {
     }
   };
 
-  // ===== ПУБЛИКАЦИЯ =====
   const publish = () => {
     if (!postText.trim() && !mediaUri) {
       Alert.alert('Пусто', 'Добавьте описание или выберите медиа.');
@@ -233,8 +230,7 @@ export default function App() {
         mediaUri,
         mediaType,
       }, ...reels]);
-      setTab('feed');
-      setFeedMode('reels');
+      setTab('reels');
     } else {
       setPosts([{
         id,
@@ -248,8 +244,7 @@ export default function App() {
         mediaUri,
         mediaType,
       }, ...posts]);
-      setTab('feed');
-      setFeedMode('posts');
+      setTab('posts');
     }
     setPostText('');
     setMediaUri(null);
@@ -265,18 +260,21 @@ export default function App() {
   };
 
   const tabs = [
-    { key: 'feed', label: 'Лента', icon: '🏠', iconOutline: '🏠' },
-    { key: 'chats', label: 'Чаты', icon: '💬', iconOutline: '💬' },
-    { key: 'profile', label: 'Профиль', icon: '👤', iconOutline: '👤' },
+    { key: 'posts', label: 'Посты', icon: '⌂' },
+    { key: 'reels', label: 'Рилсы', icon: '🎞' },
+    { key: 'chats', label: 'Чаты', icon: '💬' },
+    { key: 'profile', label: 'Профиль', icon: '👤' },
   ];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       <View style={{ flex: 1 }}>
-        {tab === 'feed' && (
+        {(tab === 'posts' || tab === 'reels') && (
           <FeedScreen
-            theme={theme} feedMode={feedMode} setFeedMode={setFeedMode}
+            theme={theme}
+            feedMode={tab === 'reels' ? 'reels' : 'posts'}
+            setFeedMode={(m) => setTab(m === 'reels' ? 'reels' : 'posts')}
             posts={posts} reels={reels}
             onTogglePostLike={togglePostLike} onToggleReelLike={toggleReelLike}
             onShareToChat={handleShareToChat}
@@ -310,7 +308,7 @@ export default function App() {
         )}
       </View>
 
-      {/* Floating bar — скрыт в режиме рилсов */}
+      {/* Floating bar — скрыт в рилсах */}
       {!hideBottomBar && (
         <View style={styles.floatingWrap} pointerEvents="box-none">
           <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -318,8 +316,8 @@ export default function App() {
               const active = tab === t.key;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
-                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
+                  <Text style={{ fontSize: 20 }}>{t.icon}</Text>
+                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 10, marginTop: 2 }}>
                     {t.label}
                   </Text>
                 </TouchableOpacity>
@@ -328,7 +326,7 @@ export default function App() {
 
             <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
               <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-                <Text style={{ color: '#FFF', fontSize: 28, fontWeight: '600', lineHeight: 30 }}>+</Text>
+                <Text style={{ color: theme.bg, fontSize: 26, fontWeight: '600', lineHeight: 28 }}>+</Text>
               </View>
             </TouchableOpacity>
 
@@ -336,8 +334,8 @@ export default function App() {
               const active = tab === t.key;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Text style={{ fontSize: 22 }}>{active ? t.icon : t.iconOutline}</Text>
-                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 11, marginTop: 2 }}>
+                  <Text style={{ fontSize: 20 }}>{t.icon}</Text>
+                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 10, marginTop: 2 }}>
                     {t.label}
                   </Text>
                 </TouchableOpacity>
@@ -350,17 +348,19 @@ export default function App() {
       {/* Модалка «Новая публикация» */}
       <Modal visible={createModal} transparent animationType="slide" onRequestClose={closeCreate}>
         <View style={styles.modalBg}>
-          <ScrollView style={[styles.createSheet, { backgroundColor: theme.surface, borderColor: theme.border }]} contentContainerStyle={{ padding: 20 }}>
-            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.textSec, opacity: 0.4, alignSelf: 'center', marginBottom: 14 }} />
+          <ScrollView
+            style={[styles.createSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            contentContainerStyle={{ padding: 20 }}
+          >
+            <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted, alignSelf: 'center', marginBottom: 14 }} />
 
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <Text style={[styles.modalTitle, { color: theme.text, marginBottom: 0 }]}>Новая публикация</Text>
               <TouchableOpacity onPress={closeCreate}>
-                <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
+                <Text style={{ fontSize: 20, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
 
-            {/* Выбор типа */}
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
               {[
                 { k: 'Фото', icon: '🖼' },
@@ -373,12 +373,11 @@ export default function App() {
                   style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
                 >
                   <Text style={{ fontSize: 14 }}>{t.icon}</Text>
-                  <Text style={{ color: postType === t.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
+                  <Text style={{ color: postType === t.k ? theme.bg : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
                 </TouchableOpacity>
               ))}
             </View>
 
-            {/* Зона выбора медиа */}
             <TouchableOpacity
               onPress={pickMedia}
               style={[
@@ -432,7 +431,7 @@ export default function App() {
                 style={[styles.btn, { flex: 1, backgroundColor: theme.primary }]}
                 onPress={publish}
               >
-                <Text style={styles.btnText}>Опубликовать</Text>
+                <Text style={[styles.btnText, { color: theme.bg }]}>Опубликовать</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
