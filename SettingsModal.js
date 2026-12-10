@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Switch, TextInput, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet } from 'react-native';
 
 const PREMIUM_USERNAMES = [
   { handle: '@vest', priceVsd: 5000, tag: 'ЛЕГЕНДАРНЫЙ' },
@@ -50,137 +50,323 @@ export default function SettingsModal({
     Alert.alert('Поздравляем!', `Юзернейм ${item.handle} куплен за ${item.priceVsd} VSD!`);
   };
 
-  if (section === 'username') {
+  // ===== ОБЩАЯ ШАПКА =====
+  const ScreenHeader = ({ title }) => (
+    <View style={{
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      paddingHorizontal: 20, paddingTop: 54, paddingBottom: 16,
+      borderBottomWidth: 0.5, borderBottomColor: theme.border,
+    }}>
+      <TouchableOpacity onPress={() => section === 'main' ? onClose() : setSection('main')} hitSlop={10}>
+        <Text style={{ color: theme.primary, fontWeight: '600', fontSize: 16 }}>‹ Назад</Text>
+      </TouchableOpacity>
+      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 17 }}>{title}</Text>
+      <View style={{ width: 70 }} />
+    </View>
+  );
+
+  // ===== СТРОКА С `›` =====
+  const SettingsRow = ({ icon, title, subtitle, onPress, danger }) => (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.6}
+      style={{
+        flexDirection: 'row', alignItems: 'center',
+        paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+        borderBottomWidth: 0.5, borderBottomColor: theme.border,
+      }}
+    >
+      <Text style={{ fontSize: 18, width: 24 }}>{icon}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: danger ? theme.danger : theme.text, fontWeight: '600', fontSize: 15 }}>{title}</Text>
+        {subtitle ? (
+          <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>{subtitle}</Text>
+        ) : null}
+      </View>
+      <Text style={{ color: theme.textSec, fontSize: 18, fontWeight: '300' }}>›</Text>
+    </TouchableOpacity>
+  );
+
+  // ===== СЕКЦИЯ =====
+  const Section = ({ title, children }) => (
+    <View style={{ marginTop: 20 }}>
+      <Text style={{
+        color: theme.textSec, fontWeight: '700', fontSize: 11,
+        letterSpacing: 1.2, textTransform: 'uppercase',
+        paddingHorizontal: 20, marginBottom: 8,
+      }}>
+        {title}
+      </Text>
+      <View style={{ borderTopWidth: 0.5, borderTopColor: theme.border }}>
+        {children}
+      </View>
+    </View>
+  );
+
+  // ===== ГЛАВНЫЙ ЭКРАН НАСТРОЕК =====
+  if (section === 'main') {
     return (
-      <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]} contentContainerStyle={{ paddingBottom: 110 }}>
-        <View style={styles.rowBetween}>
-          <TouchableOpacity onPress={() => setSection('main')}>
-            <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 16 }}>Назад</Text>
-          </TouchableOpacity>
-          <Text style={[styles.title, { color: theme.text }]}>Биржа юзов</Text>
-          <TouchableOpacity onPress={onOpenTopup}>
-            <Text style={{ color: '#F59E0B', fontWeight: '800' }}>{vsdBalance} VSD +</Text>
-          </TouchableOpacity>
-        </View>
+      <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
+        <ScreenHeader title="Настройки" />
 
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 8 }]}>Сменить обычный юз (Бесплатно)</Text>
-          <TextInput
-            value={customHandle}
-            onChangeText={setCustomHandle}
-            autoCapitalize="none"
-            placeholder="@ваш_длинный_юз"
-            placeholderTextColor={theme.textSec}
-            style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+        <Section title="Аккаунт">
+          <SettingsRow
+            icon="👤"
+            title={userHandle}
+            subtitle={phone}
+            onPress={() => setSection('username')}
           />
-          <TouchableOpacity style={[styles.btn, { backgroundColor: theme.primary }]} onPress={saveCustomUsername}>
-            <Text style={{ color: '#FFF', fontWeight: '700' }}>Сохранить юзернейм</Text>
-          </TouchableOpacity>
-        </View>
+          <SettingsRow
+            icon="⭐"
+            title="Баланс VSD"
+            subtitle={`${vsdBalance} VSD`}
+            onPress={onOpenTopup}
+          />
+        </Section>
 
-        <Text style={[styles.secTitle, { color: '#F59E0B' }]}>Коллекционные юзернеймы за VSD</Text>
-        {PREMIUM_USERNAMES.map((u) => {
-          const isOwned = ownedUsernames.includes(u.handle);
-          const isActive = userHandle === u.handle;
-          return (
-            <View key={u.handle} style={[styles.card, { backgroundColor: theme.surface, borderColor: isActive ? '#10B981' : '#F59E0B' }]}>
-              <View style={styles.rowBetween}>
-                <View>
-                  <Text style={{ color: theme.text, fontWeight: '900', fontSize: 18 }}>{u.handle}</Text>
-                  <Text style={{ color: '#F59E0B', fontWeight: '700', fontSize: 13 }}>{isOwned ? 'Куплено' : `${u.priceVsd} VSD`}</Text>
-                </View>
-                <TouchableOpacity
-                  style={[styles.buyPill, { backgroundColor: isActive ? '#10B981' : isOwned ? theme.primary : '#F59E0B' }]}
-                  onPress={() => buyPremiumUsername(u)}
-                >
-                  <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>{isActive ? 'Активен ✓' : isOwned ? 'Надеть' : 'Купить'}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        })}
+        <Section title="Приватность">
+          <SettingsRow
+            icon="🔒"
+            title="Приватность профиля"
+            subtitle={isPrivateAccount ? 'Закрытый' : 'Открытый'}
+            onPress={() => setSection('privacy')}
+          />
+          <SettingsRow
+            icon="🙈"
+            title="Подписки"
+            subtitle={hideFollowingList ? 'Скрыты' : 'Видны всем'}
+            onPress={() => setSection('privacy')}
+          />
+        </Section>
+
+        <Section title="Оформление">
+          <SettingsRow
+            icon={isDark ? '🌙' : '☀️'}
+            title="Тема"
+            subtitle={isDark ? 'Тёмная' : 'Светлая'}
+            onPress={() => setIsDark(!isDark)}
+          />
+        </Section>
+
+        <Section title="Уведомления">
+          <SettingsRow
+            icon="🔔"
+            title="Push-уведомления"
+            subtitle={pushEnabled ? 'Включены' : 'Выключены'}
+            onPress={() => setPushEnabled(!pushEnabled)}
+          />
+        </Section>
+
+        <Section title="Помощь">
+          <SettingsRow
+            icon="ℹ️"
+            title="О приложении"
+            subtitle="Vest v1.0"
+            onPress={() => Alert.alert('О приложении', 'Vest — соцсеть, мессенджер и NFT-маркет в одном приложении.')}
+          />
+          <SettingsRow
+            icon="📄"
+            title="Условия и политика"
+            onPress={() => Alert.alert('Условия', 'Тут будет текст условий и политики конфиденциальности.')}
+          />
+        </Section>
+
+        <TouchableOpacity
+          onPress={onLogout}
+          style={{
+            marginTop: 28, marginHorizontal: 20,
+            paddingVertical: 14, borderRadius: 12,
+            borderWidth: 1, borderColor: theme.danger,
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 14 }}>Выйти из аккаунта</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    );
+}
+  // ===== ПОДЭКРАН: ПРИВАТНОСТЬ =====
+  if (section === 'privacy') {
+    const ToggleRow = ({ icon, title, subtitle, value, onToggle }) => (
+      <TouchableOpacity
+        onPress={onToggle}
+        activeOpacity={0.6}
+        style={{
+          flexDirection: 'row', alignItems: 'center',
+          paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+          borderBottomWidth: 0.5, borderBottomColor: theme.border,
+        }}
+      >
+        <Text style={{ fontSize: 18, width: 24 }}>{icon}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{title}</Text>
+          {subtitle ? (
+            <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>{subtitle}</Text>
+          ) : null}
+        </View>
+        <View style={{
+          width: 22, height: 22, borderRadius: 11,
+          borderWidth: 1.5,
+          borderColor: value ? theme.primary : theme.muted,
+          backgroundColor: value ? theme.primary : 'transparent',
+          justifyContent: 'center', alignItems: 'center',
+        }}>
+          {value ? <Text style={{ color: theme.bg, fontSize: 12, fontWeight: '900' }}>✓</Text> : null}
+        </View>
+      </TouchableOpacity>
+    );
+
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
+        <ScreenHeader title="Приватность" />
+
+        <Section title="Профиль">
+          <ToggleRow
+            icon="🔒"
+            title="Закрытый профиль"
+            subtitle="Публикации и NFT видят только подписчики"
+            value={isPrivateAccount}
+            onToggle={() => setIsPrivateAccount(!isPrivateAccount)}
+          />
+          <ToggleRow
+            icon="🙈"
+            title="Скрыть подписки"
+            subtitle="Другие не смогут открыть список подписок"
+            value={hideFollowingList}
+            onToggle={() => setHideFollowingList(!hideFollowingList)}
+          />
+        </Section>
+
+        <Section title="Личные данные">
+          <ToggleRow
+            icon="📱"
+            title="Скрыть номер телефона"
+            subtitle="Номер не будет виден в профиле"
+            value={hidePhone}
+            onToggle={() => setHidePhone(!hidePhone)}
+          />
+          <ToggleRow
+            icon="🕐"
+            title="Скрыть время захода"
+            subtitle="Никто не увидит, когда вы в сети"
+            value={hideOnline}
+            onToggle={() => setHideOnline(!hideOnline)}
+          />
+        </Section>
+
+        <Text style={{
+          color: theme.textSec, fontSize: 12, textAlign: 'center',
+          marginTop: 24, paddingHorizontal: 30, lineHeight: 18,
+        }}>
+          Изменения применяются сразу.
+        </Text>
       </ScrollView>
     );
   }
 
-  return (
-    <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]} contentContainerStyle={{ paddingBottom: 110 }}>
-      <View style={styles.rowBetween}>
-        <TouchableOpacity onPress={onClose}>
-          <Text style={{ color: theme.primary, fontSize: 16, fontWeight: '700' }}>Назад</Text>
-        </TouchableOpacity>
-        <Text style={[styles.title, { color: theme.text }]}>Настройки Vest</Text>
-        <View style={{ width: 45 }} />
-      </View>
+  // ===== ПОДЭКРАН: ЮЗЕРНЕЙМ =====
+  if (section === 'username') {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
+        <ScreenHeader title="Юзернейм" />
 
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={{ color: theme.textSec, fontSize: 12 }}>АККАУНТ И ЮЗЕРНЕЙМ</Text>
-        <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16, marginTop: 6 }}>{phone}</Text>
-        <TouchableOpacity style={[styles.menuRow, { borderTopColor: theme.border }]} onPress={() => setSection('username')}>
-          <Text style={{ color: theme.text, fontWeight: '600' }}>Купить или сменить юз</Text>
-          <Text style={{ color: '#F59E0B', fontWeight: '800' }}>{userHandle} ›</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+          <Text style={{
+            color: theme.textSec, fontWeight: '700', fontSize: 11,
+            letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10,
+          }}>
+            Сменить юзернейм
+          </Text>
 
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={{ color: theme.textSec, fontSize: 12, marginBottom: 6 }}>ПРИВАТНОСТЬ ПРОФИЛЯ</Text>
-        <View style={styles.menuRowNoBorder}>
-          <View style={{ flex: 1, paddingRight: 10 }}>
-            <Text style={{ color: theme.text, fontWeight: '700' }}>🔒 Закрытый профиль</Text>
-            <Text style={{ color: theme.textSec, fontSize: 12 }}>Публикации и NFT видят только ваши подписчики</Text>
+          <View style={{
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: theme.card,
+            borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
+            marginBottom: 12,
+          }}>
+            <Text style={{ color: theme.textSec, fontSize: 15, marginRight: 4 }}>@</Text>
+            <TextInput
+              value={customHandle.replace('@', '')}
+              onChangeText={(v) => setCustomHandle('@' + v)}
+              autoCapitalize="none"
+              placeholder="ваш_юзернейм"
+              placeholderTextColor={theme.textSec}
+              style={{ flex: 1, color: theme.text, fontSize: 15, paddingVertical: 0 }}
+            />
           </View>
-          <Switch value={isPrivateAccount} onValueChange={setIsPrivateAccount} trackColor={{ true: theme.primary }} />
+
+          <TouchableOpacity
+            onPress={saveCustomUsername}
+            style={{
+              paddingVertical: 14, borderRadius: 12,
+              backgroundColor: theme.primary, alignItems: 'center',
+            }}
+          >
+            <Text style={{ color: theme.bg, fontWeight: '700', fontSize: 14 }}>Сохранить</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={[styles.menuRow, { borderTopColor: theme.border }]}>
-          <View style={{ flex: 1, paddingRight: 10 }}>
-            <Text style={{ color: theme.text, fontWeight: '700' }}>🙈 Скрыть мои подписки</Text>
-            <Text style={{ color: theme.textSec, fontSize: 12 }}>Другие не смогут открыть список, на кого вы подписаны</Text>
-          </View>
-          <Switch value={hideFollowingList} onValueChange={setHideFollowingList} trackColor={{ true: theme.primary }} />
-        </View>
+        <Text style={{
+          color: theme.textSec, fontWeight: '700', fontSize: 11,
+          letterSpacing: 1.2, textTransform: 'uppercase',
+          marginTop: 28, marginBottom: 10, paddingHorizontal: 20,
+        }}>
+          Коллекционные юзернеймы
+        </Text>
 
-        <View style={[styles.menuRow, { borderTopColor: theme.border }]}>
-          <Text style={{ color: theme.text, fontWeight: '600' }}>Скрыть номер телефона</Text>
-          <Switch value={hidePhone} onValueChange={setHidePhone} trackColor={{ true: theme.primary }} />
-        </View>
-        <View style={[styles.menuRow, { borderTopColor: theme.border }]}>
-          <Text style={{ color: theme.text, fontWeight: '600' }}>Скрыть время захода</Text>
-          <Switch value={hideOnline} onValueChange={setHideOnline} trackColor={{ true: theme.primary }} />
-        </View>
-      </View>
+        {PREMIUM_USERNAMES.map((u) => {
+          const isOwned = ownedUsernames.includes(u.handle);
+          const isActive = userHandle === u.handle;
+          return (
+            <TouchableOpacity
+              key={u.handle}
+              onPress={() => buyPremiumUsername(u)}
+              activeOpacity={0.7}
+              style={{
+                flexDirection: 'row', alignItems: 'center',
+                paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                borderBottomWidth: 0.5, borderBottomColor: theme.border,
+              }}
+            >
+              <View style={{
+                width: 36, height: 36, borderRadius: 10,
+                backgroundColor: theme.card,
+                justifyContent: 'center', alignItems: 'center',
+              }}>
+                <Text style={{ fontSize: 16 }}>⭐</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{u.handle}</Text>
+                <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>
+                  {isActive ? 'Активен' : isOwned ? 'Куплено' : `${u.priceVsd} VSD`}
+                </Text>
+              </View>
+              <View style={{
+                paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10,
+                backgroundColor: isActive ? theme.success : isOwned ? theme.primary : '#F59E0B',
+              }}>
+                <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12 }}>
+                  {isActive ? 'Активен ✓' : isOwned ? 'Надеть' : 'Купить'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
 
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={{ color: theme.textSec, fontSize: 12, marginBottom: 8 }}>ОФОРМЛЕНИЕ И УВЕДОМЛЕНИЯ</Text>
-        <View style={styles.menuRowNoBorder}>
-          <Text style={{ color: theme.text, fontWeight: '600' }}>{isDark ? 'Черная тема' : 'Белая тема'}</Text>
-          <Switch value={isDark} onValueChange={setIsDark} trackColor={{ true: theme.primary }} />
+        <View style={{
+          marginHorizontal: 20, marginTop: 24,
+          padding: 14, borderRadius: 12,
+          backgroundColor: theme.card,
+        }}>
+          <Text style={{ color: theme.textSec, fontSize: 12, lineHeight: 18 }}>
+            💡 Коллекционные юзернеймы — это уникальные адреса, которые можно купить за VSD. После покупки они остаются у вас навсегда.
+          </Text>
         </View>
-        <View style={[styles.menuRow, { borderTopColor: theme.border }]}>
-          <Text style={{ color: theme.text, fontWeight: '600' }}>Push-уведомления</Text>
-          <Switch value={pushEnabled} onValueChange={setPushEnabled} trackColor={{ true: theme.primary }} />
-        </View>
-      </View>
+      </ScrollView>
+    );
+  }
 
-      <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
-        <Text style={{ color: '#EF4444', fontWeight: '700' }}>Выйти из аккаунта</Text>
-      </TouchableOpacity>
-    </ScrollView>
-  );
+  return null;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 20, fontWeight: '800', marginBottom: 12 },
-  secTitle: { fontSize: 14, fontWeight: '800', marginBottom: 10, marginTop: 6 },
-  card: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
-  cardTitle: { fontSize: 15, fontWeight: '700' },
-  input: { borderWidth: 1, borderRadius: 12, padding: 11, marginBottom: 10 },
-  btn: { padding: 13, borderRadius: 12, alignItems: 'center' },
-  buyPill: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12 },
-  menuRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, marginTop: 12, borderTopWidth: 1 },
-  menuRowNoBorder: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
-  logoutBtn: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#EF4444', alignItems: 'center' },
-});
-                                       
+const styles = StyleSheet.create({});
