@@ -1193,36 +1193,6 @@ export default function FeedScreen({
       ) : (
         // ===== ПОСТЫ =====
         <View style={{ flex: 1 }}>
-          {/* Табы — закреплены сверху */}
-          <View style={{
-            flexDirection: 'row', gap: 6,
-            paddingHorizontal: 20, paddingTop: 54, paddingBottom: 10,
-            zIndex: 10,
-          }}>
-            <TouchableOpacity
-              onPress={() => setFeedMode('posts')}
-              style={{
-                paddingHorizontal: 16, paddingVertical: 7, borderRadius: 16,
-                backgroundColor: feedMode === 'posts' ? theme.card : 'transparent',
-                borderWidth: 1,
-                borderColor: feedMode === 'posts' ? theme.border : 'transparent',
-              }}
-            >
-              <Text style={{ color: feedMode === 'posts' ? theme.text : theme.textSec, fontWeight: '600', fontSize: 13 }}>Посты</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setFeedMode('reels')}
-              style={{
-                paddingHorizontal: 16, paddingVertical: 7, borderRadius: 16,
-                backgroundColor: feedMode === 'reels' ? theme.card : 'transparent',
-                borderWidth: 1,
-                borderColor: feedMode === 'reels' ? theme.border : 'transparent',
-              }}
-            >
-              <Text style={{ color: feedMode === 'reels' ? theme.text : theme.textSec, fontWeight: '600', fontSize: 13 }}>Рилсы</Text>
-            </TouchableOpacity>
-          </View>
-
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }}>
             {/* Шапка — уезжает при скролле */}
             <View style={{
