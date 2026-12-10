@@ -13,12 +13,12 @@ const FRIEND_AUTHORS = ['@vest_official'];
 const SUBSCRIBED_AUTHORS = ['anna_ton', 'alex_design', 'maria_style', 'crypto_art', 'vest_official', 'creator_ru'];
 
 const SHARE_CHATS = [
-  { id: 'c1', name: 'Избранное', username: '@vest_creator', color: '#E0A93B' },
-  { id: 'c2', name: 'VIP Клуб Vest', username: '@vip_club', color: '#C25A2B' },
-  { id: 'c3', name: 'Алексей (Дизайн)', username: '@alex_design', color: '#7A9A6B' },
-  { id: 'c4', name: 'Анна TON', username: '@anna_ton', color: '#A67C52' },
-  { id: 'c5', name: 'Мария Мода', username: '@maria_style', color: '#D9534F' },
-  { id: 'c6', name: 'Артём Крипто', username: '@crypto_art', color: '#8C8578' },
+  { id: 'c1', name: 'Избранное', username: '@vest_creator' },
+  { id: 'c2', name: 'VIP Клуб Vest', username: '@vip_club' },
+  { id: 'c3', name: 'Алексей (Дизайн)', username: '@alex_design' },
+  { id: 'c4', name: 'Анна TON', username: '@anna_ton' },
+  { id: 'c5', name: 'Мария Мода', username: '@maria_style' },
+  { id: 'c6', name: 'Артём Крипто', username: '@crypto_art' },
 ];
 
 const TRENDING_HASHTAGS = [
@@ -42,7 +42,6 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
-// ===== Пульс лайка (короткий) =====
 function HeartBurst({ trigger }) {
   const scale = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(0)).current;
@@ -170,7 +169,7 @@ function StoryViewer({ story, onClose }) {
           height: 2, backgroundColor: 'rgba(255,255,255,0.2)',
           borderRadius: 1, zIndex: 5, overflow: 'hidden',
         }}>
-          <View style={{ height: 2, backgroundColor: '#F2EEE6', width: `${progress * 100}%` }} />
+          <View style={{ height: 2, backgroundColor: '#EDEFF2', width: `${progress * 100}%` }} />
         </View>
 
         <View style={{
@@ -178,11 +177,11 @@ function StoryViewer({ story, onClose }) {
           flexDirection: 'row', justifyContent: 'space-between',
           alignItems: 'center', zIndex: 5,
         }}>
-          <Text style={{ color: '#F2EEE6', fontWeight: '600', fontSize: 14 }}>
+          <Text style={{ color: '#EDEFF2', fontWeight: '600', fontSize: 14 }}>
             {story.author ? story.author.replace('@', '') : 'История'}
           </Text>
           <TouchableOpacity onPress={onClose} hitSlop={12}>
-            <Text style={{ color: '#F2EEE6', fontSize: 22, fontWeight: '300' }}>✕</Text>
+            <Text style={{ color: '#EDEFF2', fontSize: 22, fontWeight: '300' }}>✕</Text>
           </TouchableOpacity>
         </View>
 
@@ -194,7 +193,7 @@ function StoryViewer({ story, onClose }) {
             backgroundColor: 'rgba(0,0,0,0.6)',
             paddingHorizontal: 14, paddingVertical: 6, borderRadius: 12,
           }}>
-            <Text style={{ color: '#F2EEE6', fontWeight: '500', fontSize: 11, letterSpacing: 0.5 }}>ВИДЕО</Text>
+            <Text style={{ color: '#EDEFF2', fontWeight: '500', fontSize: 11, letterSpacing: 0.5 }}>ВИДЕО</Text>
           </View>
         ) : null}
       </View>
@@ -218,7 +217,7 @@ function ReactionBadges({ reactions, theme }) {
       ))}
     </View>
   );
-}
+          }
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -232,7 +231,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
 
   return (
     <View style={{ paddingBottom: 20 }}>
-      {/* Шапка поста */}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, gap: 10 }}>
         <TouchableOpacity onPress={onOpenUser} activeOpacity={0.7}>
           <View style={{
@@ -252,7 +250,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
       </View>
 
-      {/* Медиа на всю ширину, без скруглений */}
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
         <View style={{ width: '100%', height: 420, backgroundColor: post.color, overflow: 'hidden' }}>
           {post.mediaUri ? (
@@ -277,7 +274,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </View>
       </Pressable>
 
-      {/* Действия — под медиа, крупно */}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 14, gap: 20 }}>
         <TouchableOpacity onPress={() => onTogglePostLike(post.id)} hitSlop={8}>
           <Text style={{ fontSize: 26 }}>{post.liked ? '❤️' : '🤍'}</Text>
@@ -293,14 +289,12 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
       </View>
 
-      {/* Лайки — крупным числом */}
       <View style={{ paddingHorizontal: 20, marginTop: 12 }}>
         <Text style={{ color: theme.text, fontSize: 15, fontWeight: '700' }}>
           {post.likes} <Text style={{ color: theme.textSec, fontWeight: '400', fontSize: 13 }}>отметок «Нравится»</Text>
         </Text>
       </View>
 
-      {/* Подпись */}
       <View style={{ paddingHorizontal: 20, marginTop: 6 }}>
         <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>
           <Text style={{ fontWeight: '700', color: theme.primary }}>@{post.author} </Text>
@@ -308,7 +302,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </Text>
       </View>
 
-      {/* Комментарии */}
       {count > 0 ? (
         <TouchableOpacity onPress={onOpenComments} style={{ paddingHorizontal: 20, marginTop: 6 }}>
           <Text style={{ color: theme.textSec, fontSize: 13 }}>
@@ -335,7 +328,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
       ) : null}
     </View>
   );
-            }
+              }
 function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -358,17 +351,17 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
           />
         ) : null}
 
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,12,0.4)' }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,14,20,0.4)' }]} />
 
         {(reel.mediaType === 'video' || reel.mediaUri) ? (
           <View style={{
             position: 'absolute', top: '45%', left: '50%',
             marginLeft: -28, marginTop: -28,
             width: 56, height: 56, borderRadius: 28,
-            backgroundColor: 'rgba(10,10,12,0.5)',
+            backgroundColor: 'rgba(10,14,20,0.5)',
             justifyContent: 'center', alignItems: 'center',
           }}>
-            <Text style={{ color: '#F2EEE6', fontSize: 22 }}>▶</Text>
+            <Text style={{ color: '#EDEFF2', fontSize: 22 }}>▶</Text>
           </View>
         ) : null}
 
@@ -385,14 +378,14 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
                 {reel.author.replace('@', '')[0].toUpperCase()}
               </Text>
             </View>
-            <Text style={{ color: '#F2EEE6', fontWeight: '700', fontSize: 15 }}>
+            <Text style={{ color: '#EDEFF2', fontWeight: '700', fontSize: 15 }}>
               {reel.author.replace('@', '')}
             </Text>
           </TouchableOpacity>
-          <Text style={{ color: '#F2EEE6', fontSize: 14, fontWeight: '500', lineHeight: 20, marginBottom: 6 }}>
+          <Text style={{ color: '#EDEFF2', fontSize: 14, fontWeight: '500', lineHeight: 20, marginBottom: 6 }}>
             {reel.title}
           </Text>
-          <Text style={{ color: 'rgba(242,238,230,0.6)', fontSize: 11, fontWeight: '500', letterSpacing: 0.3 }}>
+          <Text style={{ color: 'rgba(237,239,242,0.6)', fontSize: 11, fontWeight: '500', letterSpacing: 0.3 }}>
             👁 {reel.views}
           </Text>
         </View>
@@ -400,15 +393,15 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
         <View style={{ position: 'absolute', right: 16, bottom: 50, alignItems: 'center', gap: 24 }}>
           <TouchableOpacity onPress={() => onToggleReelLike(reel.id)} style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 28 }}>{reel.liked ? '❤️' : '🤍'}</Text>
-            <Text style={{ color: '#F2EEE6', fontSize: 11, fontWeight: '700', marginTop: 2 }}>{reel.likes}</Text>
+            <Text style={{ color: '#EDEFF2', fontSize: 11, fontWeight: '700', marginTop: 2 }}>{reel.likes}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onOpenComments} style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 24 }}>💬</Text>
-            <Text style={{ color: '#F2EEE6', fontSize: 11, fontWeight: '700', marginTop: 2 }}>{count}</Text>
+            <Text style={{ color: '#EDEFF2', fontSize: 11, fontWeight: '700', marginTop: 2 }}>{count}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onOpenShare} style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 24 }}>➤</Text>
-            <Text style={{ color: '#F2EEE6', fontSize: 11, fontWeight: '700', marginTop: 2 }}>Отпр.</Text>
+            <Text style={{ color: '#EDEFF2', fontSize: 11, fontWeight: '700', marginTop: 2 }}>Отпр.</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setPickerOpen((v) => !v)} style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 22 }}>😊</Text>
@@ -419,7 +412,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
           <View style={{
             position: 'absolute', bottom: 110, left: 16, right: 16,
             flexDirection: 'row', justifyContent: 'space-around',
-            backgroundColor: 'rgba(10,10,12,0.9)',
+            backgroundColor: 'rgba(10,14,20,0.9)',
             paddingVertical: 10, borderRadius: 16,
           }}>
             {QUICK_EMOJIS.map((e) => (
@@ -746,7 +739,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
       </View>
     </Modal>
   );
-}
+          }
 // ===== ПОИСК =====
 function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
   const [query, setQuery] = useState('');
@@ -979,7 +972,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
       </View>
     </Modal>
   );
-                             }
+  }
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -1108,17 +1101,8 @@ export default function FeedScreen({
     onShareToChat(chatId, item);
   };
 
-  // Фон-градиент (два слоя)
-  const BG = (
-    <>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bgGradient ? theme.bgGradient[0] : theme.bg }]} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bgGradient ? theme.bgGradient[1] : theme.bg, opacity: 0.6 }]} />
-    </>
-  );
-
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      {BG}
       {feedMode === 'reels' ? (
         // ===== РИЛСЫ =====
         <View style={{ flex: 1 }}>
@@ -1240,7 +1224,7 @@ export default function FeedScreen({
           </View>
 
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }}>
-            {/* Шапка — уезжает вверх при скролле */}
+            {/* Шапка — уезжает при скролле */}
             <View style={{
               flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
               paddingHorizontal: 20, paddingTop: 6, paddingBottom: 16,
