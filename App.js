@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView
+  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView, ActivityIndicator
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_NFTS, INITIAL_CHATS } from './data';
+import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
@@ -13,6 +15,8 @@ import FeedScreen from './FeedScreen';
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
+
+  const [fontsLoaded] = useFonts(Ionicons.font);
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
@@ -24,7 +28,6 @@ export default function App() {
   const [tab, setTab] = useState('posts');
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
-  const [nfts, setNfts] = useState(INITIAL_NFTS);
   const [hideBottomBar, setHideBottomBar] = useState(false);
 
   const [chats, setChats] = useState(() =>
@@ -40,7 +43,7 @@ export default function App() {
 
   const [msgs, setMsgs] = useState({
     c1: [{ id: '1', text: 'Добро пожаловать в Vest!', time: '12:00', me: true }],
-    c2: [{ id: '2', text: 'Закрытый чат держателей NFT Vest', time: '11:45', me: false }],
+    c2: [{ id: '2', text: 'Закрытый чат держателей Vest', time: '11:45', me: false }],
     c3: [{ id: '3', text: 'Привет! Как дела с приложением?', time: 'Вчера', me: false }],
   });
 
@@ -58,6 +61,14 @@ export default function App() {
   const [postType, setPostType] = useState('Фото');
   const [mediaUri, setMediaUri] = useState(null);
   const [mediaType, setMediaType] = useState(null);
+
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0A0E14', justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#5B9DF9" />
+      </View>
+    );
+  }
 
   if (!isLoggedIn) {
     return (
@@ -91,7 +102,7 @@ export default function App() {
               }
             }}
           >
-            <Text style={styles.btnText}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
+            <Text style={[styles.btnText, { color: theme.bg }]}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -260,10 +271,10 @@ export default function App() {
   };
 
   const tabs = [
-    { key: 'posts', label: 'Посты', icon: '⌂' },
-    { key: 'reels', label: 'Рилсы', icon: '🎞' },
-    { key: 'chats', label: 'Чаты', icon: '💬' },
-    { key: 'profile', label: 'Профиль', icon: '👤' },
+    { key: 'posts', label: 'Главная', icon: 'home', iconOutline: 'home-outline' },
+    { key: 'reels', label: 'Рилсы', icon: 'play-circle', iconOutline: 'play-circle-outline' },
+    { key: 'chats', label: 'Чаты', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline' },
+    { key: 'profile', label: 'Профиль', icon: 'person', iconOutline: 'person-outline' },
   ];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -296,19 +307,12 @@ export default function App() {
         {tab === 'profile' && (
           <ProfileScreen
             theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
-            onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels} nfts={nfts}
-            onAddNft={(item) => {
-              setNfts((prev) => {
-                const exists = prev.find((n) => n.id === item.id);
-                if (exists) return prev.map((n) => (n.id === item.id ? item : n));
-                return [item, ...prev];
-              });
-            }}
+            onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels}
           />
         )}
       </View>
 
-      {/* Floating bar — скрыт в рилсах */}
+      {/* Floating bar */}
       {!hideBottomBar && (
         <View style={styles.floatingWrap} pointerEvents="box-none">
           <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -316,8 +320,12 @@ export default function App() {
               const active = tab === t.key;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Text style={{ fontSize: 20 }}>{t.icon}</Text>
-                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 10, marginTop: 2 }}>
+                  <Ionicons
+                    name={active ? t.icon : t.iconOutline}
+                    size={24}
+                    color={active ? theme.primary : theme.textSec}
+                  />
+                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                     {t.label}
                   </Text>
                 </TouchableOpacity>
@@ -326,7 +334,7 @@ export default function App() {
 
             <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
               <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-                <Text style={{ color: theme.bg, fontSize: 26, fontWeight: '600', lineHeight: 28 }}>+</Text>
+                <Ionicons name="add" size={30} color={theme.bg} />
               </View>
             </TouchableOpacity>
 
@@ -334,8 +342,12 @@ export default function App() {
               const active = tab === t.key;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Text style={{ fontSize: 20 }}>{t.icon}</Text>
-                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '700', fontSize: 10, marginTop: 2 }}>
+                  <Ionicons
+                    name={active ? t.icon : t.iconOutline}
+                    size={24}
+                    color={active ? theme.primary : theme.textSec}
+                  />
+                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                     {t.label}
                   </Text>
                 </TouchableOpacity>
@@ -357,22 +369,22 @@ export default function App() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <Text style={[styles.modalTitle, { color: theme.text, marginBottom: 0 }]}>Новая публикация</Text>
               <TouchableOpacity onPress={closeCreate}>
-                <Text style={{ fontSize: 20, color: theme.textSec }}>✕</Text>
+                <Ionicons name="close" size={24} color={theme.textSec} />
               </TouchableOpacity>
             </View>
 
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
               {[
-                { k: 'Фото', icon: '🖼' },
-                { k: 'Видео', icon: '🎬' },
-                { k: 'Рилс', icon: '🎞' },
+                { k: 'Фото', icon: 'image-outline' },
+                { k: 'Видео', icon: 'videocam-outline' },
+                { k: 'Рилс', icon: 'film-outline' },
               ].map((t) => (
                 <TouchableOpacity
                   key={t.k}
                   onPress={() => { setPostType(t.k); setMediaUri(null); setMediaType(null); }}
                   style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
                 >
-                  <Text style={{ fontSize: 14 }}>{t.icon}</Text>
+                  <Ionicons name={t.icon} size={16} color={postType === t.k ? theme.bg : theme.text} />
                   <Text style={{ color: postType === t.k ? theme.bg : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
                 </TouchableOpacity>
               ))}
@@ -393,14 +405,14 @@ export default function App() {
                   <Image source={{ uri: mediaUri }} style={{ width: '100%', height: 180, borderRadius: 12 }} resizeMode="cover" />
                   {(mediaType === 'video' || postType === 'Видео' || postType === 'Рилс') ? (
                     <View style={{ position: 'absolute', top: 70, width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' }}>
-                      <Text style={{ color: '#FFF', fontSize: 22 }}>▶</Text>
+                      <Ionicons name="play" size={24} color="#FFF" />
                     </View>
                   ) : null}
                   <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13, marginTop: 8 }}>Изменить</Text>
                 </View>
               ) : (
                 <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                  <Text style={{ fontSize: 36 }}>{postType === 'Фото' ? '🖼' : postType === 'Рилс' ? '🎞' : '🎬'}</Text>
+                  <Ionicons name={postType === 'Фото' ? 'image-outline' : postType === 'Рилс' ? 'film-outline' : 'videocam-outline'} size={36} color={theme.textSec} />
                   <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14, marginTop: 8 }}>
                     Выбрать {postType === 'Фото' ? 'фото' : 'видео'} из галереи
                   </Text>
