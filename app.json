@@ -7,17 +7,12 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": false,
-    "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vest.socialapp"
     },
     "android": {
       "package": "com.vest.socialapp",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0A0E14"
-      }
     },
     "plugins": [
       [
