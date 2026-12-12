@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView
+  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView, ActivityIndicator
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS } from './data';
@@ -14,6 +15,18 @@ import FeedScreen from './FeedScreen';
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
+
+  // Загружаем шрифт иконок
+  const [fontsLoaded] = useFonts({ ...Ionicons.font });
+  const [fontError, setFontError] = useState(false);
+
+  // Защита от вечной загрузки: если через 3 секунды шрифт не загрузился — запускаем приложение как есть
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!fontsLoaded) setFontError(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [fontsLoaded]);
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
@@ -58,6 +71,16 @@ export default function App() {
   const [postType, setPostType] = useState('Фото');
   const [mediaUri, setMediaUri] = useState(null);
   const [mediaType, setMediaType] = useState(null);
+
+  // Если шрифты не загрузились и время вышло — всё равно показываем приложение
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0A0E14', justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#5B9DF9" />
+        <Text style={{ color: '#7A8698', marginTop: 16 }}>Загрузка...</Text>
+      </View>
+    );
+  }
 
   if (!isLoggedIn) {
     return (
@@ -265,6 +288,7 @@ export default function App() {
     { key: 'chats', label: 'Чаты', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline' },
     { key: 'profile', label: 'Профиль', icon: 'person', iconOutline: 'person-outline' },
   ];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
