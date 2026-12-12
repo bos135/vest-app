@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView, ActivityIndicator
+  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS } from './data';
@@ -15,8 +14,6 @@ import FeedScreen from './FeedScreen';
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
-
-  const [fontsLoaded] = useFonts(Ionicons.font);
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
@@ -61,14 +58,6 @@ export default function App() {
   const [postType, setPostType] = useState('Фото');
   const [mediaUri, setMediaUri] = useState(null);
   const [mediaType, setMediaType] = useState(null);
-
-  if (!fontsLoaded) {
-    return (
-      <View style={{ flex: 1, backgroundColor: '#0A0E14', justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#5B9DF9" />
-      </View>
-    );
-  }
 
   if (!isLoggedIn) {
     return (
@@ -320,11 +309,7 @@ export default function App() {
               const active = tab === t.key;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Ionicons
-                    name={active ? t.icon : t.iconOutline}
-                    size={24}
-                    color={active ? theme.primary : theme.textSec}
-                  />
+                  <Ionicons name={active ? t.icon : t.iconOutline} size={24} color={active ? theme.primary : theme.textSec} />
                   <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                     {t.label}
                   </Text>
@@ -342,11 +327,7 @@ export default function App() {
               const active = tab === t.key;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Ionicons
-                    name={active ? t.icon : t.iconOutline}
-                    size={24}
-                    color={active ? theme.primary : theme.textSec}
-                  />
+                  <Ionicons name={active ? t.icon : t.iconOutline} size={24} color={active ? theme.primary : theme.textSec} />
                   <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                     {t.label}
                   </Text>
