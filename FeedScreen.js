@@ -4,7 +4,7 @@ import {
   KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated,
   FlatList, useWindowDimensions
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
 
