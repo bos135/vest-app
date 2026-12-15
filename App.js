@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
