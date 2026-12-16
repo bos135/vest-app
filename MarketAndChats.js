@@ -1,5 +1,8 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert, StyleSheet, Pressable } from 'react-native';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import {
+  View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
+  KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert
+} from 'react-native';
 import UserProfileModal from './UserProfileModal';
 
 const GLOBAL_USERS = [
@@ -23,30 +26,7 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
-function SharedPostCard({ theme, sharedPost }) {
-  if (!sharedPost) return null;
-  return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={() => Alert.alert(sharedPost.type || 'Пост', sharedPost.title || '')}
-      style={{ backgroundColor: 'rgba(0,0,0,0.22)', borderRadius: 14, padding: 10, marginBottom: 6, minWidth: 190 }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-        <Text style={{ color: '#FFF', fontSize: 12 }}>📎</Text>
-        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
-          {sharedPost.type || 'Публикация'}
-        </Text>
-      </View>
-      <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13 }} numberOfLines={2}>
-        {sharedPost.title || 'Без названия'}
-      </Text>
-      {sharedPost.author ? (
-        <Text style={{ color: '#DBEAFE', fontSize: 11, marginTop: 4 }}>@{String(sharedPost.author).replace('@', '')}</Text>
-      ) : null}
-    </TouchableOpacity>
-  );
-}
-
+// ---------- Пузырь сообщения ----------
 function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
@@ -56,73 +36,103 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
     : [];
 
   return (
-    <View style={{ marginBottom: 8 }}>
+    <View style={{ marginBottom: 10 }}>
       <Pressable
         onPress={handleTap}
         onLongPress={() => setPickerOpen((v) => !v)}
         delayLongPress={280}
-        style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '82%' }]}
+        style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '78%' }]}
       >
-        <View
-          style={[
-            styles.bubble,
-            message.me
-              ? { backgroundColor: theme.primary, borderTopRightRadius: 6 }
-              : { backgroundColor: theme.card, borderTopLeftRadius: 6 },
-          ]}
-        >
-          {message.sharedPost ? <SharedPostCard theme={theme} sharedPost={message.sharedPost} /> : null}
+        <View style={[
+          styles.bubble,
+          message.me
+            ? { backgroundColor: theme.primary, borderBottomRightRadius: 6 }
+            : { backgroundColor: theme.card, borderBottomLeftRadius: 6 },
+        ]}>
           {message.isVideo ? (
             <TouchableOpacity
               style={styles.videoMsgBox}
               onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${message.videoTitle}`)}
             >
-              <Text style={{ fontSize: 28 }}>▶</Text>
-              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }}>{message.videoTitle}</Text>
-              <Text style={{ color: '#DBEAFE', fontSize: 11 }}>HD • Нажмите для просмотра</Text>
+              <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '900' }}>▶</Text>
+              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12, marginTop: 4 }}>{message.videoTitle}</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 }}>HD • Нажмите для просмотра</Text>
+            </TouchableOpacity>
+          ) : null}
+          {message.sharedPost ? (
+            <TouchableOpacity
+              style={styles.sharedBox}
+              onPress={() => Alert.alert(message.sharedPost.type || 'Пост', message.sharedPost.title || '')}
+            >
+              <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
+                📎 {message.sharedPost.type || 'Публикация'}
+              </Text>
+              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }} numberOfLines={2}>
+                {message.sharedPost.title || 'Без названия'}
+              </Text>
             </TouchableOpacity>
           ) : null}
           {message.text ? (
-            <Text style={{ color: message.me ? '#FFF' : theme.text, fontSize: 14 }}>{message.text}</Text>
+            <Text style={{ color: message.me ? '#FFF' : theme.text, fontSize: 14, lineHeight: 20 }}>
+              {message.text}
+            </Text>
           ) : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3, marginTop: 4 }}>
-            <Text style={{ color: message.me ? 'rgba(255,255,255,0.75)' : theme.textSec, fontSize: 10 }}>{message.time}</Text>
-            {message.me ? <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11 }}>✓✓</Text> : null}
-          </View>
+          <Text style={{
+            color: message.me ? 'rgba(255,255,255,0.7)' : theme.textSec,
+            fontSize: 10, alignSelf: 'flex-end', marginTop: 4,
+          }}>
+            {message.time}
+          </Text>
         </View>
       </Pressable>
 
       {reactionsEntries.length > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4, alignSelf: message.me ? 'flex-end' : 'flex-start' }}>
+        <View style={{
+          flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4,
+          alignSelf: message.me ? 'flex-end' : 'flex-start',
+        }}>
           {reactionsEntries.map(([emoji, count]) => (
-            <View key={emoji} style={{ backgroundColor: theme.card, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-              <Text style={{ color: theme.text, fontSize: 12 }}>{emoji} {count}</Text>
+            <View key={emoji} style={styles.reactionBadge}>
+              <Text style={{ color: theme.text, fontSize: 11, fontWeight: '600' }}>{emoji} {count}</Text>
             </View>
           ))}
         </View>
       ) : null}
 
       {pickerOpen ? (
-        <View
-          style={[
-            styles.reactionPanel,
-            { backgroundColor: theme.surface, borderColor: theme.border, alignSelf: message.me ? 'flex-end' : 'flex-start' },
-          ]}
-        >
+        <View style={[
+          styles.reactionPanel,
+          { backgroundColor: theme.surface, borderColor: theme.border, alignSelf: message.me ? 'flex-end' : 'flex-start' },
+        ]}>
           {QUICK_EMOJIS.map((e) => (
             <TouchableOpacity
               key={e}
               onPress={() => { onToggleMessageReaction(chatId, message.id, e); setPickerOpen(false); }}
               style={{ padding: 6 }}
             >
-              <Text style={{ fontSize: 22 }}>{e}</Text>
+              <Text style={{ fontSize: 20 }}>{e}</Text>
             </TouchableOpacity>
           ))}
         </View>
       ) : null}
     </View>
   );
-            }
+}
+
+// ---------- Аватар (круг с буквой) ----------
+function Avatar({ name, color, size = 46, theme }) {
+  return (
+    <View style={{
+      width: size, height: size, borderRadius: size / 2,
+      backgroundColor: color || theme.primary,
+      justifyContent: 'center', alignItems: 'center',
+    }}>
+      <Text style={{ color: '#FFF', fontWeight: '800', fontSize: size * 0.36 }}>
+        {(name || '?')[0].toUpperCase()}
+      </Text>
+    </View>
+  );
+}
 export function ChatsScreen({
   theme, isTablet, posts = [],
   chats, setChats,
@@ -152,7 +162,9 @@ export function ChatsScreen({
     })
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
-  const foundUsers = q.length > 0 ? GLOBAL_USERS.filter((u) => u.username.includes(q) || u.name.toLowerCase().includes(q)) : [];
+  const foundUsers = q.length > 0
+    ? GLOBAL_USERS.filter((u) => u.username.includes(q) || u.name.toLowerCase().includes(q))
+    : [];
 
   const openUserChat = (user) => {
     if (!chats.find((c) => c.id === user.id)) {
@@ -199,65 +211,98 @@ export function ChatsScreen({
     setVideoModal(false);
   };
 
+  // ---------- СПИСОК ЧАТОВ ----------
   const renderList = () => (
     <View style={{ flex: isTablet ? 0.42 : 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <Text style={[styles.title, { color: theme.text }]}>Чаты</Text>
-        <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          <Text style={{ fontSize: 17 }}>✏️</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 54, paddingBottom: 14 }}>
+        <Text style={{ fontSize: 28, fontWeight: '900', color: theme.text, letterSpacing: -0.5 }}>Чаты</Text>
+        <TouchableOpacity style={{
+          width: 38, height: 38, borderRadius: 19,
+          backgroundColor: theme.card,
+          justifyContent: 'center', alignItems: 'center',
+        }}>
+          <Text style={{ fontSize: 16 }}>✏️</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.searchWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
-        <Text style={{ fontSize: 15 }}>🔍</Text>
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          autoCapitalize="none"
-          placeholder="Поиск по @юзернейму или имени..."
-          placeholderTextColor={theme.textSec}
-          style={{ flex: 1, color: theme.text, fontSize: 14, paddingVertical: 0, marginLeft: 6 }}
-        />
+      <View style={{ paddingHorizontal: 16, marginBottom: 10 }}>
+        <View style={{
+          flexDirection: 'row', alignItems: 'center',
+          backgroundColor: theme.card,
+          borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
+        }}>
+          <Text style={{ fontSize: 14, color: theme.textSec }}>🔍</Text>
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            autoCapitalize="none"
+            placeholder="Поиск по имени или @юзернейму"
+            placeholderTextColor={theme.textSec}
+            style={{ flex: 1, color: theme.text, fontSize: 14, marginLeft: 8, paddingVertical: 0 }}
+          />
+          {search.length > 0 ? (
+            <TouchableOpacity onPress={() => setSearch('')}>
+              <Text style={{ color: theme.textSec, fontSize: 14 }}>✕</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[
-            { k: 'all', l: 'Все' },
-            { k: 'personal', l: 'Личные' },
-            { k: 'nft', l: 'NFT-чаты' },
-            { k: 'archive', l: `Архив (${archivedCount})` },
-          ].map((f) => (
-            <TouchableOpacity key={f.k} onPress={() => setFolder(f.k)} style={[styles.pill, { backgroundColor: folder === f.k ? theme.primary : theme.card }]}>
-              <Text style={{ color: folder === f.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{f.l}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+        {[
+          { k: 'all', l: 'Все' },
+          { k: 'personal', l: 'Личные' },
+          { k: 'nft', l: 'Клуб' },
+          { k: 'archive', l: `Архив (${archivedCount})` },
+        ].map((f) => (
+          <TouchableOpacity
+            key={f.k}
+            onPress={() => setFolder(f.k)}
+            style={{
+              paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16,
+              backgroundColor: folder === f.k ? theme.primary : theme.card,
+            }}
+          >
+            <Text style={{ color: folder === f.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{f.l}</Text>
+          </TouchableOpacity>
+        ))}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 100 }}>
         {foundUsers.map((u) => (
-          <TouchableOpacity key={u.id} onPress={() => openUserChat(u)} style={[styles.chatRow, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
-            <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
-              <Text style={{ color: '#FFF', fontWeight: '800' }}>{u.name[0]}</Text>
-            </View>
+          <TouchableOpacity
+            key={u.id}
+            onPress={() => openUserChat(u)}
+            style={{
+              flexDirection: 'row', alignItems: 'center', gap: 12,
+              padding: 10, borderRadius: 14, marginBottom: 6,
+              backgroundColor: theme.card,
+            }}
+          >
+            <Avatar name={u.name} color={theme.primary} size={46} theme={theme} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.text, fontWeight: '700' }}>{u.name}</Text>
-              <Text style={{ color: theme.primary, fontSize: 13 }}>{u.username}</Text>
+              <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{u.name}</Text>
+              <Text style={{ color: theme.primary, fontSize: 12, marginTop: 2 }}>{u.username}</Text>
             </View>
+            <Text style={{ color: theme.textSec, fontSize: 16 }}>›</Text>
           </TouchableOpacity>
         ))}
 
         {list.length === 0 ? (
-          <Text style={{ color: theme.textSec, textAlign: 'center', marginTop: 30 }}>
-            {folder === 'archive' ? 'В архиве пока пусто. Зажмите любой чат, чтобы убрать его сюда.' : 'Чатов не найдено'}
-          </Text>
+          <View style={{ alignItems: 'center', paddingVertical: 40 }}>
+            <Text style={{ color: theme.textSec, fontSize: 14, textAlign: 'center' }}>
+              {folder === 'archive'
+                ? 'В архиве пока пусто.\nЗажмите чат, чтобы убрать его сюда.'
+                : 'Чатов не найдено'}
+            </Text>
+          </View>
         ) : (
           list.map((c) => {
             const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
             const preview = last
-              ? (last.isVideo ? 'Видеосообщение' : last.sharedPost ? 'Вложение' : last.text)
+              ? (last.isVideo ? '🎬 Видео' : last.sharedPost ? '📎 Вложение' : last.text)
               : c.lastMsg;
+            const isActive = c.id === activeId;
             return (
               <TouchableOpacity
                 key={c.id}
@@ -267,27 +312,38 @@ export function ChatsScreen({
                 }}
                 onLongPress={() => setMenuChat(c)}
                 delayLongPress={250}
-                style={[styles.chatRow, { backgroundColor: c.id === activeId ? theme.card : theme.surface, borderColor: c.isNft ? theme.accent : theme.border }]}
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  padding: 10, borderRadius: 14, marginBottom: 6,
+                  backgroundColor: isActive ? theme.card : 'transparent',
+                  borderWidth: 1,
+                  borderColor: isActive ? theme.border : 'transparent',
+                }}
               >
-                <View style={[styles.avatar, { backgroundColor: c.isNft ? theme.accent : theme.primary }]}>
-                  <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>{c.name[0]}</Text>
-                </View>
+                <Avatar name={c.name} color={c.isNft ? theme.accent : theme.primary} size={48} theme={theme} />
                 <View style={{ flex: 1 }}>
-                  <View style={styles.rowBetween}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}>
-                      {c.pinned ? <Text style={{ fontSize: 11 }}>📌</Text> : null}
-                      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>{c.name}</Text>
-                      {c.muted ? <Text style={{ fontSize: 11 }}>🔕</Text> : null}
-                    </View>
-                    <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.time}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    {c.pinned ? <Text style={{ fontSize: 11 }}>📌</Text> : null}
+                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15, flex: 1 }} numberOfLines={1}>
+                      {c.name}
+                    </Text>
+                    {c.muted ? <Text style={{ fontSize: 11 }}>🔕</Text> : null}
+                    <Text style={{ color: theme.textSec, fontSize: 11 }}>{c.time}</Text>
                   </View>
-                  <View style={styles.rowBetween}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, marginTop: 2 }}>
-                      {last && last.isVideo ? <Text style={{ fontSize: 11 }}>🎬</Text> : null}
-                      {last && last.sharedPost ? <Text style={{ fontSize: 11 }}>📎</Text> : null}
-                      <Text style={{ color: theme.textSec, fontSize: 13, flex: 1 }} numberOfLines={1}>{preview}</Text>
-                    </View>
-                    {c.unread ? <View style={[styles.unreadDot, { backgroundColor: theme.primary }]} /> : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
+                    <Text style={{ color: theme.textSec, fontSize: 13, flex: 1 }} numberOfLines={1}>
+                      {preview}
+                    </Text>
+                    {c.unread ? (
+                      <View style={{
+                        minWidth: 18, height: 18, borderRadius: 9,
+                        backgroundColor: theme.primary,
+                        justifyContent: 'center', alignItems: 'center',
+                        paddingHorizontal: 5, marginLeft: 6,
+                      }}>
+                        <Text style={{ color: '#FFF', fontSize: 10, fontWeight: '800' }}>1</Text>
+                      </View>
+                    ) : null}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -298,14 +354,31 @@ export function ChatsScreen({
     </View>
   );
 
+  // ---------- ДИАЛОГ ----------
   const renderDialog = () => {
     if (!currentChat) return null;
     return (
-      <View style={[styles.chatBox, { backgroundColor: theme.surface, borderColor: theme.border, flex: isTablet ? 0.58 : 1 }]}>
-        <View style={[styles.dialogHeader, { borderBottomColor: theme.border }]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{
+          flex: isTablet ? 0.58 : 1,
+          backgroundColor: theme.surface,
+          borderRadius: 20,
+          borderWidth: 0.5,
+          borderColor: theme.border,
+          overflow: 'hidden',
+          marginBottom: isTablet ? 0 : 82,
+        }}
+      >
+        {/* Шапка чата */}
+        <View style={{
+          flexDirection: 'row', alignItems: 'center', gap: 10,
+          paddingHorizontal: 14, paddingVertical: 12,
+          borderBottomWidth: 0.5, borderBottomColor: theme.border,
+        }}>
           {!isTablet ? (
-            <TouchableOpacity onPress={() => setActiveId(null)} style={{ marginRight: 8 }}>
-              <Text style={{ color: theme.primary, fontSize: 22, fontWeight: '700' }}>‹</Text>
+            <TouchableOpacity onPress={() => setActiveId(null)} hitSlop={10} style={{ marginRight: 4 }}>
+              <Text style={{ color: theme.primary, fontSize: 22, fontWeight: '300' }}>‹</Text>
             </TouchableOpacity>
           ) : null}
 
@@ -313,30 +386,28 @@ export function ChatsScreen({
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
             onPress={() => setViewingUser(currentChat.username || currentChat.name)}
           >
-            <View style={[styles.avatarSmall, { backgroundColor: currentChat.isNft ? theme.accent : theme.primary }]}>
-              <Text style={{ color: '#FFF', fontWeight: '700' }}>{currentChat.name[0]}</Text>
-            </View>
+            <Avatar name={currentChat.name} color={currentChat.isNft ? theme.accent : theme.primary} size={38} theme={theme} />
             <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{currentChat.name}</Text>
-                {currentChat.muted ? <Text style={{ fontSize: 12 }}>🔕</Text> : null}
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>
+                {currentChat.name}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.success }} />
-                <Text style={{ color: theme.success, fontSize: 12 }}>в сети</Text>
+                <Text style={{ color: theme.success, fontSize: 11, fontWeight: '500' }}>в сети</Text>
               </View>
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={{ padding: 6 }}>
-            <Text style={{ fontSize: 20 }}>🎬</Text>
+          <TouchableOpacity hitSlop={8} style={{ padding: 4 }}>
+            <Text style={{ fontSize: 18 }}>🎬</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={{ padding: 6 }}>
-            <Text style={{ fontSize: 18, color: theme.textSec, fontWeight: '700' }}>⋮</Text>
+          <TouchableOpacity hitSlop={8} style={{ padding: 4 }}>
+            <Text style={{ color: theme.textSec, fontSize: 18, fontWeight: '700' }}>⋮</Text>
           </TouchableOpacity>
         </View>
 
-        <ScrollView style={{ flex: 1, paddingVertical: 10 }}>
+        {/* Сообщения */}
+        <ScrollView style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10 }} contentContainerStyle={{ paddingBottom: 10 }}>
           {(msgs[activeId] || []).map((m) => (
             <MessageBubble
               key={m.id}
@@ -348,61 +419,104 @@ export function ChatsScreen({
           ))}
         </ScrollView>
 
-        <View style={styles.inputRow}>
-          <TouchableOpacity style={[styles.attachBtn, { backgroundColor: theme.accent }]} onPress={() => setVideoModal(true)}>
-            <Text style={{ fontSize: 18 }}>🎬</Text>
+        {/* Поле ввода */}
+        <View style={{
+          flexDirection: 'row', alignItems: 'center', gap: 8,
+          paddingHorizontal: 10, paddingVertical: 8,
+          borderTopWidth: 0.5, borderTopColor: theme.border,
+        }}>
+          <TouchableOpacity
+            style={{
+              width: 38, height: 38, borderRadius: 19,
+              backgroundColor: theme.card,
+              justifyContent: 'center', alignItems: 'center',
+            }}
+            onPress={() => setVideoModal(true)}
+          >
+            <Text style={{ fontSize: 16 }}>🎬</Text>
           </TouchableOpacity>
-          <View style={[styles.inputWrap, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <View style={{
+            flex: 1, backgroundColor: theme.card,
+            borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8,
+          }}>
             <TextInput
               value={input}
               onChangeText={setInput}
               placeholder="Сообщение..."
               placeholderTextColor={theme.textSec}
-              style={{ flex: 1, color: theme.text, fontSize: 14 }}
+              style={{ color: theme.text, fontSize: 14, paddingVertical: 0 }}
             />
           </View>
-          <TouchableOpacity style={[styles.sendBtn, { backgroundColor: theme.primary }]} onPress={send}>
-            <Text style={{ color: '#FFF', fontSize: 18, fontWeight: '800' }}>➤</Text>
+          <TouchableOpacity
+            style={{
+              width: 38, height: 38, borderRadius: 19,
+              backgroundColor: theme.primary,
+              justifyContent: 'center', alignItems: 'center',
+            }}
+            onPress={send}
+          >
+            <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '800' }}>↑</Text>
           </TouchableOpacity>
         </View>
 
+        {/* Модалка «Видео» */}
         <Modal visible={videoModal} transparent animationType="fade">
-          <View style={styles.modalBg}>
-            <View style={[styles.modalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <Text style={{ color: theme.text, fontSize: 17, fontWeight: '800' }}>Отправить видео</Text>
-                <TouchableOpacity onPress={() => setVideoModal(false)}>
-                  <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
-                </TouchableOpacity>
-              </View>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 }}>
+            <View style={{
+              backgroundColor: theme.surface, borderRadius: 20, padding: 20,
+              borderWidth: 0.5, borderColor: theme.border,
+            }}>
+              <Text style={{ color: theme.text, fontSize: 17, fontWeight: '800', marginBottom: 12 }}>Отправить видео</Text>
               <TextInput
                 value={videoCaption}
                 onChangeText={setVideoCaption}
-                placeholder="Название или подпись к видео..."
+                placeholder="Название или подпись..."
                 placeholderTextColor={theme.textSec}
-                style={[styles.searchInput, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+                style={{
+                  backgroundColor: theme.card, color: theme.text,
+                  borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
+                  fontSize: 14, marginBottom: 10,
+                }}
               />
-              <TouchableOpacity style={[styles.presetBtn, { backgroundColor: theme.card }]} onPress={() => sendVideo('Видеокружок (0:12)')}>
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 8,
+                  padding: 12, borderRadius: 12, backgroundColor: theme.card, marginBottom: 10,
+                }}
+                onPress={() => sendVideo('Видеокружок (0:12)')}
+              >
                 <Text style={{ fontSize: 16 }}>⭕</Text>
-                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 8 }}>Быстрый видеокружок (0:12)</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>Быстрый видеокружок (0:12)</Text>
               </TouchableOpacity>
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                <TouchableOpacity style={[styles.actionBtn, { flex: 1, backgroundColor: theme.card }]} onPress={() => setVideoModal(false)}>
-                  <Text style={{ color: theme.text }}>Отмена</Text>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  style={{ flex: 1, backgroundColor: theme.card, paddingVertical: 12, borderRadius: 12, alignItems: 'center' }}
+                  onPress={() => setVideoModal(false)}
+                >
+                  <Text style={{ color: theme.text, fontWeight: '600' }}>Отмена</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.actionBtn, { flex: 1, backgroundColor: theme.primary }]} onPress={() => sendVideo()}>
+                <TouchableOpacity
+                  style={{ flex: 1, backgroundColor: theme.primary, paddingVertical: 12, borderRadius: 12, alignItems: 'center' }}
+                  onPress={() => sendVideo()}
+                >
                   <Text style={{ color: '#FFF', fontWeight: '700' }}>Отправить</Text>
                 </TouchableOpacity>
               </View>
             </View>
           </View>
         </Modal>
-      </View>
+      </KeyboardAvoidingView>
     );
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.bg, flexDirection: isTablet ? 'row' : 'column', gap: 12 }]}>
+    <View style={{
+      flex: 1,
+      backgroundColor: theme.bg,
+      flexDirection: isTablet ? 'row' : 'column',
+      gap: 12,
+      padding: isTablet ? 12 : 0,
+    }}>
       {isTablet ? (
         <>
           {renderList()}
@@ -413,45 +527,101 @@ export function ChatsScreen({
       ) : (
         renderList()
       )}
-
+      {/* Меню чата (долгий тап) */}
       <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
-        <View style={styles.sheetOverlay}>
-          <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuChat(null)} />
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
+          <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuChat(null)} />
           {menuChat ? (
-            <View style={[styles.tgSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.textSec, opacity: 0.4, alignSelf: 'center', marginBottom: 14 }} />
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 14 }}>{menuChat.name}</Text>
+            <View style={{
+              backgroundColor: theme.surface,
+              borderTopLeftRadius: 24, borderTopRightRadius: 24,
+              paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
+            }}>
+              <View style={{ alignItems: 'center', paddingBottom: 14 }}>
+                <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted }} />
+              </View>
 
-              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'pinned')}>
-                <Text style={{ fontSize: 16 }}>📌</Text>
-                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+                <Avatar name={menuChat.name} color={menuChat.isNft ? theme.accent : theme.primary} size={44} theme={theme} />
+                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, flex: 1 }} numberOfLines={1}>
+                  {menuChat.name}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  paddingVertical: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+                onPress={() => toggleChatFlag(menuChat.id, 'pinned')}
+              >
+                <Text style={{ fontSize: 18 }}>📌</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.pinned ? 'Открепить чат' : 'Закрепить сверху'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'muted')}>
-                <Text style={{ fontSize: 16 }}>{menuChat.muted ? '🔔' : '🔕'}</Text>
-                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  paddingVertical: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+                onPress={() => toggleChatFlag(menuChat.id, 'muted')}
+              >
+                <Text style={{ fontSize: 18 }}>{menuChat.muted ? '🔔' : '🔕'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.muted ? 'Включить звук' : 'Отключить звук'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'archived')}>
-                <Text style={{ fontSize: 16 }}>{menuChat.archived ? '📤' : '📥'}</Text>
-                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  paddingVertical: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+                onPress={() => toggleChatFlag(menuChat.id, 'archived')}
+              >
+                <Text style={{ fontSize: 18 }}>{menuChat.archived ? '📤' : '📥'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.archived ? 'Вернуть из архива' : 'Убрать в архив'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.tgAction, { backgroundColor: theme.card }]} onPress={() => toggleChatFlag(menuChat.id, 'unread')}>
-                <Text style={{ fontSize: 16 }}>{menuChat.unread ? '✓' : '🔵'}</Text>
-                <Text style={{ color: theme.text, fontWeight: '700', marginLeft: 10 }}>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  paddingVertical: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+                onPress={() => toggleChatFlag(menuChat.id, 'unread')}
+              >
+                <Text style={{ fontSize: 18 }}>{menuChat.unread ? '✓' : '🔵'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.unread ? 'Пометить прочитанным' : 'Пометить непрочитанным'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.tgAction, { backgroundColor: 'rgba(239,68,68,0.12)' }]} onPress={() => deleteChat(menuChat.id)}>
-                <Text style={{ fontSize: 16 }}>🗑</Text>
-                <Text style={{ color: theme.danger, fontWeight: '800', marginLeft: 10 }}>Удалить чат</Text>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  paddingVertical: 14,
+                }}
+                onPress={() => deleteChat(menuChat.id)}
+              >
+                <Text style={{ fontSize: 18 }}>🗑</Text>
+                <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 15, flex: 1 }}>
+                  Удалить чат
+                </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ alignItems: 'center', paddingTop: 8 }} onPress={() => setMenuChat(null)}>
-                <Text style={{ color: theme.textSec, fontWeight: '600' }}>Отмена</Text>
+
+              <TouchableOpacity
+                style={{ alignItems: 'center', paddingTop: 14 }}
+                onPress={() => setMenuChat(null)}
+              >
+                <Text style={{ color: theme.textSec, fontWeight: '600', fontSize: 14 }}>Отмена</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -470,34 +640,40 @@ export function ChatsScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 26, fontWeight: '900', letterSpacing: 0.5 },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
-  searchWrap: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 10,
+  bubble: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
   },
-  searchInput: { borderWidth: 1, borderRadius: 12, padding: 11, marginBottom: 10, fontSize: 14 },
-  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
-  chatRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, marginBottom: 8 },
-  avatar: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center' },
-  avatarSmall: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' },
-  unreadDot: { width: 10, height: 10, borderRadius: 5, marginLeft: 8 },
-  chatBox: { padding: 12, borderRadius: 20, borderWidth: 1, marginBottom: 82 },
-  dialogHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 10, borderBottomWidth: 1 },
-  bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
-  videoMsgBox: { width: 200, height: 110, backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 14, justifyContent: 'center', alignItems: 'center', padding: 8, marginBottom: 4 },
-  inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  attachBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  inputWrap: { flex: 1, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10 },
-  sendBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 },
-  modalCard: { padding: 20, borderRadius: 20, borderWidth: 1 },
-  presetBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, marginBottom: 6 },
-  actionBtn: { padding: 13, borderRadius: 12, alignItems: 'center' },
-  reactionPanel: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 6, padding: 6, borderRadius: 16, borderWidth: 1 },
-  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  tgSheet: { padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1 },
-  tgAction: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, marginBottom: 8 },
+  videoMsgBox: {
+    width: 200,
+    height: 110,
+    backgroundColor: '#0F172A',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 8,
+    marginBottom: 4,
+  },
+  sharedBox: {
+    backgroundColor: 'rgba(0,0,0,0.22)',
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 6,
+    minWidth: 180,
+  },
+  reactionBadge: {
+    backgroundColor: '#1C1C1F',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  reactionPanel: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 6,
+    padding: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
 });
