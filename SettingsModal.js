@@ -1,22 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet } from 'react-native';
 
-const PREMIUM_USERNAMES = [
-  { handle: '@vest', priceVsd: 5000, tag: 'ЛЕГЕНДАРНЫЙ' },
-  { handle: '@ceo', priceVsd: 3000, tag: 'РЕДКИЙ' },
-  { handle: '@king', priceVsd: 2500, tag: 'VIP' },
-  { handle: '@vip', priceVsd: 2000, tag: 'VIP' },
-  { handle: '@top', priceVsd: 1500, tag: 'ТОП' },
-];
-
 export default function SettingsModal({
   theme, isDark, setIsDark, phone, userHandle, setUserHandle,
-  vsdBalance, setVsdBalance, isPrivateAccount, setIsPrivateAccount,
-  hideFollowingList, setHideFollowingList, onOpenTopup, onClose, onLogout
+  isPrivateAccount, setIsPrivateAccount,
+  hideFollowingList, setHideFollowingList, onClose, onLogout
 }) {
   const [section, setSection] = useState('main');
   const [customHandle, setCustomHandle] = useState(userHandle);
-  const [ownedUsernames, setOwnedUsernames] = useState(['@vest_creator']);
   const [hidePhone, setHidePhone] = useState(true);
   const [hideOnline, setHideOnline] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(true);
@@ -25,32 +16,14 @@ export default function SettingsModal({
     let clean = customHandle.trim().toLowerCase();
     if (!clean.startsWith('@')) clean = '@' + clean;
     if (clean.length < 6) {
-      Alert.alert('Короткий юз', 'Бесплатный юзернейм должен быть от 5 символов.');
+      Alert.alert('Короткий юз', 'Юзернейм должен быть от 5 символов.');
       return;
     }
     setUserHandle(clean);
-    Alert.alert('Готово', `Ваш активный юзернейм: ${clean}`);
+    Alert.alert('Готово', `Ваш юзернейм: ${clean}`);
     setSection('main');
   };
 
-  const buyPremiumUsername = (item) => {
-    if (ownedUsernames.includes(item.handle)) {
-      setUserHandle(item.handle);
-      Alert.alert('Юз активирован', `Теперь ваш основной юзернейм: ${item.handle}`);
-      return;
-    }
-    if (vsdBalance < item.priceVsd) {
-      Alert.alert('Недостаточно VSD', `Нужно ${item.priceVsd} VSD.`);
-      onOpenTopup();
-      return;
-    }
-    setVsdBalance(vsdBalance - item.priceVsd);
-    setOwnedUsernames([item.handle, ...ownedUsernames]);
-    setUserHandle(item.handle);
-    Alert.alert('Поздравляем!', `Юзернейм ${item.handle} куплен за ${item.priceVsd} VSD!`);
-  };
-
-  // ===== ОБЩАЯ ШАПКА =====
   const ScreenHeader = ({ title }) => (
     <View style={{
       flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -65,7 +38,6 @@ export default function SettingsModal({
     </View>
   );
 
-  // ===== СТРОКА С `›` =====
   const SettingsRow = ({ icon, title, subtitle, onPress, danger }) => (
     <TouchableOpacity
       onPress={onPress}
@@ -87,7 +59,6 @@ export default function SettingsModal({
     </TouchableOpacity>
   );
 
-  // ===== СЕКЦИЯ =====
   const Section = ({ title, children }) => (
     <View style={{ marginTop: 20 }}>
       <Text style={{
@@ -103,7 +74,6 @@ export default function SettingsModal({
     </View>
   );
 
-  // ===== ГЛАВНЫЙ ЭКРАН НАСТРОЕК =====
   if (section === 'main') {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
@@ -115,12 +85,6 @@ export default function SettingsModal({
             title={userHandle}
             subtitle={phone}
             onPress={() => setSection('username')}
-          />
-          <SettingsRow
-            icon="⭐"
-            title="Баланс VSD"
-            subtitle={`${vsdBalance} VSD`}
-            onPress={onOpenTopup}
           />
         </Section>
 
@@ -162,7 +126,7 @@ export default function SettingsModal({
             icon="ℹ️"
             title="О приложении"
             subtitle="Vest v1.0"
-            onPress={() => Alert.alert('О приложении', 'Vest — соцсеть, мессенджер и NFT-маркет в одном приложении.')}
+            onPress={() => Alert.alert('О приложении', 'Vest — соцсеть и мессенджер в одном приложении.')}
           />
           <SettingsRow
             icon="📄"
@@ -184,8 +148,8 @@ export default function SettingsModal({
         </TouchableOpacity>
       </ScrollView>
     );
-}
-  // ===== ПОДЭКРАН: ПРИВАТНОСТЬ =====
+  }
+
   if (section === 'privacy') {
     const ToggleRow = ({ icon, title, subtitle, value, onToggle }) => (
       <TouchableOpacity
@@ -224,7 +188,7 @@ export default function SettingsModal({
           <ToggleRow
             icon="🔒"
             title="Закрытый профиль"
-            subtitle="Публикации и NFT видят только подписчики"
+            subtitle="Публикации видят только подписчики"
             value={isPrivateAccount}
             onToggle={() => setIsPrivateAccount(!isPrivateAccount)}
           />
@@ -253,18 +217,10 @@ export default function SettingsModal({
             onToggle={() => setHideOnline(!hideOnline)}
           />
         </Section>
-
-        <Text style={{
-          color: theme.textSec, fontSize: 12, textAlign: 'center',
-          marginTop: 24, paddingHorizontal: 30, lineHeight: 18,
-        }}>
-          Изменения применяются сразу.
-        </Text>
       </ScrollView>
     );
   }
 
-  // ===== ПОДЭКРАН: ЮЗЕРНЕЙМ =====
   if (section === 'username') {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
@@ -304,63 +260,6 @@ export default function SettingsModal({
           >
             <Text style={{ color: theme.bg, fontWeight: '700', fontSize: 14 }}>Сохранить</Text>
           </TouchableOpacity>
-        </View>
-
-        <Text style={{
-          color: theme.textSec, fontWeight: '700', fontSize: 11,
-          letterSpacing: 1.2, textTransform: 'uppercase',
-          marginTop: 28, marginBottom: 10, paddingHorizontal: 20,
-        }}>
-          Коллекционные юзернеймы
-        </Text>
-
-        {PREMIUM_USERNAMES.map((u) => {
-          const isOwned = ownedUsernames.includes(u.handle);
-          const isActive = userHandle === u.handle;
-          return (
-            <TouchableOpacity
-              key={u.handle}
-              onPress={() => buyPremiumUsername(u)}
-              activeOpacity={0.7}
-              style={{
-                flexDirection: 'row', alignItems: 'center',
-                paddingVertical: 14, paddingHorizontal: 20, gap: 14,
-                borderBottomWidth: 0.5, borderBottomColor: theme.border,
-              }}
-            >
-              <View style={{
-                width: 36, height: 36, borderRadius: 10,
-                backgroundColor: theme.card,
-                justifyContent: 'center', alignItems: 'center',
-              }}>
-                <Text style={{ fontSize: 16 }}>⭐</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{u.handle}</Text>
-                <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>
-                  {isActive ? 'Активен' : isOwned ? 'Куплено' : `${u.priceVsd} VSD`}
-                </Text>
-              </View>
-              <View style={{
-                paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10,
-                backgroundColor: isActive ? theme.success : isOwned ? theme.primary : '#F59E0B',
-              }}>
-                <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12 }}>
-                  {isActive ? 'Активен ✓' : isOwned ? 'Надеть' : 'Купить'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-
-        <View style={{
-          marginHorizontal: 20, marginTop: 24,
-          padding: 14, borderRadius: 12,
-          backgroundColor: theme.card,
-        }}>
-          <Text style={{ color: theme.textSec, fontSize: 12, lineHeight: 18 }}>
-            💡 Коллекционные юзернеймы — это уникальные адреса, которые можно купить за VSD. После покупки они остаются у вас навсегда.
-          </Text>
         </View>
       </ScrollView>
     );
