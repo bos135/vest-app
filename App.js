@@ -9,10 +9,6 @@ import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS } from './data';
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
-import {
-  IconHome, IconReels, IconChats, IconProfile, IconPlus,
-  IconClose, IconImage, IconVideo, IconFilm, IconPlay,
-} from './Icons';
 
 export default function App() {
   const { width } = useWindowDimensions();
@@ -263,10 +259,10 @@ export default function App() {
   };
 
   const tabs = [
-    { key: 'posts', label: 'Главная', Icon: IconHome },
-    { key: 'reels', label: 'Рилсы', Icon: IconReels },
-    { key: 'chats', label: 'Чаты', Icon: IconChats },
-    { key: 'profile', label: 'Профиль', Icon: IconProfile },
+    { key: 'posts', label: 'Главная', emoji: '🏠' },
+    { key: 'reels', label: 'Рилсы', emoji: '🎞' },
+    { key: 'chats', label: 'Чаты', emoji: '💬' },
+    { key: 'profile', label: 'Профиль', emoji: '👤' },
   ];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -310,10 +306,9 @@ export default function App() {
           <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {tabs.slice(0, 2).map((t) => {
               const active = tab === t.key;
-              const Icon = t.Icon;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Icon size={24} color={active ? theme.primary : theme.textSec} filled={active} />
+                  <Text style={{ fontSize: 20 }}>{t.emoji}</Text>
                   <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                     {t.label}
                   </Text>
@@ -323,16 +318,15 @@ export default function App() {
 
             <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
               <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-                <IconPlus size={28} color={theme.bg} />
+                <Text style={{ color: theme.bg, fontSize: 26, fontWeight: '600', lineHeight: 28 }}>+</Text>
               </View>
             </TouchableOpacity>
 
             {tabs.slice(2).map((t) => {
               const active = tab === t.key;
-              const Icon = t.Icon;
               return (
                 <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Icon size={24} color={active ? theme.primary : theme.textSec} filled={active} />
+                  <Text style={{ fontSize: 20 }}>{t.emoji}</Text>
                   <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                     {t.label}
                   </Text>
@@ -355,29 +349,25 @@ export default function App() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <Text style={[styles.modalTitle, { color: theme.text, marginBottom: 0 }]}>Новая публикация</Text>
               <TouchableOpacity onPress={closeCreate}>
-                <IconClose size={24} color={theme.textSec} />
+                <Text style={{ fontSize: 20, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
 
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
               {[
-                { k: 'Фото', Icon: IconImage },
-                { k: 'Видео', Icon: IconVideo },
-                { k: 'Рилс', Icon: IconFilm },
-              ].map((t) => {
-                const active = postType === t.k;
-                const Icon = t.Icon;
-                return (
-                  <TouchableOpacity
-                    key={t.k}
-                    onPress={() => { setPostType(t.k); setMediaUri(null); setMediaType(null); }}
-                    style={[styles.typePill, { backgroundColor: active ? theme.primary : theme.card }]}
-                  >
-                    <Icon size={16} color={active ? theme.bg : theme.text} />
-                    <Text style={{ color: active ? theme.bg : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
-                  </TouchableOpacity>
-                );
-              })}
+                { k: 'Фото', emoji: '🖼' },
+                { k: 'Видео', emoji: '🎬' },
+                { k: 'Рилс', emoji: '🎞' },
+              ].map((t) => (
+                <TouchableOpacity
+                  key={t.k}
+                  onPress={() => { setPostType(t.k); setMediaUri(null); setMediaType(null); }}
+                  style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
+                >
+                  <Text style={{ fontSize: 14 }}>{t.emoji}</Text>
+                  <Text style={{ color: postType === t.k ? theme.bg : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
             <TouchableOpacity
@@ -395,20 +385,14 @@ export default function App() {
                   <Image source={{ uri: mediaUri }} style={{ width: '100%', height: 180, borderRadius: 12 }} resizeMode="cover" />
                   {(mediaType === 'video' || postType === 'Видео' || postType === 'Рилс') ? (
                     <View style={{ position: 'absolute', top: 70, width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' }}>
-                      <IconPlay size={24} color="#FFF" />
+                      <Text style={{ color: '#FFF', fontSize: 22 }}>▶</Text>
                     </View>
                   ) : null}
                   <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13, marginTop: 8 }}>Изменить</Text>
                 </View>
               ) : (
                 <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                  {postType === 'Фото' ? (
-                    <IconImage size={36} color={theme.textSec} />
-                  ) : postType === 'Рилс' ? (
-                    <IconFilm size={36} color={theme.textSec} />
-                  ) : (
-                    <IconVideo size={36} color={theme.textSec} />
-                  )}
+                  <Text style={{ fontSize: 36 }}>{postType === 'Фото' ? '🖼' : postType === 'Рилс' ? '🎞' : '🎬'}</Text>
                   <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14, marginTop: 8 }}>
                     Выбрать {postType === 'Фото' ? 'фото' : 'видео'} из галереи
                   </Text>
