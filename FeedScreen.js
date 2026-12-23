@@ -66,6 +66,7 @@ function HeartBurst({ trigger }) {
     </Animated.View>
   );
 }
+
 function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
   const pickFromGallery = async () => {
     try {
@@ -208,6 +209,7 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
+
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, isSaved, onToggleSave }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -349,6 +351,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
     </View>
   );
 }
+
 function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -448,6 +451,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
     </View>
   );
 }
+
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
 
@@ -497,7 +501,7 @@ function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllR
             <View style={{
               width: 38, height: 38, borderRadius: 19,
               backgroundColor: theme.card,
-              justifyContent: 'center', alignItems: 'center',
+                     justifyContent: 'center', alignItems: 'center',
             }}>
               <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 14 }}>
                 {(n.author || '?')[0].toUpperCase()}
@@ -742,174 +746,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
               alignItems: 'center',
               backgroundColor: selected.length > 0 ? theme.primary : theme.card,
             }}
-            
-function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
-  const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState([]);
-
-  React.useEffect(() => {
-    if (visible) {
-      setSearch('');
-      setSelected([]);
-    }
-  }, [visible]);
-
-  if (!item) return null;
-
-  const filteredChats = chats.filter(
-    (c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.username.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const toggleChat = (chatId) => {
-    setSelected((prev) =>
-      prev.includes(chatId) ? prev.filter((id) => id !== chatId) : [...prev, chatId]
-    );
-  };
-
-  const handleSend = () => {
-    if (selected.length === 0) return;
-    selected.forEach((chatId) => onSend(chatId, item));
-    onClose();
-  };
-
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
-        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onClose} />
-        <View style={{
-          backgroundColor: theme.surface,
-          borderTopLeftRadius: 24, borderTopRightRadius: 24,
-          paddingHorizontal: 20, paddingBottom: 30,
-          maxHeight: '85%',
-        }}>
-          <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 14 }}>
-            <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted }} />
-          </View>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Text style={{ color: theme.textSec, fontSize: 20, fontWeight: '300' }}>✕</Text>
-            </TouchableOpacity>
-            <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16 }}>Отправить</Text>
-            <View style={{ width: 20 }} />
-          </View>
-
-          <View style={{
-            flexDirection: 'row', alignItems: 'center', gap: 12,
-            paddingVertical: 10, marginBottom: 16,
-            borderBottomWidth: 0.5, borderBottomColor: theme.border,
-          }}>
-            <View style={{
-              width: 38, height: 38, borderRadius: 10,
-              backgroundColor: theme.card,
-              justifyContent: 'center', alignItems: 'center',
-            }}>
-              <Text style={{ fontSize: 18 }}>{item.type === 'Рилс' ? '🎞' : '🖼'}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>{item.title}</Text>
-              <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '500' }}>{item.type}</Text>
-            </View>
-          </View>
-
-          <View style={{
-            flexDirection: 'row', alignItems: 'center',
-            backgroundColor: theme.card,
-            borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
-            marginBottom: 16,
-          }}>
-            <Text style={{ fontSize: 13, color: theme.textSec }}>🔍</Text>
-            <TextInput
-              value={search}
-              onChangeText={setSearch}
-              placeholder="Поиск"
-              placeholderTextColor={theme.textSec}
-              style={{ flex: 1, color: theme.text, fontSize: 14, marginLeft: 8, paddingVertical: 0 }}
-            />
-          </View>
-
-          {search.length === 0 ? (
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{
-                color: theme.textSec, fontWeight: '700', fontSize: 11,
-                letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10,
-              }}>
-                Быстрая отправка
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
-                {chats.slice(0, 6).map((c) => {
-                  const isSelected = selected.includes(c.id);
-                  return (
-                    <TouchableOpacity key={c.id} onPress={() => toggleChat(c.id)} style={{ alignItems: 'center', width: 60 }}>
-                      <View style={{
-                        width: 52, height: 52, borderRadius: 26,
-                        backgroundColor: isSelected ? theme.primary : theme.card,
-                        justifyContent: 'center', alignItems: 'center',
-                        borderWidth: isSelected ? 0 : 1,
-                        borderColor: theme.border,
-                      }}>
-                        <Text style={{ color: isSelected ? '#FFF' : theme.text, fontWeight: '700', fontSize: 18 }}>
-                          {c.name[0].toUpperCase()}
-                        </Text>
-                      </View>
-                      <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>{c.name}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          ) : null}
-
-          <ScrollView style={{ maxHeight: 280 }} showsVerticalScrollIndicator={false}>
-            {filteredChats.length === 0 ? (
-              <Text style={{ color: theme.textSec, textAlign: 'center', padding: 20, fontSize: 13 }}>Никого не найдено</Text>
-            ) : (
-              filteredChats.map((c) => {
-                const isSelected = selected.includes(c.id);
-                return (
-                  <TouchableOpacity
-                    key={c.id}
-                    onPress={() => toggleChat(c.id)}
-                    style={{
-                      flexDirection: 'row', alignItems: 'center', gap: 12,
-                      paddingVertical: 12, paddingHorizontal: 4,
-                      borderBottomWidth: 0.5, borderBottomColor: theme.border,
-                    }}
-                  >
-                    <View style={{
-                      width: 40, height: 40, borderRadius: 20,
-                      backgroundColor: theme.card,
-                      justifyContent: 'center', alignItems: 'center',
-                    }}>
-                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>{c.name[0].toUpperCase()}</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }}>{c.name}</Text>
-                      <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '500' }}>{c.username}</Text>
-                    </View>
-                    <View style={{
-                      width: 22, height: 22, borderRadius: 11,
-                      borderWidth: 1.5,
-                      borderColor: isSelected ? theme.primary : theme.muted,
-                      backgroundColor: isSelected ? theme.primary : 'transparent',
-                      justifyContent: 'center', alignItems: 'center',
-                    }}>
-                      {isSelected ? <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '900' }}>✓</Text> : null}
-                    </View>
-                  </TouchableOpacity>
-                );
-              })
-            )}
-          </ScrollView>
-
-          <TouchableOpacity
-            style={{
-              marginTop: 16, paddingVertical: 14, borderRadius: 12,
-              alignItems: 'center',
-              backgroundColor: selected.length > 0 ? theme.primary : theme.card,
-            }}
             onPress={handleSend}
             disabled={selected.length === 0}
           >
@@ -920,238 +756,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
               {selected.length > 0 ? `Отправить ${selected.length}` : 'Выберите чат'}
             </Text>
           </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
-  const [query, setQuery] = useState('');
-  const [tab, setTab] = useState('all');
-
-  React.useEffect(() => {
-    if (visible) {
-      setQuery('');
-      setTab('all');
-    }
-  }, [visible]);
-
-  const q = query.trim().toLowerCase();
-  const hasQuery = q.length > 0;
-
-  const matchedPosts = hasQuery
-    ? posts.filter(
-        (p) =>
-          (p.caption || '').toLowerCase().includes(q) ||
-          (p.author || '').toLowerCase().includes(q)
-      )
-    : [];
-  const matchedReels = hasQuery
-    ? reels.filter(
-        (r) =>
-          (r.title || '').toLowerCase().includes(q) ||
-          (r.author || '').toLowerCase().includes(q)
-      )
-    : [];
-
-  const allTags = {};
-  posts.forEach((p) => {
-    (p.caption || '').match(/#[\wа-яА-ЯёЁ]+/g)?.forEach((t) => {
-      allTags[t] = (allTags[t] || 0) + 1;
-    });
-  });
-  reels.forEach((r) => {
-    (r.title || '').match(/#[\wа-яА-ЯёЁ]+/g)?.forEach((t) => {
-      allTags[t] = (allTags[t] || 0) + 1;
-    });
-  });
-
-  const matchedTags = hasQuery
-    ? Object.entries(allTags)
-        .filter(([tag]) => tag.toLowerCase().includes(q))
-        .map(([tag, count]) => ({ tag, count }))
-        .sort((a, b) => b.count - a.count)
-    : trendingHashtags;
-
-  const showPosts = tab === 'all' || tab === 'posts';
-  const showReels = tab === 'all' || tab === 'reels';
-  const showTags = tab === 'all' || tab === 'tags';
-
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
-        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onClose} />
-        <View style={{
-          backgroundColor: theme.surface,
-          borderTopLeftRadius: 24, borderTopRightRadius: 24,
-          paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
-          maxHeight: '85%',
-        }}>
-          <View style={{ alignItems: 'center', paddingBottom: 14 }}>
-            <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted }} />
-          </View>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Text style={{ color: theme.textSec, fontSize: 20, fontWeight: '300' }}>✕</Text>
-            </TouchableOpacity>
-            <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16 }}>Поиск</Text>
-            <View style={{ width: 20 }} />
-          </View>
-
-          <View style={{
-            flexDirection: 'row', alignItems: 'center',
-            backgroundColor: theme.card,
-            borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12,
-            marginBottom: 16,
-          }}>
-            <Text style={{ fontSize: 14, color: theme.textSec }}>🔍</Text>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Посты, рилсы, #хештеги..."
-              placeholderTextColor={theme.textSec}
-              style={{ flex: 1, color: theme.text, fontSize: 14, marginLeft: 10, paddingVertical: 0 }}
-              autoFocus
-            />
-            {query.length > 0 ? (
-              <TouchableOpacity onPress={() => setQuery('')}>
-                <Text style={{ color: theme.textSec, fontSize: 16 }}>✕</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          <View style={{ flexDirection: 'row', gap: 6, marginBottom: 18 }}>
-            {[
-              { k: 'all', l: 'Все' },
-              { k: 'posts', l: 'Посты' },
-              { k: 'reels', l: 'Рилсы' },
-              { k: 'tags', l: 'Хештеги' },
-            ].map((t) => (
-              <TouchableOpacity
-                key={t.k}
-                onPress={() => setTab(t.k)}
-                style={{
-                  paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14,
-                  backgroundColor: tab === t.k ? theme.primary : 'transparent',
-                  borderWidth: 1,
-                  borderColor: tab === t.k ? theme.primary : theme.border,
-                }}
-              >
-                <Text style={{ color: tab === t.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 12 }}>{t.l}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <ScrollView style={{ maxHeight: 450 }} showsVerticalScrollIndicator={false}>
-            {showTags && matchedTags.length > 0 ? (
-              <View style={{ marginBottom: 22 }}>
-                <Text style={{
-                  color: theme.textSec, fontWeight: '700', fontSize: 11,
-                  letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10,
-                }}>
-                  {hasQuery ? 'Хештеги' : 'Популярные хештеги'}
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {matchedTags.map((t) => (
-                    <TouchableOpacity
-                      key={t.tag}
-                      onPress={() => setQuery(t.tag)}
-                      style={{
-                        flexDirection: 'row', alignItems: 'center', gap: 6,
-                        paddingHorizontal: 12, paddingVertical: 8,
-                        borderRadius: 10,
-                        backgroundColor: theme.card,
-                      }}
-                    >
-                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>{t.tag}</Text>
-                      <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '500' }}>{t.count}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-
-            {showPosts && matchedPosts.length > 0 ? (
-              <View style={{ marginBottom: 22 }}>
-                <Text style={{
-                  color: theme.textSec, fontWeight: '700', fontSize: 11,
-                  letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10,
-                }}>
-                  Посты
-                </Text>
-                {matchedPosts.map((p) => (
-                  <View
-                    key={p.id}
-                    style={{
-                      flexDirection: 'row', alignItems: 'center', gap: 12,
-                      paddingVertical: 12,
-                      borderBottomWidth: 0.5, borderBottomColor: theme.border,
-                    }}
-                  >
-                    <View style={{
-                      width: 36, height: 36, borderRadius: 10,
-                      backgroundColor: theme.card,
-                      justifyContent: 'center', alignItems: 'center',
-                    }}>
-                      <Text style={{ fontSize: 15 }}>🖼</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
-                        @{p.author}
-                      </Text>
-                      <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '500' }} numberOfLines={1}>
-                        {p.caption}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-
-            {showReels && matchedReels.length > 0 ? (
-              <View style={{ marginBottom: 22 }}>
-                <Text style={{
-                  color: theme.textSec, fontWeight: '700', fontSize: 11,
-                  letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10,
-                }}>
-                  Рилсы
-                </Text>
-                {matchedReels.map((r) => (
-                  <View
-                    key={r.id}
-                    style={{
-                      flexDirection: 'row', alignItems: 'center', gap: 12,
-                      paddingVertical: 12,
-                      borderBottomWidth: 0.5, borderBottomColor: theme.border,
-                    }}
-                  >
-                    <View style={{
-                      width: 36, height: 36, borderRadius: 10,
-                      backgroundColor: theme.card,
-                      justifyContent: 'center', alignItems: 'center',
-                    }}>
-                      <Text style={{ fontSize: 15 }}>🎞</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
-                        {r.author.replace('@', '')}
-                      </Text>
-                      <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '500' }} numberOfLines={1}>
-                        {r.title}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-
-            {hasQuery && matchedPosts.length === 0 && matchedReels.length === 0 && matchedTags.length === 0 ? (
-              <Text style={{ color: theme.textSec, textAlign: 'center', padding: 30, fontSize: 13 }}>
-                Ничего не найдено
-              </Text>
-            ) : null}
-          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -1508,6 +1112,7 @@ export default function FeedScreen({
           </ScrollView>
         </View>
       )}
+
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
       <NotificationsModal
