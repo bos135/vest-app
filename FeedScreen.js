@@ -9,8 +9,6 @@ import UserProfileModal from './UserProfileModal';
 
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
 const STORY_DURATION = 5000;
-const FRIEND_AUTHORS = ['@vest_official'];
-const SUBSCRIBED_AUTHORS = ['anna_ton', 'alex_design', 'maria_style', 'crypto_art', 'vest_official', 'creator_ru'];
 
 const SHARE_CHATS = [
   { id: 'c1', name: 'Избранное', username: '@vest_creator' },
@@ -1000,6 +998,8 @@ export default function FeedScreen({
   onTogglePostLike, onToggleReelLike, onShareToChat,
   stories = [], onAddStory, onTogglePostReaction, onToggleReelReaction,
   onReelsModeChange,
+  subscribedAuthors = [],
+  onToggleSubscribe,
 }) {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
 
@@ -1030,16 +1030,18 @@ export default function FeedScreen({
   const [searchVisible, setSearchVisible] = useState(false);
   const reelListRef = useRef(null);
 
+  // «Друзья» — рилсы только от подписок
   const reelData = reelTab === 'friends'
-    ? reels.filter((r) => FRIEND_AUTHORS.includes(r.author))
+    ? reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')))
     : reels;
 
+  // Уведомления — от реальных подписок
   const generatedNotifications = React.useMemo(() => {
     const now = Date.now();
     const result = [];
 
     posts.forEach((p, idx) => {
-      if (SUBSCRIBED_AUTHORS.includes(p.author)) {
+      if (subscribedAuthors.includes(p.author)) {
         result.push({
           id: `notif_post_${p.id}`,
           type: 'post',
@@ -1054,7 +1056,7 @@ export default function FeedScreen({
 
     reels.forEach((r, idx) => {
       const cleanAuthor = r.author.replace('@', '');
-      if (SUBSCRIBED_AUTHORS.includes(cleanAuthor)) {
+      if (subscribedAuthors.includes(cleanAuthor)) {
         result.push({
           id: `notif_reel_${r.id}`,
           type: 'reel',
@@ -1068,7 +1070,7 @@ export default function FeedScreen({
     });
 
     return result.sort((a, b) => b.date - a.date);
-  }, [posts, reels]);
+  }, [posts, reels, subscribedAuthors]);
 
   const notifications = generatedNotifications.map((n) => ({
     ...n,
@@ -1159,7 +1161,9 @@ export default function FeedScreen({
           {reelData.length === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 30 }}>
               <Text style={{ color: theme.text, fontSize: 16, fontWeight: '700', marginBottom: 6 }}>Пока тихо.</Text>
-              <Text style={{ color: theme.textSec, fontSize: 13, textAlign: 'center' }}>Подпишитесь на авторов</Text>
+              <Text style={{ color: theme.textSec, fontSize: 13, textAlign: 'center' }}>
+                Подпишитесь на авторов, чтобы видеть их рилсы здесь.
+              </Text>
             </View>
           ) : (
             <FlatList
@@ -1268,7 +1272,6 @@ export default function FeedScreen({
 
             <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
 
-            {/* Что у вас нового? */}
             <TouchableOpacity style={{
               flexDirection: 'row', alignItems: 'center', gap: 12,
               marginHorizontal: 20, marginTop: 4, marginBottom: 16,
@@ -1431,6 +1434,8 @@ export default function FeedScreen({
         posts={posts}
         onClose={() => setViewingUser(null)}
         onMessageUser={(handle) => onShareToChat('c1', { type: 'Диалог', title: `Чат с ${handle}` })}
+        subscribedAuthors={subscribedAuthors}
+        onToggleSubscribe={onToggleSubscribe}
       />
     </View>
   );
