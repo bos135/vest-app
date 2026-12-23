@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, StyleSheet, Image } from 'react-native';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
 
@@ -12,11 +12,14 @@ const MY_FOLLOWERS = [
 export default function ProfileScreen({
   theme, isDark, setIsDark, phone, onLogout, posts, reels,
   subscribedAuthors = [], onToggleSubscribe,
+  savedPostIds = [], onToggleSave,
+  onToggleLike, onToggleReaction,
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [myListModal, setMyListModal] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
+  const [profileTab, setProfileTab] = useState('posts'); // posts | saved
 
   const [userName, setUserName] = useState('Создатель Vest');
   const [userHandle, setUserHandle] = useState('@vest_creator');
@@ -25,12 +28,13 @@ export default function ProfileScreen({
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
 
-  // Список подписок — реальные (из App.js), с именами и цветами
   const followingPeople = subscribedAuthors.map((handle, idx) => ({
     handle,
     name: handle.replace('_', ' ').replace(/^\w/, (c) => c.toUpperCase()),
     color: ['#7C3AED', '#DB2777', '#059669', '#D97706', '#2563EB', '#DC2626'][idx % 6],
   }));
+
+  const savedPosts = posts.filter((p) => savedPostIds.includes(p.id));
 
   if (settingsOpen) {
     return (
@@ -88,16 +92,76 @@ export default function ProfileScreen({
         </TouchableOpacity>
       </View>
 
-      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16, marginTop: 20, marginBottom: 10 }}>Мои посты</Text>
-      {posts.map((p) => (
-        <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <Text style={{ fontSize: 13 }}>{p.type === 'Видео' ? '🎬' : '🖼'}</Text>
-            <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>{p.type}</Text>
+      {/* Переключатель Мои посты / Сохранённые */}
+      <View style={styles.segmentRow}>
+        <TouchableOpacity
+          style={[styles.segment, { backgroundColor: profileTab === 'posts' ? theme.primary : theme.card, borderColor: theme.border }]}
+          onPress={() => setProfileTab('posts')}
+        >
+          <Text style={{ color: profileTab === 'posts' ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>Мои посты</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.segment, { backgroundColor: profileTab === 'saved' ? theme.primary : theme.card, borderColor: theme.border }]}
+          onPress={() => setProfileTab('saved')}
+        >
+          <Text style={{ color: profileTab === 'saved' ? '#FFF' : theme.text, fontWeight: '700', fontSize: 13 }}>
+            Сохранённые ({savedPosts.length})
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {profileTab === 'posts' ? (
+        posts.map((p) => (
+          <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <Text style={{ fontSize: 13 }}>{p.type === 'Видео' ? '🎬' : '🖼'}</Text>
+              <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>{p.type}</Text>
+            </View>
+            <Text style={{ color: theme.text }}>{p.caption}</Text>
           </View>
-          <Text style={{ color: theme.text }}>{p.caption}</Text>
+        ))
+      ) : savedPosts.length === 0 ? (
+        <View style={{ alignItems: 'center', marginTop: 40 }}>
+          <Text style={{ fontSize: 40 }}>🔖</Text>
+          <Text style={{ color: theme.textSec, marginTop: 10, fontSize: 13, textAlign: 'center' }}>
+            Пока нет сохранённых постов.{'\n'}Нажми 🔖 на посте, чтобы сохранить.
+          </Text>
         </View>
-      ))}
+      ) : (
+        savedPosts.map((p) => (
+          <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={{ fontSize: 13 }}>{p.type === 'Видео' ? '🎬' : '🖼'}</Text>
+                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>@{p.author}</Text>
+              </View>
+              {onToggleSave ? (
+                <TouchableOpacity onPress={() => onToggleSave(p.id)}>
+                  <Text style={{ fontSize: 18 }}>🔖</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            {p.mediaUri ? (
+              <Image source={{ uri: p.mediaUri }} style={{ width: '100%', height: 180, borderRadius: 12, marginBottom: 8 }} resizeMode="cover" />
+            ) : null}
+            <Text style={{ color: theme.text }}>{p.caption}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 10 }}>
+              <TouchableOpacity onPress={() => onToggleLike && onToggleLike(p.id)}>
+                <Text style={{ color: p.liked ? '#EF4444' : theme.textSec, fontSize: 13 }}>
+                  {p.liked ? '❤️' : '🤍'} {p.likes || 0}
+                </Text>
+              </TouchableOpacity>
+              {onToggleReaction ? (
+                <TouchableOpacity onPress={() => onToggleReaction(p.id, '👍')}>
+                  <Text style={{ color: theme.textSec, fontSize: 13 }}>
+                    👍 {(p.reactions && p.reactions['👍']) || 0}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </View>
+        ))
+      )}
 
       {/* Модалка подписчики/подписки */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
@@ -187,4 +251,6 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 10 },
   outlineBtn: { padding: 14, borderRadius: 12, alignItems: 'center', borderWidth: 1 },
   gradientBtn: { padding: 14, borderRadius: 12, alignItems: 'center' },
+  segmentRow: { flexDirection: 'row', gap: 8, marginTop: 20, marginBottom: 12 },
+  segment: { flex: 1, paddingVertical: 10, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
 });
