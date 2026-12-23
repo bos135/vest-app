@@ -284,6 +284,7 @@ export default function App() {
     { key: 'chats', label: 'Чаты', emoji: '💬' },
     { key: 'profile', label: 'Профиль', emoji: '👤' },
   ];
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -307,15 +308,22 @@ export default function App() {
           <FeedScreen
             theme={theme}
             isTablet={isTablet}
+            feedMode="posts"
+            setFeedMode={() => {}}
             posts={posts}
-            onToggleLike={togglePostLike}
-            onToggleReaction={togglePostReaction}
+            reels={reels}
+            onTogglePostLike={togglePostLike}
+            onTogglePostReaction={togglePostReaction}
+            onToggleReelLike={toggleReelLike}
+            onToggleReelReaction={toggleReelReaction}
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
             savedPostIds={savedPostIds}
             onToggleSave={toggleSavePost}
             onShareToChat={handleShareToChat}
             chats={chats}
+            stories={stories}
+            onAddStory={addStory}
           />
         )}
 
@@ -323,10 +331,22 @@ export default function App() {
           <FeedScreen
             theme={theme}
             isTablet={isTablet}
+            feedMode="reels"
+            setFeedMode={() => setTab('posts')}
+            posts={posts}
             reels={reels}
+            onTogglePostLike={togglePostLike}
+            onTogglePostReaction={togglePostReaction}
             onToggleReelLike={toggleReelLike}
             onToggleReelReaction={toggleReelReaction}
-            mode="reels"
+            subscribedAuthors={subscribedAuthors}
+            onToggleSubscribe={toggleSubscribe}
+            savedPostIds={savedPostIds}
+            onToggleSave={toggleSavePost}
+            onShareToChat={handleShareToChat}
+            chats={chats}
+            stories={stories}
+            onAddStory={addStory}
           />
         )}
 
@@ -346,7 +366,9 @@ export default function App() {
           <ProfileScreen
             theme={theme}
             isDark={isDark}
-            onToggleTheme={() => setIsDark(!isDark)}
+            setIsDark={setIsDark}
+            phone={phone}
+            onLogout={() => setIsLoggedIn(false)}
             posts={posts}
             reels={reels}
             savedPostIds={savedPostIds}
