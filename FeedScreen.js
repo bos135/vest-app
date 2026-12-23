@@ -604,13 +604,22 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             }}
             onPress={handleSend}
             disabled={selected.length === 0}
-          >
-            <Text style={{
-                           : theme.card,
+                    <TouchableOpacity
+            style={{
+              marginTop: 16, paddingVertical: 14, borderRadius: 12,
+              alignItems: 'center',
+              backgroundColor: selected.length > 0 ? theme.primary : theme.card,
             }}
             onPress={handleSend}
             disabled={selected.length === 0}
           >
+            <Text style={{
+              color: selected.length > 0 ? '#FFF' : theme.textSec,
+              fontWeight: '700', fontSize: 14,
+            }}>
+              {selected.length > 0 ? `Отправить ${selected.length}` : 'Выберите чат'}
+            </Text>
+          </TouchableOpacity>
             <Text style={{
               color: selected.length > 0 ? '#FFF' : theme.textSec,
               fontWeight: '700', fontSize: 14,
