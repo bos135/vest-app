@@ -46,9 +46,11 @@ const USERS_DB = {
   },
 };
 
-export default function UserProfileModal({ username, theme, posts, onClose, onMessageUser }) {
+export default function UserProfileModal({
+  username, theme, posts, onClose, onMessageUser,
+  subscribedAuthors = [], onToggleSubscribe,
+}) {
   const [selectedUser, setSelectedUser] = useState(null);
-  const [followedMap, setFollowedMap] = useState({});
   const [requestedMap, setRequestedMap] = useState({});
   const [subTab, setSubTab] = useState('posts');
   const [listType, setListType] = useState(null);
@@ -70,7 +72,8 @@ export default function UserProfileModal({ username, theme, posts, onClose, onMe
     followingList: [{ handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' }],
   };
 
-  const isFollowed = Boolean(followedMap[clean]);
+  // Подписка теперь берётся из глобального списка (App.js)
+  const isFollowed = subscribedAuthors.includes(clean);
   const isRequested = Boolean(requestedMap[clean]);
   const canViewContent = !info.isPrivate || isFollowed;
   const userPosts = posts.filter((p) => p.author.replace('@', '') === clean);
@@ -78,7 +81,7 @@ export default function UserProfileModal({ username, theme, posts, onClose, onMe
 
   const handleFollowPress = () => {
     if (isFollowed) {
-      setFollowedMap({ ...followedMap, [clean]: false });
+      if (onToggleSubscribe) onToggleSubscribe(clean);
       return;
     }
     if (info.isPrivate) {
@@ -87,7 +90,7 @@ export default function UserProfileModal({ username, theme, posts, onClose, onMe
       if (nextReq) Alert.alert('Запрос отправлен', 'Это закрытый профиль. Ожидайте подтверждения от @' + clean);
       return;
     }
-    setFollowedMap({ ...followedMap, [clean]: true });
+    if (onToggleSubscribe) onToggleSubscribe(clean);
   };
 
   const openList = (type) => {
@@ -103,7 +106,8 @@ export default function UserProfileModal({ username, theme, posts, onClose, onMe
   };
 
   const currentPeopleList = listType === 'followers' ? info.followersList : info.followingList;
-    return (
+
+  return (
     <Modal visible={Boolean(activeUsername)} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
@@ -279,7 +283,5 @@ const styles = StyleSheet.create({
   listSheet: { height: '65%', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderTopWidth: 1 },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   personRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
-       smallAvatar: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  smallAvatar: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
 });
-
-
