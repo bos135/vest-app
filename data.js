@@ -83,3 +83,12 @@ export const TRENDING_HASHTAGS = [
   { tag: '#стиль', count: 5 },
   { tag: '#крипто', count: 4 },
 ];
+
+export const INITIAL_SUBSCRIBED = [
+  'anna_ton',
+  'alex_design',
+  'maria_style',
+  'crypto_art',
+  'vest_official',
+  'creator_ru',
+];
