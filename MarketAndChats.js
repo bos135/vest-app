@@ -26,6 +26,60 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
+// ---------- Аватар с градиентным кольцом ----------
+function StoryAvatar({ name, color, size = 52, hasStory = true, theme }) {
+  const inner = size - 8;
+  return (
+    <View style={{
+      width: size, height: size, borderRadius: size / 2,
+      padding: 2,
+      borderWidth: 2,
+      borderColor: hasStory ? theme.primary : theme.border,
+      justifyContent: 'center', alignItems: 'center',
+    }}>
+      <View style={{
+        width: inner, height: inner, borderRadius: inner / 2,
+        backgroundColor: color || theme.primary,
+        justifyContent: 'center', alignItems: 'center',
+        borderWidth: 2, borderColor: theme.bg,
+      }}>
+        <Text style={{ color: '#FFF', fontWeight: '800', fontSize: inner * 0.38 }}>
+          {(name || '?')[0].toUpperCase()}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+// ---------- Круглое видео-сообщение (кружок как в Telegram) ----------
+function VideoNote({ theme, message, size = 150 }) {
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <View style={{
+        width: size, height: size, borderRadius: size / 2,
+        backgroundColor: message.noteColor || theme.primary,
+        borderWidth: 3, borderColor: theme.primary,
+        justifyContent: 'center', alignItems: 'center',
+        overflow: 'hidden',
+      }}>
+        <Text style={{ color: '#FFF', fontSize: 42 }}>▶</Text>
+        <Text style={{
+          color: '#FFF', fontSize: 11, fontWeight: '700',
+          marginTop: 4, textAlign: 'center', paddingHorizontal: 12,
+        }} numberOfLines={2}>
+          {message.videoTitle || 'Кружок'}
+        </Text>
+      </View>
+      <Text style={{
+        color: message.me ? 'rgba(255,255,255,0.7)' : theme.textSec,
+        fontSize: 10, marginTop: 6,
+      }}>
+        {message.time}
+      </Text>
+    </View>
+  );
+}
+
 // ---------- Пузырь сообщения ----------
 function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -34,6 +88,53 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
   const reactionsEntries = message.reactions
     ? Object.entries(message.reactions).filter(([k, v]) => k !== 'me' && v > 0)
     : [];
+
+  if (message.isVideoNote) {
+    return (
+      <View style={{ marginBottom: 12, alignItems: message.me ? 'flex-end' : 'flex-start' }}>
+        <Pressable
+          onPress={handleTap}
+          onLongPress={() => setPickerOpen((v) => !v)}
+          delayLongPress={280}
+        >
+          <VideoNote theme={theme} message={message} />
+        </Pressable>
+
+        {reactionsEntries.length > 0 ? (
+          <View style={{
+            flexDirection: 'row', gap: 4, marginTop: 4,
+            alignSelf: message.me ? 'flex-end' : 'flex-start',
+          }}>
+            {reactionsEntries.map(([emoji, count]) => (
+              <View key={emoji} style={{
+                backgroundColor: theme.card,
+                paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12,
+              }}>
+                <Text style={{ color: theme.text, fontSize: 11 }}>{emoji} {count}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {pickerOpen ? (
+          <View style={[
+            styles.reactionPanel,
+            { backgroundColor: theme.surface, borderColor: theme.border, alignSelf: message.me ? 'flex-end' : 'flex-start' },
+          ]}>
+            {QUICK_EMOJIS.map((e) => (
+              <TouchableOpacity
+                key={e}
+                onPress={() => { onToggleMessageReaction(chatId, message.id, e); setPickerOpen(false); }}
+                style={{ padding: 6 }}
+              >
+                <Text style={{ fontSize: 20 }}>{e}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <View style={{ marginBottom: 10 }}>
@@ -56,7 +157,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
             >
               <Text style={{ color: '#FFF', fontSize: 22, fontWeight: '900' }}>▶</Text>
               <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12, marginTop: 4 }}>{message.videoTitle}</Text>
-              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 }}>HD • Нажмите для просмотра</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 }}>HD</Text>
             </TouchableOpacity>
           ) : null}
           {message.sharedPost ? (
@@ -118,26 +219,13 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
     </View>
   );
 }
-
-// ---------- Аватар (круг с буквой) ----------
-function Avatar({ name, color, size = 46, theme }) {
-  return (
-    <View style={{
-      width: size, height: size, borderRadius: size / 2,
-      backgroundColor: color || theme.primary,
-      justifyContent: 'center', alignItems: 'center',
-    }}>
-      <Text style={{ color: '#FFF', fontWeight: '800', fontSize: size * 0.36 }}>
-        {(name || '?')[0].toUpperCase()}
-      </Text>
-    </View>
-  );
-}
 export function ChatsScreen({
   theme, isTablet, posts = [],
   chats, setChats,
   msgs, setMsgs,
   onToggleMessageReaction,
+  subscribedAuthors = [],
+  onToggleSubscribe,
 }) {
   const [folder, setFolder] = useState('all');
   const [search, setSearch] = useState('');
@@ -279,7 +367,7 @@ export function ChatsScreen({
               backgroundColor: theme.card,
             }}
           >
-            <Avatar name={u.name} color={theme.primary} size={46} theme={theme} />
+            <StoryAvatar name={u.name} color={theme.primary} size={46} theme={theme} />
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{u.name}</Text>
               <Text style={{ color: theme.primary, fontSize: 12, marginTop: 2 }}>{u.username}</Text>
@@ -320,7 +408,13 @@ export function ChatsScreen({
                   borderColor: isActive ? theme.border : 'transparent',
                 }}
               >
-                <Avatar name={c.name} color={c.isNft ? theme.accent : theme.primary} size={48} theme={theme} />
+                <StoryAvatar
+                  name={c.name}
+                  color={c.isNft ? theme.accent : theme.primary}
+                  size={48}
+                  theme={theme}
+                  hasStory={c.unread}
+                />
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {c.pinned ? <Text style={{ fontSize: 11 }}>📌</Text> : null}
@@ -370,7 +464,6 @@ export function ChatsScreen({
           marginBottom: isTablet ? 0 : 82,
         }}
       >
-        {/* Шапка чата */}
         <View style={{
           flexDirection: 'row', alignItems: 'center', gap: 10,
           paddingHorizontal: 14, paddingVertical: 12,
@@ -386,7 +479,13 @@ export function ChatsScreen({
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
             onPress={() => setViewingUser(currentChat.username || currentChat.name)}
           >
-            <Avatar name={currentChat.name} color={currentChat.isNft ? theme.accent : theme.primary} size={38} theme={theme} />
+            <StoryAvatar
+              name={currentChat.name}
+              color={currentChat.isNft ? theme.accent : theme.primary}
+              size={38}
+              theme={theme}
+              hasStory={false}
+            />
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>
                 {currentChat.name}
@@ -406,7 +505,6 @@ export function ChatsScreen({
           </TouchableOpacity>
         </View>
 
-        {/* Сообщения */}
         <ScrollView style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10 }} contentContainerStyle={{ paddingBottom: 10 }}>
           {(msgs[activeId] || []).map((m) => (
             <MessageBubble
@@ -419,7 +517,6 @@ export function ChatsScreen({
           ))}
         </ScrollView>
 
-        {/* Поле ввода */}
         <View style={{
           flexDirection: 'row', alignItems: 'center', gap: 8,
           paddingHorizontal: 10, paddingVertical: 8,
@@ -459,7 +556,6 @@ export function ChatsScreen({
           </TouchableOpacity>
         </View>
 
-        {/* Модалка «Видео» */}
         <Modal visible={videoModal} transparent animationType="fade">
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 }}>
             <View style={{
@@ -527,7 +623,6 @@ export function ChatsScreen({
       ) : (
         renderList()
       )}
-      {/* Меню чата (долгий тап) */}
       <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuChat(null)} />
@@ -542,7 +637,13 @@ export function ChatsScreen({
               </View>
 
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 }}>
-                <Avatar name={menuChat.name} color={menuChat.isNft ? theme.accent : theme.primary} size={44} theme={theme} />
+                <StoryAvatar
+                  name={menuChat.name}
+                  color={menuChat.isNft ? theme.accent : theme.primary}
+                  size={44}
+                  theme={theme}
+                  hasStory={false}
+                />
                 <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, flex: 1 }} numberOfLines={1}>
                   {menuChat.name}
                 </Text>
@@ -634,6 +735,8 @@ export function ChatsScreen({
         posts={posts}
         onClose={() => setViewingUser(null)}
         onMessageUser={() => setViewingUser(null)}
+        subscribedAuthors={subscribedAuthors}
+        onToggleSubscribe={onToggleSubscribe}
       />
     </View>
   );
