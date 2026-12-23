@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
-import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS } from './data';
+import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_SUBSCRIBED } from './data';
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
@@ -25,6 +25,17 @@ export default function App() {
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [hideBottomBar, setHideBottomBar] = useState(false);
+
+  // ---- Подписки ----
+  const [subscribedAuthors, setSubscribedAuthors] = useState(INITIAL_SUBSCRIBED);
+
+  const toggleSubscribe = (handle) => {
+    const clean = String(handle || '').replace('@', '');
+    if (!clean) return;
+    setSubscribedAuthors((prev) =>
+      prev.includes(clean) ? prev.filter((h) => h !== clean) : [...prev, clean]
+    );
+  };
 
   const [chats, setChats] = useState(() =>
     INITIAL_CHATS.map((c, idx) => ({
@@ -90,7 +101,7 @@ export default function App() {
               }
             }}
           >
-            <Text style={[styles.btnText, { color: theme.bg }]}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
+            <Text style={[styles.btnText, { color: '#FFF' }]}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -282,6 +293,8 @@ export default function App() {
             onTogglePostReaction={togglePostReaction}
             onToggleReelReaction={toggleReelReaction}
             onReelsModeChange={setHideBottomBar}
+            subscribedAuthors={subscribedAuthors}
+            onToggleSubscribe={toggleSubscribe}
           />
         )}
         {tab === 'chats' && (
@@ -290,12 +303,16 @@ export default function App() {
             chats={chats} setChats={setChats}
             msgs={msgs} setMsgs={setMsgs}
             onToggleMessageReaction={toggleMessageReaction}
+            subscribedAuthors={subscribedAuthors}
+            onToggleSubscribe={toggleSubscribe}
           />
         )}
         {tab === 'profile' && (
           <ProfileScreen
             theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
             onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels}
+            subscribedAuthors={subscribedAuthors}
+            onToggleSubscribe={toggleSubscribe}
           />
         )}
       </View>
@@ -318,7 +335,7 @@ export default function App() {
 
             <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
               <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-                <Text style={{ color: theme.bg, fontSize: 26, fontWeight: '600', lineHeight: 28 }}>+</Text>
+                <Text style={{ color: '#FFF', fontSize: 26, fontWeight: '600', lineHeight: 28 }}>+</Text>
               </View>
             </TouchableOpacity>
 
@@ -365,7 +382,7 @@ export default function App() {
                   style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
                 >
                   <Text style={{ fontSize: 14 }}>{t.emoji}</Text>
-                  <Text style={{ color: postType === t.k ? theme.bg : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
+                  <Text style={{ color: postType === t.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -423,7 +440,7 @@ export default function App() {
                 style={[styles.btn, { flex: 1, backgroundColor: theme.primary }]}
                 onPress={publish}
               >
-                <Text style={[styles.btnText, { color: theme.bg }]}>Опубликовать</Text>
+                <Text style={styles.btnText}>Опубликовать</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -467,7 +484,7 @@ const styles = StyleSheet.create({
   plusWrap: {
     width: 54, height: 54, borderRadius: 27,
     marginTop: -20,
-    shadowColor: '#3B82F6', shadowOpacity: 0.5, shadowRadius: 10, elevation: 10,
+    shadowColor: '#6C5CE7', shadowOpacity: 0.5, shadowRadius: 10, elevation: 10,
   },
   plusBtn: {
     width: 54, height: 54, borderRadius: 27,
