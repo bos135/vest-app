@@ -9,12 +9,10 @@ const MY_FOLLOWERS = [
   { handle: 'maria_style', name: 'Мария Мода', color: '#D97706' },
 ];
 
-const MY_FOLLOWING = [
-  { handle: 'crypto_art', name: 'Артём Крипто', color: '#7C3AED' },
-  { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
-];
-
-export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogout, posts, reels }) {
+export default function ProfileScreen({
+  theme, isDark, setIsDark, phone, onLogout, posts, reels,
+  subscribedAuthors = [], onToggleSubscribe,
+}) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [myListModal, setMyListModal] = useState(null);
@@ -26,6 +24,13 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
 
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
+
+  // Список подписок — реальные (из App.js), с именами и цветами
+  const followingPeople = subscribedAuthors.map((handle, idx) => ({
+    handle,
+    name: handle.replace('_', ' ').replace(/^\w/, (c) => c.toUpperCase()),
+    color: ['#7C3AED', '#DB2777', '#059669', '#D97706', '#2563EB', '#DC2626'][idx % 6],
+  }));
 
   if (settingsOpen) {
     return (
@@ -68,7 +73,9 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписчиков</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.statItem} onPress={() => setMyListModal('following')}>
-            <Text style={[styles.statNum, { color: theme.text }]}>{hideFollowingList ? '—' : '42'}</Text>
+            <Text style={[styles.statNum, { color: theme.text }]}>
+              {hideFollowingList ? '—' : subscribedAuthors.length}
+            </Text>
             <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписок</Text>
           </TouchableOpacity>
         </View>
@@ -92,40 +99,48 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
         </View>
       ))}
 
+      {/* Модалка подписчики/подписки */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} onPress={() => setMyListModal(null)} />
           <View style={{ backgroundColor: theme.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, height: '65%' }}>
             <View style={styles.rowBetween}>
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>
-                {myListModal === 'followers' ? 'Подписчики' : hideFollowingList ? 'Подписки (скрыты)' : 'Подписки'}
+                {myListModal === 'followers' ? 'Подписчики' : hideFollowingList ? 'Подписки (скрыты)' : `Подписки (${subscribedAuthors.length})`}
               </Text>
               <TouchableOpacity onPress={() => setMyListModal(null)}>
                 <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
               </TouchableOpacity>
             </View>
             <ScrollView style={{ marginTop: 12 }}>
-              {(myListModal === 'followers' ? MY_FOLLOWERS : MY_FOLLOWING).map((person) => (
-                <TouchableOpacity
-                  key={person.handle}
-                  style={[styles.personRow, { borderBottomColor: theme.border }]}
-                  onPress={() => { setMyListModal(null); setViewingUser(person.handle); }}
-                >
-                  <View style={[styles.smallAvatar, { backgroundColor: person.color }]}>
-                    <Text style={{ color: '#FFF', fontWeight: '800' }}>{person.name[0]}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: theme.text, fontWeight: '700' }}>{person.name}</Text>
-                    <Text style={{ color: theme.textSec, fontSize: 12 }}>{'@' + person.handle}</Text>
-                  </View>
-                  <Text style={{ color: theme.textSec, fontSize: 18 }}>›</Text>
-                </TouchableOpacity>
-              ))}
+              {myListModal === 'following' && hideFollowingList ? (
+                <Text style={{ color: theme.textSec, textAlign: 'center', marginTop: 30, fontSize: 13 }}>
+                  Вы скрыли список подписок
+                </Text>
+              ) : (
+                (myListModal === 'followers' ? MY_FOLLOWERS : followingPeople).map((person) => (
+                  <TouchableOpacity
+                    key={person.handle}
+                    style={[styles.personRow, { borderBottomColor: theme.border }]}
+                    onPress={() => { setMyListModal(null); setViewingUser(person.handle); }}
+                  >
+                    <View style={[styles.smallAvatar, { backgroundColor: person.color }]}>
+                      <Text style={{ color: '#FFF', fontWeight: '800' }}>{person.name[0]}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.text, fontWeight: '700' }}>{person.name}</Text>
+                      <Text style={{ color: theme.textSec, fontSize: 12 }}>{'@' + person.handle}</Text>
+                    </View>
+                    <Text style={{ color: theme.textSec, fontSize: 18 }}>›</Text>
+                  </TouchableOpacity>
+                ))
+              )}
             </ScrollView>
           </View>
         </View>
       </Modal>
 
+      {/* Редактирование профиля */}
       <Modal visible={editModal} transparent animationType="fade">
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 }}>
           <View style={{ backgroundColor: theme.surface, padding: 20, borderRadius: 20 }}>
@@ -133,13 +148,21 @@ export default function ProfileScreen({ theme, isDark, setIsDark, phone, onLogou
             <TextInput value={userName} onChangeText={setUserName} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
             <TextInput value={userBio} onChangeText={setUserBio} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
             <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
-              <Text style={{ color: theme.bg, fontWeight: '800' }}>Сохранить</Text>
+              <Text style={{ color: '#FFF', fontWeight: '800' }}>Сохранить</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
-      <UserProfileModal username={viewingUser} theme={theme} posts={posts} onClose={() => setViewingUser(null)} onMessageUser={() => setViewingUser(null)} />
+      <UserProfileModal
+        username={viewingUser}
+        theme={theme}
+        posts={posts}
+        onClose={() => setViewingUser(null)}
+        onMessageUser={() => setViewingUser(null)}
+        subscribedAuthors={subscribedAuthors}
+        onToggleSubscribe={onToggleSubscribe}
+      />
     </ScrollView>
   );
 }
