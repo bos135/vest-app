@@ -41,6 +41,7 @@ export const INITIAL_POSTS = [
     caption: 'Запускаем Vest! Новая соцсеть + мессенджер в одном приложении #vest #запуск',
     likes: 142,
     liked: false,
+    reactions: {},
     color: '#2563EB',
   },
   {
@@ -50,6 +51,7 @@ export const INITIAL_POSTS = [
     caption: 'Бэкстейдж создания новой коллекции цифровых карточек для подписчиков #крипто',
     likes: 89,
     liked: true,
+    reactions: {},
     color: '#7C3AED',
   },
   {
@@ -59,14 +61,15 @@ export const INITIAL_POSTS = [
     caption: 'Мой новый лук на сегодня 💖 #мода #стиль #vest',
     likes: 56,
     liked: false,
+    reactions: {},
     color: '#DB2777',
   },
 ];
 
 export const INITIAL_REELS = [
-  { id: 'r1', author: '@vest_official', title: 'Обзор функций Vest на планшете #vest #обзор', views: '12.4K', likes: 940, liked: false, bg: '#1E3A8A' },
-  { id: 'r2', author: '@creator_ru', title: 'Как монетизировать контент #монетизация', views: '8.1K', likes: 615, liked: false, bg: '#4C1D95' },
-  { id: 'r3', author: '@maria_style', title: 'Тренды весны 2026 #мода #стиль', views: '5.2K', likes: 320, liked: false, bg: '#DB2777' },
+  { id: 'r1', author: '@vest_official', title: 'Обзор функций Vest на планшете #vest #обзор', views: '12.4K', likes: 940, liked: false, reactions: {}, bg: '#1E3A8A' },
+  { id: 'r2', author: '@creator_ru', title: 'Как монетизировать контент #монетизация', views: '8.1K', likes: 615, liked: false, reactions: {}, bg: '#4C1D95' },
+  { id: 'r3', author: '@maria_style', title: 'Тренды весны 2026 #мода #стиль', views: '5.2K', likes: 320, liked: false, reactions: {}, bg: '#DB2777' },
 ];
 
 export const INITIAL_CHATS = [
@@ -85,6 +88,7 @@ export const TRENDING_HASHTAGS = [
 ];
 
 export const INITIAL_SUBSCRIBED = [
+  'vest_founder',
   'anna_ton',
   'alex_design',
   'maria_style',
