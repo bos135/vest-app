@@ -749,7 +749,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                 );
               })
             )}
-          </
           </ScrollView>
 
           <TouchableOpacity
