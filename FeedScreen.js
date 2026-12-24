@@ -9,7 +9,7 @@ import UserProfileModal from './UserProfileModal';
 import {
   IconSearch, IconBell, IconHeart, IconComment, IconSend, IconBookmark,
   IconMore, IconPlay, IconClose, IconImage, IconFilm, IconVideo,
-  IconCheck, IconArrowUp, IconChevronRight,
+  IconCheck, IconArrowUp, IconChevronRight, IconBack,
 } from './Icons';
 
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
@@ -134,7 +134,6 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
     </View>
   );
 }
-
 function StoryViewer({ story, onClose }) {
   const [progress, setProgress] = useState(0);
   const timer = useRef(null);
@@ -750,6 +749,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                 );
               })
             )}
+          </
           </ScrollView>
 
           <TouchableOpacity
@@ -1007,7 +1007,6 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
     </Modal>
   );
 }
-
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -1082,7 +1081,7 @@ export default function FeedScreen({
       }
     });
 
-        return result.sort((a, b) => b.date - a.date);
+    return result.sort((a, b) => b.date - a.date);
   }, [posts, reels, subscribedAuthors]);
 
   const notifications = generatedNotifications.map((n) => ({
@@ -1201,7 +1200,6 @@ export default function FeedScreen({
                   />
                 );
               }}
-              pagingEnabled
               disableIntervalMomentum={true}
               showsVerticalScrollIndicator={false}
               snapToInterval={SCREEN_HEIGHT}
@@ -1216,6 +1214,7 @@ export default function FeedScreen({
                 index,
               })}
               onMomentumScrollEnd={(e) => {
+                if (reelData.length === 0) return;
                 const offsetY = e.nativeEvent.contentOffset.y;
                 const index = Math.round(offsetY / SCREEN_HEIGHT);
                 const clamped = Math.max(0, Math.min(index, reelData.length - 1));
@@ -1318,6 +1317,7 @@ export default function FeedScreen({
           </ScrollView>
         </View>
       )}
+
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
       <NotificationsModal
