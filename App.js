@@ -46,6 +46,13 @@ export default function App() {
   const [hiddenPosts, setHiddenPosts] = useState([]);
   const [hiddenReels, setHiddenReels] = useState([]);
   const [reportTarget, setReportTarget] = useState(null);
+  const [savedPosts, setSavedPosts] = useState([]);
+
+  const toggleSavePost = (id) => {
+    setSavedPosts((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   const toggleBlockUser = (handle) => {
     const clean = String(handle || '').replace('@', '');
@@ -368,6 +375,8 @@ export default function App() {
             onHideReel={hideReel}
             blockedUsers={blockedUsers}
             onBlockUser={toggleBlockUser}
+            savedPosts={savedPosts}
+            onToggleSavePost={toggleSavePost}
           />
         )}
         {tab === 'chats' && (
@@ -393,6 +402,7 @@ export default function App() {
             blockedUsers={blockedUsers}
             onBlockUser={toggleBlockUser}
             reports={reports}
+            savedPosts={savedPosts}
           />
         )}
       </View>
