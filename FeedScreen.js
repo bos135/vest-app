@@ -299,11 +299,10 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
 
         <TouchableOpacity
           onPress={onOpenComments}
-          style={{
+                    style={{
             flexDirection: 'row', alignItems: 'center', gap: 6,
             backgroundColor: theme.card,
-            paddingHorizontal: 12, paddingVertical: 8, borderRadius
-                        borderRadius: 12,
+            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
           }}
         >
           <IconComment size={15} color={theme.text} />
