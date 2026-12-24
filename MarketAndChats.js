@@ -84,13 +84,13 @@ function VideoNote({ theme, message, size = 150 }) {
   );
 }
 
-function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onReport, onForward }) {
+function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpenReport, onForward }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
 
   const openMenu = () => {
     Alert.alert('Сообщение', 'Выберите действие', [
-      { text: 'Пожаловаться на сообщение', onPress: () => onReport && onReport('message', message, 'Жалоба на сообщение') },
+      { text: 'Пожаловаться на сообщение', onPress: () => onOpenReport && onOpenReport('message', message) },
       { text: 'Переслать в другой чат', onPress: () => onForward && onForward(message) },
       { text: 'Реакции', onPress: () => setPickerOpen((v) => !v) },
       { text: 'Отмена', style: 'cancel' },
@@ -251,7 +251,7 @@ export function ChatsScreen({
   chats, setChats,
   msgs, setMsgs,
   onToggleMessageReaction,
-  onReport,
+  onOpenReport,
   onForwardMessage,
   subscribedAuthors = [],
   onToggleSubscribe,
@@ -542,7 +542,7 @@ export function ChatsScreen({
               message={m}
               chatId={activeId}
               onToggleMessageReaction={onToggleMessageReaction}
-              onReport={onReport}
+              onOpenReport={onOpenReport}
               onForward={(msg) => setForwardMessage(msg)}
             />
           ))}
