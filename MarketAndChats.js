@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert
 } from 'react-native';
 import UserProfileModal from './UserProfileModal';
+import MessageMenu from './MessageMenu';
 import {
   IconSearch, IconVideo, IconPlay, IconSend, IconArrowUp,
   IconMore, IconClose, IconCheck, IconBack,
@@ -84,18 +85,9 @@ function VideoNote({ theme, message, size = 150 }) {
   );
 }
 
-function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpenReport, onForward }) {
+function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpenReport, onForward, onOpenMenu }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
-
-  const openMenu = () => {
-    Alert.alert('Сообщение', 'Выберите действие', [
-      { text: 'Пожаловаться на сообщение', onPress: () => onOpenReport && onOpenReport('message', message) },
-      { text: 'Переслать в другой чат', onPress: () => onForward && onForward(message) },
-      { text: 'Реакции', onPress: () => setPickerOpen((v) => !v) },
-      { text: 'Отмена', style: 'cancel' },
-    ]);
-  };
 
   const reactionsEntries = message.reactions
     ? Object.entries(message.reactions).filter(([k, v]) => k !== 'me' && v > 0)
@@ -106,7 +98,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
       <View style={{ marginBottom: 12, alignItems: message.me ? 'flex-end' : 'flex-start' }}>
         <Pressable
           onPress={handleTap}
-          onLongPress={openMenu}
+          onLongPress={() => onOpenMenu && onOpenMenu(message)}
           delayLongPress={280}
         >
           <VideoNote theme={theme} message={message} />
@@ -152,7 +144,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
     <View style={{ marginBottom: 10 }}>
       <Pressable
         onPress={handleTap}
-        onLongPress={openMenu}
+        onLongPress={() => onOpenMenu && onOpenMenu(message)}
         delayLongPress={280}
         style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '78%' }]}
       >
@@ -268,6 +260,7 @@ export function ChatsScreen({
   const [menuChat, setMenuChat] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
   const [forwardMessage, setForwardMessage] = useState(null);
+  const [menuMessage, setMenuMessage] = useState(null);
 
   const q = search.trim().toLowerCase();
   const archivedCount = chats.filter((c) => c.archived).length;
@@ -554,6 +547,7 @@ export function ChatsScreen({
               onToggleMessageReaction={onToggleMessageReaction}
               onOpenReport={onOpenReport}
               onForward={(msg) => setForwardMessage(msg)}
+              onOpenMenu={(msg) => setMenuMessage(msg)}
             />
           ))}
         </ScrollView>
@@ -729,11 +723,30 @@ export function ChatsScreen({
                   </TouchableOpacity>
                 ))}
             </ScrollView>
-          </View>
+                    </View>
         </View>
       </Modal>
 
-            <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
+      <MessageMenu
+        visible={menuMessage !== null}
+        onClose={() => setMenuMessage(null)}
+        theme={theme}
+        onReport={() => {
+          if (menuMessage && onOpenReport) {
+            onOpenReport('message', menuMessage);
+          }
+        }}
+        onForward={() => {
+          if (menuMessage) {
+            setForwardMessage(menuMessage);
+          }
+        }}
+        onReactions={() => {
+          // можно потом открыть пикер эмодзи
+        }}
+      />
+
+      <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuChat(null)} />
           {menuChat ? (
