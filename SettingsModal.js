@@ -3,13 +3,14 @@ import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet 
 import {
   IconBack, IconProfile, IconSettings, IconBell, IconCheck,
   IconLock, IconEyeOff, IconPhone, IconClock, IconInfo, IconDocument,
-  IconMoon, IconSun,
+  IconMoon, IconSun, IconClose, IconTrash,
 } from './Icons';
 
 export default function SettingsModal({
   theme, isDark, setIsDark, phone, userHandle, setUserHandle,
   isPrivateAccount, setIsPrivateAccount,
-  hideFollowingList, setHideFollowingList, onClose, onLogout
+  hideFollowingList, setHideFollowingList, onClose, onLogout,
+  blockedUsers = [], onUnblockUser, reports = [],
 }) {
   const [section, setSection] = useState('main');
   const [customHandle, setCustomHandle] = useState(userHandle);
@@ -46,7 +47,7 @@ export default function SettingsModal({
     </View>
   );
 
-  const SettingsRow = ({ icon, title, subtitle, onPress, danger }) => (
+  const SettingsRow = ({ icon, title, subtitle, onPress, danger, rightText }) => (
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.6}
@@ -63,7 +64,11 @@ export default function SettingsModal({
           <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>{subtitle}</Text>
         ) : null}
       </View>
-      <Text style={{ color: theme.textSec, fontSize: 18, fontWeight: '300' }}>›</Text>
+      {rightText ? (
+        <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>{rightText}</Text>
+      ) : (
+        <Text style={{ color: theme.textSec, fontSize: 18, fontWeight: '300' }}>›</Text>
+      )}
     </TouchableOpacity>
   );
 
@@ -130,6 +135,65 @@ export default function SettingsModal({
             subtitle={pushEnabled ? 'Включены' : 'Выключены'}
             onPress={() => setPushEnabled(!pushEnabled)}
           />
+        </Section>
+
+        <Section title="Заблокированные">
+          {blockedUsers.length === 0 ? (
+            <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
+              Нет заблокированных пользователей
+            </Text>
+          ) : (
+            blockedUsers.map((handle) => (
+              <TouchableOpacity
+                key={handle}
+                onPress={() => onUnblockUser && onUnblockUser(handle)}
+                style={{
+                  flexDirection: 'row', alignItems: 'center',
+                  paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+              >
+                <View style={{ width: 24, alignItems: 'center' }}>
+                  <IconLock size={18} color={theme.text} />
+                </View>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
+                  @{handle}
+                </Text>
+                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>Разблокировать</Text>
+              </TouchableOpacity>
+            ))
+          )}
+        </Section>
+
+        <Section title="Жалобы">
+          {reports.length === 0 ? (
+            <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
+              Вы ещё не отправляли жалобы
+            </Text>
+          ) : (
+            reports.map((r, idx) => (
+              <View
+                key={`${r.itemId || idx}_${idx}`}
+                style={{
+                  flexDirection: 'row', alignItems: 'center',
+                  paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+              >
+                <View style={{ width: 24, alignItems: 'center' }}>
+                  <IconClose size={16} color={theme.danger} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>
+                    {r.title || 'Без названия'}
+                  </Text>
+                  <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>
+                    {r.type === 'post' ? 'Пост' : r.type === 'reel' ? 'Рилс' : 'Сообщение'} • @{r.author || '—'} • {r.reason}
+                  </Text>
+                </View>
+              </View>
+            ))
+          )}
         </Section>
 
         <Section title="Помощь">
