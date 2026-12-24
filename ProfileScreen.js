@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  StyleSheet, useWindowDimensions,
+  StyleSheet, useWindowDimensions, Image,
 } from 'react-native';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
@@ -27,6 +27,7 @@ export default function ProfileScreen({
   const [editModal, setEditModal] = useState(false);
   const [myListModal, setMyListModal] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
+  const [viewingItem, setViewingItem] = useState(null);
   const [tab, setTab] = useState('posts');
 
   const [userName, setUserName] = useState('Создатель Vest');
@@ -76,7 +77,6 @@ export default function ProfileScreen({
           backgroundColor: theme.bg, opacity: 0.6,
         }} />
 
-        {/* Кнопка редактирования слева */}
         <TouchableOpacity
           onPress={() => setEditModal(true)}
           style={styles.editBtn}
@@ -85,7 +85,6 @@ export default function ProfileScreen({
           <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '800' }}>✎</Text>
         </TouchableOpacity>
 
-        {/* Кнопка настроек справа */}
         <TouchableOpacity
           onPress={() => setSettingsOpen(true)}
           style={styles.settingsBtn}
@@ -161,7 +160,7 @@ export default function ProfileScreen({
             <TouchableOpacity
               key={item.id}
               activeOpacity={0.85}
-              onPress={() => setViewingUser(item.author || 'vest_creator')}
+              onPress={() => setViewingItem(item)}
               style={[
                 styles.gridCard,
                 {
@@ -274,6 +273,90 @@ export default function ProfileScreen({
         </View>
       </Modal>
 
+      {/* Просмотр своей карточки */}
+      <Modal visible={viewingItem !== null} transparent animationType="slide" onRequestClose={() => setViewingItem(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' }}>
+          <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setViewingItem(null)} />
+          <View style={{
+            backgroundColor: theme.surface,
+            borderTopLeftRadius: 24, borderTopRightRadius: 24,
+            paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
+            maxHeight: '85%',
+          }}>
+            <View style={{ alignItems: 'center', paddingBottom: 14 }}>
+              <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted }} />
+            </View>
+
+            {viewingItem ? (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                  <View style={{
+                    width: 38, height: 38, borderRadius: 19,
+                    backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center',
+                  }}>
+                    <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>
+                      {(userName[0] || 'V').toUpperCase()}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>
+                      {userName}
+                    </Text>
+                    <Text style={{ color: theme.textSec, fontSize: 12 }}>
+                      {tab === 'reels' ? 'Рилс' : (viewingItem.type || 'Пост')}
+                    </Text>
+                  </View>
+                  <TouchableOpacity onPress={() => setViewingItem(null)} hitSlop={10}>
+                    <IconClose size={20} color={theme.textSec} />
+                  </TouchableOpacity>
+                </View>
+
+                <ScrollView>
+                  <View style={{ borderRadius: 16, backgroundColor: theme.card, overflow: 'hidden', marginBottom: 14 }}>
+                    {viewingItem.mediaUri ? (
+                      <Image
+                        source={{ uri: viewingItem.mediaUri }}
+                        style={{ width: '100%', height: 220 }}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <View style={{
+                        height: 220, justifyContent: 'center', alignItems: 'center',
+                        backgroundColor: tab === 'reels'
+                          ? (viewingItem.bg || theme.accent)
+                          : (viewingItem.color || theme.primary),
+                      }}>
+                        <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '800' }}>
+                          {tab === 'reels' ? 'РИЛС' : (viewingItem.type || 'ПОСТ')}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <Text style={{ color: theme.text, fontSize: 15, lineHeight: 22 }}>
+                    {tab === 'reels' ? viewingItem.title : viewingItem.caption}
+                  </Text>
+
+                  <View style={{
+                    flexDirection: 'row', gap: 16, marginTop: 14,
+                    paddingTop: 12, borderTopWidth: 0.5, borderTopColor: theme.border,
+                  }}>
+                    <Text style={{ color: theme.textSec, fontSize: 13, fontWeight: '600' }}>
+                      ❤️ {viewingItem.likes || 0}
+                    </Text>
+                    {tab === 'reels' ? (
+                      <Text style={{ color: theme.textSec, fontSize: 13, fontWeight: '600' }}>
+                        👁 {viewingItem.views || '0'}
+                      </Text>
+                    ) : null}
+                  </View>
+                </ScrollView>
+              </>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
+
       <UserProfileModal
         username={viewingUser}
         theme={theme}
@@ -312,76 +395,46 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarRing: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
-    borderWidth: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 104, height: 104, borderRadius: 52, borderWidth: 5,
+    justifyContent: 'center', alignItems: 'center',
   },
   avatarInner: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 90, height: 90, borderRadius: 45,
+    justifyContent: 'center', alignItems: 'center',
   },
   avatarText: { color: '#FFF', fontSize: 36, fontWeight: '900' },
   name: { fontSize: 23, fontWeight: '900', marginTop: 12 },
   handle: { fontSize: 13, fontWeight: '600', marginTop: 2 },
   bio: { fontSize: 13, textAlign: 'center', marginTop: 6, paddingHorizontal: 30, lineHeight: 18 },
   statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 18,
-    marginHorizontal: 20,
-    paddingVertical: 16,
-    borderTopWidth: 0.5,
-    borderBottomWidth: 0.5,
+    flexDirection: 'row', justifyContent: 'space-around',
+    marginTop: 18, marginHorizontal: 20, paddingVertical: 16,
+    borderTopWidth: 0.5, borderBottomWidth: 0.5,
   },
   statItem: { alignItems: 'center', flex: 1 },
   statNum: { fontSize: 21, fontWeight: '900' },
   tabsRow: {
-    flexDirection: 'row',
-    marginTop: 20,
-    marginHorizontal: 20,
+    flexDirection: 'row', marginTop: 20, marginHorizontal: 20,
     borderBottomWidth: 1,
   },
   tabItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
+    flex: 1, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', paddingVertical: 12,
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginTop: 14,
+    flexDirection: 'row', flexWrap: 'wrap',
+    justifyContent: 'space-between', paddingHorizontal: 16, marginTop: 14,
   },
   gridCard: {
-    width: '48%',
-    height: 150,
-    borderRadius: 16,
-    padding: 12,
-    justifyContent: 'space-between',
-    marginBottom: 12,
-    overflow: 'hidden',
+    width: '48%', height: 150, borderRadius: 16, padding: 12,
+    justifyContent: 'space-between', marginBottom: 12, overflow: 'hidden',
   },
   gridType: { color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
   gridText: { color: '#FFF', fontSize: 13, fontWeight: '700', lineHeight: 18 },
   gridPlay: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: 'absolute', top: 10, right: 10, width: 28, height: 28,
+    borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center', alignItems: 'center',
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   personRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
