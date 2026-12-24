@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Modal, SafeAreaView, Alert, StyleSheet } from 'react-native';
-import { IconBack, IconClose, IconCheck } from './Icons';
+import { IconBack, IconClose, IconCheck, IconLock, IconEyeOff, IconChevronRight } from './Icons';
 
 const USERS_DB = {
   vest_creator: {
@@ -112,11 +112,17 @@ export default function UserProfileModal({
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
           <TouchableOpacity onPress={() => (selectedUser ? setSelectedUser(null) : onClose())} style={{ width: 80 }}>
-            <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 16 }}>← Назад</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <IconBack size={18} color={theme.primary} />
+              <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 16 }}>Назад</Text>
+            </View>
           </TouchableOpacity>
-          <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>
-            {(info.isPrivate ? '🔒 @' : '@') + clean}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            {info.isPrivate ? <IconLock size={14} color={theme.text} /> : null}
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>
+              {'@' + clean}
+            </Text>
+          </View>
           <View style={{ width: 80 }} />
         </View>
 
@@ -135,7 +141,12 @@ export default function UserProfileModal({
                 <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>Подписчиков</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.statBox} onPress={() => openList('following')}>
-                <Text style={[styles.statNum, { color: theme.text }]}>{info.hideFollowing ? '🙈' : info.following}</Text>
+                <View style={{ height: 22, justifyContent: 'center' }}>
+                  {info.hideFollowing
+                    ? <IconEyeOff size={16} color={theme.text} />
+                    : <Text style={[styles.statNum, { color: theme.text }]}>{info.following}</Text>
+                  }
+                </View>
                 <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>Подписок</Text>
               </TouchableOpacity>
             </View>
@@ -175,8 +186,8 @@ export default function UserProfileModal({
 
           {!canViewContent ? (
             <View style={[styles.privateBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <Text style={{ fontSize: 36, marginBottom: 8 }}>🔒</Text>
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>Это закрытый аккаунт</Text>
+              <IconLock size={36} color={theme.text} />
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16, marginTop: 8 }}>Это закрытый аккаунт</Text>
               <Text style={{ color: theme.textSec, fontSize: 13, textAlign: 'center', marginTop: 4 }}>
                 Подпишитесь, чтобы увидеть публикации, подписчиков и NFT этого пользователя.
               </Text>
@@ -248,7 +259,7 @@ export default function UserProfileModal({
                       <Text style={{ color: theme.text, fontWeight: '700' }}>{person.name}</Text>
                       <Text style={{ color: theme.textSec, fontSize: 12 }}>{'@' + person.handle}</Text>
                     </View>
-                    <Text style={{ color: theme.primary, fontWeight: '700' }}>Открыть ›</Text>
+                    <IconChevronRight size={18} color={theme.primary} />
                   </TouchableOpacity>
                 ))}
               </ScrollView>
