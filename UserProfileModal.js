@@ -5,13 +5,12 @@ import { IconBack, IconClose, IconCheck, IconLock, IconEyeOff, IconChevronRight 
 const USERS_DB = {
   vest_creator: {
     name: 'Создатель Vest',
-    bio: 'Основатель соцсети Vest • Рилсы, Фото и редкие NFT',
+    bio: 'Основатель соцсети Vest • Рилсы и Фото',
     followers: 1280,
     following: 42,
     isPrivate: false,
     hideFollowing: false,
     color: '#2563EB',
-    nfts: ['Vest Genesis 💎', 'Golden Crown 👑'],
     followersList: [
       { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
       { handle: 'alex_design', name: 'Алексей Дизайнер', color: '#059669' },
@@ -23,13 +22,12 @@ const USERS_DB = {
   },
   crypto_art: {
     name: 'Артём Крипто',
-    bio: 'Цифровой художник • Коллекции на TON и VSD',
+    bio: 'Цифровой художник • Коллекции на TON',
     followers: 840,
     following: 115,
     isPrivate: true,
     hideFollowing: true,
     color: '#7C3AED',
-    nfts: ['Cyber Dragon 🐉'],
     followersList: [{ handle: 'vest_creator', name: 'Создатель Vest', color: '#2563EB' }],
     followingList: [{ handle: 'vest_creator', name: 'Создатель Vest', color: '#2563EB' }],
   },
@@ -41,7 +39,6 @@ const USERS_DB = {
     isPrivate: false,
     hideFollowing: false,
     color: '#DB2777',
-    nfts: ['Rocket Pass 🚀', 'Golden Crown 👑'],
     followersList: [{ handle: 'alex_design', name: 'Алексей Дизайнер', color: '#059669' }],
     followingList: [{ handle: 'vest_creator', name: 'Создатель Vest', color: '#2563EB' }],
   },
@@ -53,7 +50,6 @@ export default function UserProfileModal({
 }) {
   const [selectedUser, setSelectedUser] = useState(null);
   const [requestedMap, setRequestedMap] = useState({});
-  const [subTab, setSubTab] = useState('posts');
   const [listType, setListType] = useState(null);
 
   const activeUsername = selectedUser || username;
@@ -68,7 +64,6 @@ export default function UserProfileModal({
     isPrivate: false,
     hideFollowing: false,
     color: '#3B82F6',
-    nfts: ['Rocket Pass 🚀'],
     followersList: [{ handle: 'vest_creator', name: 'Создатель Vest', color: '#2563EB' }],
     followingList: [{ handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' }],
   };
@@ -189,44 +184,20 @@ export default function UserProfileModal({
               <IconLock size={36} color={theme.text} />
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16, marginTop: 8 }}>Это закрытый аккаунт</Text>
               <Text style={{ color: theme.textSec, fontSize: 13, textAlign: 'center', marginTop: 4 }}>
-                Подпишитесь, чтобы увидеть публикации, подписчиков и NFT этого пользователя.
+                Подпишитесь, чтобы увидеть публикации этого пользователя.
               </Text>
             </View>
           ) : (
-            <View>
-              <View style={[styles.tabsRow, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
-                <TouchableOpacity onPress={() => setSubTab('posts')} style={styles.tabItem}>
-                  <Text style={{ color: subTab === 'posts' ? theme.primary : theme.textSec, fontWeight: '800' }}>Публикации</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setSubTab('nfts')} style={styles.tabItem}>
-                  <Text style={{ color: subTab === 'nfts' ? theme.accent : theme.textSec, fontWeight: '800' }}>
-                    {'Подарки и NFT (' + info.nfts.length + ')'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {subTab === 'posts' ? (
-                <View style={styles.grid}>
-                  {(userPosts.length > 0
-                    ? userPosts
-                    : [{ id: 'def', type: 'Фото', caption: 'Публикация @' + clean + ' в Vest', color: info.color }]
-                  ).map((p) => (
-                    <View key={p.id} style={[styles.gridCard, { backgroundColor: p.color }]}>
-                      <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.85 }}>{p.type}</Text>
-                      <Text style={{ color: '#FFF', fontSize: 13, fontWeight: '700' }} numberOfLines={3}>{p.caption}</Text>
-                    </View>
-                  ))}
+            <View style={styles.grid}>
+              {(userPosts.length > 0
+                ? userPosts
+                : [{ id: 'def', type: 'Фото', caption: 'Публикация @' + clean + ' в Vest', color: info.color }]
+              ).map((p) => (
+                <View key={p.id} style={[styles.gridCard, { backgroundColor: p.color }]}>
+                  <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.85 }}>{p.type}</Text>
+                  <Text style={{ color: '#FFF', fontSize: 13, fontWeight: '700' }} numberOfLines={3}>{p.caption}</Text>
                 </View>
-              ) : (
-                <View>
-                  {info.nfts.map((nftName, idx) => (
-                    <View key={idx} style={[styles.nftRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                      <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>{nftName}</Text>
-                      <Text style={{ color: '#F59E0B', fontWeight: '700', fontSize: 12 }}>В коллекции</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
+              ))}
             </View>
           )}
         </ScrollView>
@@ -285,11 +256,8 @@ const styles = StyleSheet.create({
   btnRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   actionBtn: { flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center' },
   privateBox: { padding: 28, borderRadius: 20, borderWidth: 1, alignItems: 'center', marginTop: 10 },
-  tabsRow: { flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, marginBottom: 14 },
-  tabItem: { flex: 1, paddingVertical: 12, alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   gridCard: { width: '48%', height: 140, borderRadius: 14, padding: 12, justifyContent: 'space-between', marginBottom: 12 },
-  nftRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderRadius: 14, borderWidth: 1, marginBottom: 10 },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   listSheet: { height: '65%', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderTopWidth: 1 },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
