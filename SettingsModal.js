@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet } from 'react-native';
+import {
+  IconBack, IconProfile, IconSettings, IconBell, IconImage, IconVideo,
+  IconCheck, IconClose,
+} from './Icons';
 
 export default function SettingsModal({
   theme, isDark, setIsDark, phone, userHandle, setUserHandle,
@@ -31,7 +35,10 @@ export default function SettingsModal({
       borderBottomWidth: 0.5, borderBottomColor: theme.border,
     }}>
       <TouchableOpacity onPress={() => section === 'main' ? onClose() : setSection('main')} hitSlop={10}>
-        <Text style={{ color: theme.primary, fontWeight: '600', fontSize: 16 }}>‹ Назад</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <IconBack size={18} color={theme.primary} />
+          <Text style={{ color: theme.primary, fontWeight: '600', fontSize: 16 }}>Назад</Text>
+        </View>
       </TouchableOpacity>
       <Text style={{ color: theme.text, fontWeight: '700', fontSize: 17 }}>{title}</Text>
       <View style={{ width: 70 }} />
@@ -48,7 +55,7 @@ export default function SettingsModal({
         borderBottomWidth: 0.5, borderBottomColor: theme.border,
       }}
     >
-      <Text style={{ fontSize: 18, width: 24 }}>{icon}</Text>
+      <View style={{ width: 24, alignItems: 'center' }}>{icon}</View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: danger ? theme.danger : theme.text, fontWeight: '600', fontSize: 15 }}>{title}</Text>
         {subtitle ? (
@@ -81,7 +88,7 @@ export default function SettingsModal({
 
         <Section title="Аккаунт">
           <SettingsRow
-            icon="👤"
+            icon={<IconProfile size={18} color={theme.text} />}
             title={userHandle}
             subtitle={phone}
             onPress={() => setSection('username')}
@@ -90,13 +97,13 @@ export default function SettingsModal({
 
         <Section title="Приватность">
           <SettingsRow
-            icon="🔒"
+            icon={<IconSettings size={18} color={theme.text} />}
             title="Приватность профиля"
             subtitle={isPrivateAccount ? 'Закрытый' : 'Открытый'}
             onPress={() => setSection('privacy')}
           />
           <SettingsRow
-            icon="🙈"
+            icon={<IconImage size={18} color={theme.text} />}
             title="Подписки"
             subtitle={hideFollowingList ? 'Скрыты' : 'Видны всем'}
             onPress={() => setSection('privacy')}
@@ -105,7 +112,7 @@ export default function SettingsModal({
 
         <Section title="Оформление">
           <SettingsRow
-            icon={isDark ? '🌙' : '☀️'}
+            icon={<IconSettings size={18} color={theme.text} />}
             title="Тема"
             subtitle={isDark ? 'Тёмная' : 'Светлая'}
             onPress={() => setIsDark(!isDark)}
@@ -114,7 +121,7 @@ export default function SettingsModal({
 
         <Section title="Уведомления">
           <SettingsRow
-            icon="🔔"
+            icon={<IconBell size={18} color={theme.text} />}
             title="Push-уведомления"
             subtitle={pushEnabled ? 'Включены' : 'Выключены'}
             onPress={() => setPushEnabled(!pushEnabled)}
@@ -123,13 +130,13 @@ export default function SettingsModal({
 
         <Section title="Помощь">
           <SettingsRow
-            icon="ℹ️"
+            icon={<Text style={{ fontSize: 16 }}>ℹ️</Text>}
             title="О приложении"
             subtitle="Vest v1.0"
             onPress={() => Alert.alert('О приложении', 'Vest — соцсеть и мессенджер в одном приложении.')}
           />
           <SettingsRow
-            icon="📄"
+            icon={<Text style={{ fontSize: 16 }}>📄</Text>}
             title="Условия и политика"
             onPress={() => Alert.alert('Условия', 'Тут будет текст условий и политики конфиденциальности.')}
           />
@@ -161,7 +168,7 @@ export default function SettingsModal({
           borderBottomWidth: 0.5, borderBottomColor: theme.border,
         }}
       >
-        <Text style={{ fontSize: 18, width: 24 }}>{icon}</Text>
+        <View style={{ width: 24, alignItems: 'center' }}>{icon}</View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{title}</Text>
           {subtitle ? (
@@ -175,7 +182,7 @@ export default function SettingsModal({
           backgroundColor: value ? theme.primary : 'transparent',
           justifyContent: 'center', alignItems: 'center',
         }}>
-          {value ? <Text style={{ color: theme.bg, fontSize: 12, fontWeight: '900' }}>✓</Text> : null}
+          {value ? <IconCheck size={12} color={theme.bg} /> : null}
         </View>
       </TouchableOpacity>
     );
@@ -186,14 +193,14 @@ export default function SettingsModal({
 
         <Section title="Профиль">
           <ToggleRow
-            icon="🔒"
+            icon={<Text style={{ fontSize: 16 }}>🔒</Text>}
             title="Закрытый профиль"
             subtitle="Публикации видят только подписчики"
             value={isPrivateAccount}
             onToggle={() => setIsPrivateAccount(!isPrivateAccount)}
           />
           <ToggleRow
-            icon="🙈"
+            icon={<Text style={{ fontSize: 16 }}>🙈</Text>}
             title="Скрыть подписки"
             subtitle="Другие не смогут открыть список подписок"
             value={hideFollowingList}
@@ -203,14 +210,14 @@ export default function SettingsModal({
 
         <Section title="Личные данные">
           <ToggleRow
-            icon="📱"
+            icon={<Text style={{ fontSize: 16 }}>📱</Text>}
             title="Скрыть номер телефона"
             subtitle="Номер не будет виден в профиле"
             value={hidePhone}
             onToggle={() => setHidePhone(!hidePhone)}
           />
           <ToggleRow
-            icon="🕐"
+            icon={<Text style={{ fontSize: 16 }}>🕐</Text>}
             title="Скрыть время захода"
             subtitle="Никто не увидит, когда вы в сети"
             value={hideOnline}
