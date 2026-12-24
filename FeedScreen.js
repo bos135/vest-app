@@ -217,7 +217,7 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
-function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onReport, onHidePost }) {
+function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHidePost }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -249,7 +249,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
           hitSlop={10}
           onPress={() =>
             Alert.alert('Пост', 'Выберите действие', [
-              { text: 'Пожаловаться', onPress: () => onReport && onReport('post', post, 'Жалоба на пост') },
+              { text: 'Пожаловаться', onPress: () => onOpenReport && onOpenReport('post', post) },
               { text: 'Не интересно', onPress: () => onHidePost && onHidePost(post.id) },
               { text: 'Отмена', style: 'cancel' },
             ])
@@ -367,7 +367,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
     </View>
   );
 }
-function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser, onReport, onHideReel }) {
+function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHideReel }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -445,7 +445,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
             onPress={() =>
               Alert.alert('Рилс', 'Выберите действие', [
                 { text: 'Больше не показывать', onPress: () => onHideReel && onHideReel(reel.id) },
-                { text: 'Пожаловаться', onPress: () => onReport && onReport('reel', reel, 'Жалоба на рилс') },
+                { text: 'Пожаловаться', onPress: () => onOpenReport && onOpenReport('reel', reel) },
                 { text: 'Скинуть', onPress: onOpenShare },
                 { text: 'Отмена', style: 'cancel' },
               ])
@@ -750,7 +750,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                       backgroundColor: theme.card,
                       justifyContent: 'center', alignItems: 'center',
                     }}>
-                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>{c.name[0].toUpperCase()}</Text>
+                                            <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>{c.name[0].toUpperCase()}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }}>{c.name}</Text>
@@ -1026,7 +1026,6 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
     </Modal>
   );
 }
-
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -1034,7 +1033,7 @@ export default function FeedScreen({
   onReelsModeChange,
   subscribedAuthors = [],
   onToggleSubscribe,
-  onReport, onHidePost, onHideReel,
+  onOpenReport, onHidePost, onHideReel,
 }) {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
 
@@ -1087,7 +1086,7 @@ export default function FeedScreen({
       }
     });
 
-        reels.forEach((r, idx) => {
+    reels.forEach((r, idx) => {
       const cleanAuthor = r.author.replace('@', '');
       if (subscribedAuthors.includes(cleanAuthor)) {
         result.push({
@@ -1218,7 +1217,7 @@ export default function FeedScreen({
                     onOpenComments={() => setCommentItemId(item.id)}
                     onOpenShare={() => setShareItem({ id: item.id, title: item.title, type: 'Рилс', author: item.author, color: item.bg })}
                     onOpenUser={() => setViewingUser(item.author)}
-                    onReport={onReport}
+                    onOpenReport={onOpenReport}
                     onHideReel={onHideReel}
                   />
                 );
@@ -1334,7 +1333,7 @@ export default function FeedScreen({
                   onOpenComments={() => setCommentItemId(p.id)}
                   onOpenShare={() => setShareItem({ id: p.id, title: p.caption, type: p.type, author: p.author, color: p.color })}
                   onOpenUser={() => setViewingUser(p.author)}
-                  onReport={onReport}
+                  onOpenReport={onOpenReport}
                   onHidePost={onHidePost}
                 />
               );
