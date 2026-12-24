@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, StyleSheet } from 'react-native';
+import {
+  View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
+  StyleSheet, useWindowDimensions, Image,
+} from 'react-native';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
-import { IconSettings, IconClose, IconChevronRight } from './Icons';
+import { IconSettings, IconClose, IconChevronRight, IconImage, IconFilm, IconPlay } from './Icons';
 
 const MY_FOLLOWERS = [
   { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
@@ -15,14 +18,18 @@ export default function ProfileScreen({
   subscribedAuthors = [], onToggleSubscribe,
   blockedUsers = [], onBlockUser, reports = [],
 }) {
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 700;
+
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [myListModal, setMyListModal] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
+  const [tab, setTab] = useState('posts');
 
   const [userName, setUserName] = useState('Создатель Vest');
   const [userHandle, setUserHandle] = useState('@vest_creator');
-  const [userBio, setUserBio] = useState('Основатель Vest');
+  const [userBio, setUserBio] = useState('Основатель Vest • Рилсы, фото и новые идеи');
 
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
@@ -32,6 +39,9 @@ export default function ProfileScreen({
     name: handle.replace('_', ' ').replace(/^\w/, (c) => c.toUpperCase()),
     color: ['#7C3AED', '#DB2777', '#059669', '#D97706', '#2563EB', '#DC2626'][idx % 6],
   }));
+
+  const myPosts = posts.filter((p) => String(p.author || '').replace('@', '') === 'vest_creator');
+  const myReels = reels.filter((r) => String(r.author || '').replace('@', '') === 'vest_creator');
 
   if (settingsOpen) {
     return (
@@ -48,59 +58,137 @@ export default function ProfileScreen({
     );
   }
 
+  const gridData = tab === 'posts' ? myPosts : myReels;
+
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: theme.bg }]} contentContainerStyle={{ paddingBottom: 110 }}>
-      <View style={styles.rowBetween}>
-        <Text style={[styles.title, { color: theme.text }]}>{userHandle}</Text>
-        <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]} onPress={() => setSettingsOpen(true)}>
-          <IconSettings size={17} color={theme.text} />
+    <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 110 }}>
+      {/* Обложка */}
+      <View style={{ height: 120, backgroundColor: theme.primary, opacity: 0.9 }}>
+        <View style={{
+          flex: 1,
+          backgroundColor: theme.accent,
+          opacity: 0.35,
+        }} />
+        <TouchableOpacity
+          onPress={() => setSettingsOpen(true)}
+          style={styles.settingsBtn}
+          hitSlop={10}
+        >
+          <IconSettings size={18} color="#FFF" />
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.hero, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <View style={[styles.avatarRing, { borderColor: theme.primary }]}>
-          <View style={[styles.avatarInner, { backgroundColor: theme.primary, borderColor: theme.bg }]}>
-            <Text style={styles.avatarText}>{userName[0] || 'V'}</Text>
+      {/* Аватар + имя */}
+      <View style={{ alignItems: 'center', marginTop: -46 }}>
+        <View style={[styles.avatarRing, { borderColor: theme.bg }]}>
+          <View style={[styles.avatarInner, { backgroundColor: theme.primary }]}>
+            <Text style={styles.avatarText}>{(userName[0] || 'V').toUpperCase()}</Text>
           </View>
         </View>
 
         <Text style={[styles.name, { color: theme.text }]}>{userName}</Text>
+        <Text style={[styles.handle, { color: theme.textSec }]}>{userHandle}</Text>
         <Text style={[styles.bio, { color: theme.textSec }]}>{userBio}</Text>
+      </View>
 
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={[styles.statNum, { color: theme.text }]}>{posts.length + reels.length}</Text>
-            <Text style={{ color: theme.textSec, fontSize: 12 }}>Постов</Text>
-          </View>
-          <TouchableOpacity style={styles.statItem} onPress={() => setMyListModal('followers')}>
-            <Text style={[styles.statNum, { color: theme.text }]}>1 280</Text>
-            <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписчиков</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.statItem} onPress={() => setMyListModal('following')}>
-            <Text style={[styles.statNum, { color: theme.text }]}>
-              {hideFollowingList ? '—' : subscribedAuthors.length}
-            </Text>
-            <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписок</Text>
-          </TouchableOpacity>
+      {/* Статистика */}
+      <View style={[styles.statsRow, { borderColor: theme.border }]}>
+        <View style={styles.statItem}>
+          <Text style={[styles.statNum, { color: theme.text }]}>{myPosts.length + myReels.length}</Text>
+          <Text style={{ color: theme.textSec, fontSize: 12 }}>Постов</Text>
         </View>
-
-        <TouchableOpacity
-          style={[styles.outlineBtn, { borderColor: theme.border, width: '100%', marginTop: 8 }]}
-          onPress={() => setEditModal(true)}
-        >
-          <Text style={{ color: theme.text, fontWeight: '600' }}>Редактировать профиль</Text>
+        <TouchableOpacity style={styles.statItem} onPress={() => setMyListModal('followers')}>
+          <Text style={[styles.statNum, { color: theme.text }]}>1 280</Text>
+          <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписчиков</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.statItem} onPress={() => setMyListModal('following')}>
+          <Text style={[styles.statNum, { color: theme.text }]}>
+            {hideFollowingList ? '—' : subscribedAuthors.length}
+          </Text>
+          <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписок</Text>
         </TouchableOpacity>
       </View>
 
-      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16, marginTop: 20, marginBottom: 10 }}>Мои посты</Text>
-      {posts.map((p) => (
-        <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>{p.type}</Text>
-          </View>
-          <Text style={{ color: theme.text }}>{p.caption}</Text>
+      {/* Кнопки */}
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={[styles.actionBtn, { backgroundColor: theme.primary }]}
+          onPress={() => setEditModal(true)}
+        >
+          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>Редактировать профиль</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.actionBtn, { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border }]}
+          onPress={() => setSettingsOpen(true)}
+        >
+          <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>Настройки</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Вкладки */}
+      <View style={[styles.tabsRow, { borderColor: theme.border }]}>
+        <TouchableOpacity onPress={() => setTab('posts')} style={styles.tabItem}>
+          <IconImage size={18} color={tab === 'posts' ? theme.primary : theme.textSec} />
+          <Text style={{
+            color: tab === 'posts' ? theme.primary : theme.textSec,
+            fontWeight: '800', fontSize: 13, marginLeft: 6,
+          }}>
+            Посты
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setTab('reels')} style={styles.tabItem}>
+          <IconFilm size={18} color={tab === 'reels' ? theme.primary : theme.textSec} />
+          <Text style={{
+            color: tab === 'reels' ? theme.primary : theme.textSec,
+            fontWeight: '800', fontSize: 13, marginLeft: 6,
+          }}>
+            Рилсы
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Сетка */}
+      {gridData.length === 0 ? (
+        <View style={{ alignItems: 'center', paddingVertical: 40 }}>
+          <Text style={{ color: theme.textSec, fontSize: 14, textAlign: 'center' }}>
+            {tab === 'posts' ? 'Пока нет постов' : 'Пока нет рилсов'}
+          </Text>
         </View>
-      ))}
+      ) : (
+        <View style={styles.grid}>
+          {gridData.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.85}
+              onPress={() => {
+                if (tab === 'reels') {
+                  setViewingUser(item.author || 'vest_creator');
+                } else {
+                  setViewingUser(item.author || 'vest_creator');
+                }
+              }}
+              style={[
+                styles.gridCard,
+                {
+                  backgroundColor: tab === 'reels' ? (item.bg || theme.accent) : (item.color || theme.primary),
+                },
+              ]}
+            >
+              <Text style={styles.gridType}>
+                {tab === 'reels' ? 'РИЛС' : (item.type || 'ПОСТ')}
+              </Text>
+              <Text style={styles.gridText} numberOfLines={3}>
+                {tab === 'reels' ? (item.title || '') : (item.caption || '')}
+              </Text>
+              {tab === 'reels' ? (
+                <View style={styles.gridPlay}>
+                  <IconPlay size={16} color="#FFF" />
+                </View>
+              ) : null}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
 
       {/* Модалка подписчики/подписки */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
@@ -148,8 +236,21 @@ export default function ProfileScreen({
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 }}>
           <View style={{ backgroundColor: theme.surface, padding: 20, borderRadius: 20 }}>
             <Text style={{ color: theme.text, fontSize: 17, fontWeight: '800', marginBottom: 14 }}>Редактировать</Text>
-            <TextInput value={userName} onChangeText={setUserName} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
-            <TextInput value={userBio} onChangeText={setUserBio} style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]} />
+            <TextInput
+              value={userName}
+              onChangeText={setUserName}
+              placeholder="Имя"
+              placeholderTextColor={theme.textSec}
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+            />
+            <TextInput
+              value={userBio}
+              onChangeText={setUserBio}
+              placeholder="О себе"
+              placeholderTextColor={theme.textSec}
+              multiline
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border, minHeight: 70, textAlignVertical: 'top' }]}
+            />
             <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
               <Text style={{ color: '#FFF', fontWeight: '800' }}>Сохранить</Text>
             </TouchableOpacity>
@@ -172,23 +273,94 @@ export default function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  title: { fontSize: 20, fontWeight: '900', letterSpacing: 0.3 },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
-  hero: { padding: 20, borderRadius: 24, borderWidth: 1, alignItems: 'center' },
-  avatarRing: { width: 90, height: 90, borderRadius: 45, borderWidth: 2, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
-  avatarInner: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, justifyContent: 'center', alignItems: 'center' },
-  avatarText: { color: '#FFF', fontSize: 32, fontWeight: '900' },
-  name: { fontSize: 22, fontWeight: '900' },
-  bio: { fontSize: 13, textAlign: 'center', marginTop: 4 },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginVertical: 16 },
-  statItem: { alignItems: 'center' },
+  settingsBtn: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarInner: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: { color: '#FFF', fontSize: 34, fontWeight: '900' },
+  name: { fontSize: 22, fontWeight: '900', marginTop: 10 },
+  handle: { fontSize: 13, fontWeight: '600', marginTop: 2 },
+  bio: { fontSize: 13, textAlign: 'center', marginTop: 6, paddingHorizontal: 30, lineHeight: 18 },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 18,
+    marginHorizontal: 20,
+    paddingVertical: 14,
+    borderTopWidth: 0.5,
+    borderBottomWidth: 0.5,
+  },
+  statItem: { alignItems: 'center', flex: 1 },
   statNum: { fontSize: 20, fontWeight: '900' },
-  card: { padding: 14, borderRadius: 16, borderWidth: 1, marginBottom: 12 },
+  actionRow: { flexDirection: 'row', gap: 10, marginHorizontal: 20, marginTop: 16 },
+  actionBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
+  tabsRow: {
+    flexDirection: 'row',
+    marginTop: 20,
+    marginHorizontal: 20,
+    borderBottomWidth: 1,
+  },
+  tabItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    marginTop: 14,
+  },
+  gridCard: {
+    width: '48%',
+    height: 150,
+    borderRadius: 16,
+    padding: 12,
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    overflow: 'hidden',
+  },
+  gridType: { color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+  gridText: { color: '#FFF', fontSize: 13, fontWeight: '700', lineHeight: 18 },
+  gridPlay: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   personRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
   smallAvatar: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   input: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 10 },
-  outlineBtn: { padding: 14, borderRadius: 12, alignItems: 'center', borderWidth: 1 },
   gradientBtn: { padding: 14, borderRadius: 12, alignItems: 'center' },
 });
