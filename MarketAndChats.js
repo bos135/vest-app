@@ -12,9 +12,9 @@ import {
 } from './Icons';
 
 const GLOBAL_USERS = [
-  { id: 'u1', name: 'Алексей Дизайнер', username: '@alex_design', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн', isNft: false },
-  { id: 'u2', name: 'Анна Крипто', username: '@anna_ton', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн', isNft: false },
-  { id: 'u3', name: 'Мария Мода', username: '@maria_style', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'был(а) недавно', isNft: false },
+  { id: 'u1', name: 'Алексей Дизайнер', username: '@alex_design', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн' },
+  { id: 'u2', name: 'Анна Крипто', username: '@anna_ton', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'онлайн' },
+  { id: 'u3', name: 'Мария Мода', username: '@maria_style', folder: 'personal', lastMsg: 'Нажмите, чтобы написать', time: 'был(а) недавно' },
 ];
 
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
@@ -32,7 +32,6 @@ function useDoubleTap(onDoubleTap) {
   }, [onDoubleTap]);
 }
 
-// ---------- Аватар с градиентным кольцом ----------
 function StoryAvatar({ name, color, size = 52, hasStory = true, theme }) {
   const inner = size - 8;
   return (
@@ -57,7 +56,6 @@ function StoryAvatar({ name, color, size = 52, hasStory = true, theme }) {
   );
 }
 
-// ---------- Круглое видео-сообщение ----------
 function VideoNote({ theme, message, size = 150 }) {
   return (
     <View style={{ alignItems: 'center' }}>
@@ -85,7 +83,7 @@ function VideoNote({ theme, message, size = 150 }) {
     </View>
   );
 }
-// ---------- Пузырь сообщения ----------
+
 function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
@@ -311,7 +309,6 @@ export function ChatsScreen({
     setVideoModal(false);
   };
 
-  // ---------- СПИСОК ЧАТОВ ----------
   const renderList = () => (
     <View style={{ flex: isTablet ? 0.42 : 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 54, paddingBottom: 14 }}>
@@ -352,7 +349,6 @@ export function ChatsScreen({
         {[
           { k: 'all', l: 'Все' },
           { k: 'personal', l: 'Личные' },
-          { k: 'nft', l: 'Клуб' },
           { k: 'archive', l: `Архив (${archivedCount})` },
         ].map((f) => (
           <TouchableOpacity
@@ -422,7 +418,7 @@ export function ChatsScreen({
               >
                 <StoryAvatar
                   name={c.name}
-                  color={c.isNft ? theme.accent : theme.primary}
+                  color={theme.primary}
                   size={48}
                   theme={theme}
                   hasStory={c.unread}
@@ -459,8 +455,6 @@ export function ChatsScreen({
       </ScrollView>
     </View>
   );
-
-  // ---------- ДИАЛОГ ----------
   const renderDialog = () => {
     if (!currentChat) return null;
     return (
@@ -493,7 +487,7 @@ export function ChatsScreen({
           >
             <StoryAvatar
               name={currentChat.name}
-              color={currentChat.isNft ? theme.accent : theme.primary}
+              color={theme.primary}
               size={38}
               theme={theme}
               hasStory={false}
@@ -619,6 +613,7 @@ export function ChatsScreen({
       </KeyboardAvoidingView>
     );
   };
+
   return (
     <View style={{
       flex: 1,
@@ -653,7 +648,7 @@ export function ChatsScreen({
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 }}>
                 <StoryAvatar
                   name={menuChat.name}
-                  color={menuChat.isNft ? theme.accent : theme.primary}
+                  color={theme.primary}
                   size={44}
                   theme={theme}
                   hasStory={false}
