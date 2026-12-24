@@ -217,7 +217,7 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
-function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHidePost }) {
+function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHidePost, savedPosts = [], onToggleSavePost }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -227,6 +227,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
   }, [post.id, post.liked, onTogglePostLike]);
 
   const handleTap = useDoubleTap(handleDouble);
+  const isSaved = savedPosts.includes(post.id);
 
   return (
     <View style={{ paddingBottom: 20 }}>
@@ -301,7 +302,8 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 6,
             backgroundColor: theme.card,
-            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
+            paddingHorizontal: 12, paddingVertical: 8, borderRadius
+                        borderRadius: 12,
           }}
         >
           <IconComment size={15} color={theme.text} />
@@ -321,7 +323,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => setPickerOpen((v) => !v)}
+          onPress={() => onToggleSavePost && onToggleSavePost(post.id)}
           style={{
             marginLeft: 'auto',
             width: 36, height: 36, borderRadius: 18,
@@ -329,7 +331,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
             justifyContent: 'center', alignItems: 'center',
           }}
         >
-          <IconBookmark size={16} color={theme.text} />
+          <IconBookmark size={16} color={isSaved ? theme.primary : theme.text} filled={isSaved} />
         </TouchableOpacity>
       </View>
 
@@ -750,7 +752,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                       backgroundColor: theme.card,
                       justifyContent: 'center', alignItems: 'center',
                     }}>
-                                            <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>{c.name[0].toUpperCase()}</Text>
+                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14 }}>{c.name[0].toUpperCase()}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }}>{c.name}</Text>
@@ -1034,6 +1036,7 @@ export default function FeedScreen({
   subscribedAuthors = [],
   onToggleSubscribe,
   onOpenReport, onHidePost, onHideReel,
+  savedPosts = [], onToggleSavePost,
 }) {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
 
@@ -1161,14 +1164,13 @@ export default function FeedScreen({
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {feedMode === 'reels' ? (
-        // ===== РИЛСЫ =====
         <View style={{ flex: 1 }}>
           <View style={{
             position: 'absolute', top: 50, left: 0, right: 0, zIndex: 10,
             flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
             paddingHorizontal: 20,
           }}>
-            <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
+                        <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
               <IconBack size={22} color={theme.text} />
             </TouchableOpacity>
             <View style={{ flexDirection: 'row', gap: 20 }}>
@@ -1268,7 +1270,6 @@ export default function FeedScreen({
           </View>
         </View>
       ) : (
-        // ===== ПОСТЫ =====
         <View style={{ flex: 1 }}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }}>
             <View style={{
@@ -1335,6 +1336,8 @@ export default function FeedScreen({
                   onOpenUser={() => setViewingUser(p.author)}
                   onOpenReport={onOpenReport}
                   onHidePost={onHidePost}
+                  savedPosts={savedPosts}
+                  onToggleSavePost={onToggleSavePost}
                 />
               );
             })}
