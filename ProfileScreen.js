@@ -7,7 +7,6 @@ import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
 import {
   IconSettings, IconClose, IconChevronRight, IconImage, IconFilm, IconPlay,
-  IconCheck, IconPlus,
 } from './Icons';
 
 const MY_FOLLOWERS = [
@@ -65,7 +64,7 @@ export default function ProfileScreen({
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 110 }}>
-      {/* Обложка с градиентом */}
+      {/* Обложка */}
       <View style={{ height: 150 }}>
         <View style={{ flex: 1, backgroundColor: theme.primary }} />
         <View style={{
@@ -76,6 +75,17 @@ export default function ProfileScreen({
           position: 'absolute', left: 0, right: 0, bottom: 0, height: 70,
           backgroundColor: theme.bg, opacity: 0.6,
         }} />
+
+        {/* Кнопка редактирования слева */}
+        <TouchableOpacity
+          onPress={() => setEditModal(true)}
+          style={styles.editBtn}
+          hitSlop={10}
+        >
+          <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '800' }}>✎</Text>
+        </TouchableOpacity>
+
+        {/* Кнопка настроек справа */}
         <TouchableOpacity
           onPress={() => setSettingsOpen(true)}
           style={styles.settingsBtn}
@@ -113,22 +123,6 @@ export default function ProfileScreen({
             {hideFollowingList ? '—' : subscribedAuthors.length}
           </Text>
           <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписок</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Кнопки-таблетки */}
-      <View style={styles.actionRow}>
-        <TouchableOpacity
-          style={[styles.actionBtn, { backgroundColor: theme.primary }]}
-          onPress={() => setEditModal(true)}
-        >
-          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>Редактировать</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.actionBtn, { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border }]}
-          onPress={() => setSettingsOpen(true)}
-        >
-          <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>Настройки</Text>
         </TouchableOpacity>
       </View>
 
@@ -236,7 +230,11 @@ export default function ProfileScreen({
       <Modal visible={editModal} transparent animationType="fade">
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 }}>
           <View style={{ backgroundColor: theme.surface, padding: 20, borderRadius: 20 }}>
-            <Text style={{ color: theme.text, fontSize: 17, fontWeight: '800', marginBottom: 14 }}>Редактировать</Text>
+            <Text style={{ color: theme.text, fontSize: 17, fontWeight: '800', marginBottom: 14 }}>Редактировать профиль</Text>
+
+            <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>
+              ИМЯ
+            </Text>
             <TextInput
               value={userName}
               onChangeText={setUserName}
@@ -244,6 +242,22 @@ export default function ProfileScreen({
               placeholderTextColor={theme.textSec}
               style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
             />
+
+            <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>
+              ЮЗЕРНЕЙМ
+            </Text>
+            <TextInput
+              value={userHandle}
+              onChangeText={setUserHandle}
+              placeholder="@username"
+              placeholderTextColor={theme.textSec}
+              autoCapitalize="none"
+              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
+            />
+
+            <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>
+              О СЕБЕ
+            </Text>
             <TextInput
               value={userBio}
               onChangeText={setUserBio}
@@ -252,6 +266,7 @@ export default function ProfileScreen({
               multiline
               style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border, minHeight: 70, textAlignVertical: 'top' }]}
             />
+
             <TouchableOpacity style={[styles.gradientBtn, { backgroundColor: theme.primary }]} onPress={() => setEditModal(false)}>
               <Text style={{ color: '#FFF', fontWeight: '800' }}>Сохранить</Text>
             </TouchableOpacity>
@@ -274,6 +289,17 @@ export default function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
+  editBtn: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   settingsBtn: {
     position: 'absolute',
     top: 16,
@@ -315,8 +341,6 @@ const styles = StyleSheet.create({
   },
   statItem: { alignItems: 'center', flex: 1 },
   statNum: { fontSize: 21, fontWeight: '900' },
-  actionRow: { flexDirection: 'row', gap: 10, marginHorizontal: 20, marginTop: 16 },
-  actionBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   tabsRow: {
     flexDirection: 'row',
     marginTop: 20,
