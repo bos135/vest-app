@@ -7,6 +7,8 @@ import UserProfileModal from './UserProfileModal';
 import {
   IconSearch, IconVideo, IconPlay, IconSend, IconArrowUp,
   IconMore, IconClose, IconCheck, IconBack,
+  IconPin, IconBell, IconBellOff, IconArchive, IconUnarchive, IconTrash,
+  IconImage, IconFilm, IconChevronRight,
 } from './Icons';
 
 const GLOBAL_USERS = [
@@ -55,7 +57,7 @@ function StoryAvatar({ name, color, size = 52, hasStory = true, theme }) {
   );
 }
 
-// ---------- Круглое видео-сообщение (кружок как в Telegram) ----------
+// ---------- Круглое видео-сообщение ----------
 function VideoNote({ theme, message, size = 150 }) {
   return (
     <View style={{ alignItems: 'center' }}>
@@ -169,9 +171,16 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
               style={styles.sharedBox}
               onPress={() => Alert.alert(message.sharedPost.type || 'Пост', message.sharedPost.title || '')}
             >
-              <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
-                📎 {message.sharedPost.type || 'Публикация'}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                {message.sharedPost.type === 'Рилс' ? (
+                  <IconFilm size={12} color="#FFF" />
+                ) : (
+                  <IconImage size={12} color="#FFF" />
+                )}
+                <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
+                  {message.sharedPost.type || 'Публикация'}
+                </Text>
+              </View>
               <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }} numberOfLines={2}>
                 {message.sharedPost.title || 'Без названия'}
               </Text>
@@ -313,7 +322,7 @@ export function ChatsScreen({
           backgroundColor: theme.card,
           justifyContent: 'center', alignItems: 'center',
         }}>
-          <Text style={{ fontSize: 16 }}>✏️</Text>
+          <IconPlus size={16} color={theme.text} />
         </TouchableOpacity>
       </View>
 
@@ -392,7 +401,7 @@ export function ChatsScreen({
           list.map((c) => {
             const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
             const preview = last
-              ? (last.isVideo ? '🎬 Видео' : last.sharedPost ? '📎 Вложение' : last.text)
+              ? (last.isVideo ? 'Видео' : last.sharedPost ? 'Вложение' : last.text)
               : c.lastMsg;
             const isActive = c.id === activeId;
             return (
@@ -421,11 +430,11 @@ export function ChatsScreen({
                 />
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    {c.pinned ? <Text style={{ fontSize: 11 }}>📌</Text> : null}
+                    {c.pinned ? <IconPin size={11} color={theme.textSec} /> : null}
                     <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15, flex: 1 }} numberOfLines={1}>
                       {c.name}
                     </Text>
-                    {c.muted ? <Text style={{ fontSize: 11 }}>🔕</Text> : null}
+                    {c.muted ? <IconBellOff size={11} color={theme.textSec} /> : null}
                     <Text style={{ color: theme.textSec, fontSize: 11 }}>{c.time}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
@@ -611,6 +620,7 @@ export function ChatsScreen({
       </KeyboardAvoidingView>
     );
   };
+
   return (
     <View style={{
       flex: 1,
@@ -664,7 +674,7 @@ export function ChatsScreen({
                 onPress={() => toggleChatFlag(menuChat.id, 'pinned')}
               >
                 <View style={{ width: 24, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 18 }}>📌</Text>
+                  <IconPin size={18} color={theme.text} />
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.pinned ? 'Открепить чат' : 'Закрепить сверху'}
@@ -680,7 +690,10 @@ export function ChatsScreen({
                 onPress={() => toggleChatFlag(menuChat.id, 'muted')}
               >
                 <View style={{ width: 24, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 18 }}>{menuChat.muted ? '🔔' : '🔕'}</Text>
+                  {menuChat.muted
+                    ? <IconBell size={18} color={theme.text} />
+                    : <IconBellOff size={18} color={theme.text} />
+                  }
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.muted ? 'Включить звук' : 'Отключить звук'}
@@ -696,14 +709,17 @@ export function ChatsScreen({
                 onPress={() => toggleChatFlag(menuChat.id, 'archived')}
               >
                 <View style={{ width: 24, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 18 }}>{menuChat.archived ? '📤' : '📥'}</Text>
+                  {menuChat.archived
+                    ? <IconUnarchive size={18} color={theme.text} />
+                    : <IconArchive size={18} color={theme.text} />
+                  }
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                   {menuChat.archived ? 'Вернуть из архива' : 'Убрать в архив'}
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
+                            <TouchableOpacity
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 12,
                   paddingVertical: 14,
@@ -731,7 +747,7 @@ export function ChatsScreen({
                 onPress={() => deleteChat(menuChat.id)}
               >
                 <View style={{ width: 24, alignItems: 'center' }}>
-                  <IconClose size={18} color={theme.danger} />
+                  <IconTrash size={18} color={theme.danger} />
                 </View>
                 <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 15, flex: 1 }}>
                   Удалить чат
