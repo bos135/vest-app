@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
+import { filterText } from './moderation';
 import {
   IconSearch, IconBell, IconHeart, IconComment, IconSend, IconBookmark,
   IconMore, IconPlay, IconClose, IconImage, IconFilm, IconVideo,
@@ -17,7 +18,7 @@ const STORY_DURATION = 5000;
 
 const SHARE_CHATS = [
   { id: 'c1', name: 'Избранное', username: '@vest_creator' },
-  { id: 'c2', name: 'VIP Клуб Vest', username: '@vip_club' },
+  { id: 'c2', name: 'Клуб Vest', username: '@vip_club' },
   { id: 'c3', name: 'Алексей (Дизайн)', username: '@alex_design' },
   { id: 'c4', name: 'Анна TON', username: '@anna_ton' },
   { id: 'c5', name: 'Мария Мода', username: '@maria_style' },
@@ -134,6 +135,7 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
     </View>
   );
 }
+
 function StoryViewer({ story, onClose }) {
   const [progress, setProgress] = useState(0);
   const timer = useRef(null);
@@ -215,8 +217,7 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
-
-function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser }) {
+function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onReport, onHidePost }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -244,7 +245,16 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
           <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }}>{post.author}</Text>
           <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 1 }}>{post.type}</Text>
         </TouchableOpacity>
-        <TouchableOpacity hitSlop={10}>
+        <TouchableOpacity
+          hitSlop={10}
+          onPress={() =>
+            Alert.alert('Пост', 'Выберите действие', [
+              { text: 'Пожаловаться', onPress: () => onReport && onReport('post', post, 'Жалоба на пост') },
+              { text: 'Не интересно', onPress: () => onHidePost && onHidePost(post.id) },
+              { text: 'Отмена', style: 'cancel' },
+            ])
+          }
+        >
           <IconMore size={18} color={theme.textSec} />
         </TouchableOpacity>
       </View>
@@ -326,7 +336,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
       <View style={{ paddingHorizontal: 20, marginTop: 10 }}>
         <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>
           <Text style={{ fontWeight: '700', color: theme.text }}>{post.author} </Text>
-          {post.caption}
+          {filterText(post.caption)}
         </Text>
       </View>
 
@@ -357,7 +367,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
     </View>
   );
 }
-function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
+function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser, onReport, onHideReel }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -411,7 +421,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
             </Text>
           </TouchableOpacity>
           <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '500', lineHeight: 20, marginBottom: 6 }}>
-            {reel.title}
+            {filterText(reel.title)}
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '500', letterSpacing: 0.3 }}>
             {reel.views} просмотров
@@ -431,7 +441,17 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
             <IconSend size={24} color="#FFFFFF" />
             <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>Отпр.</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setPickerOpen((v) => !v)} style={{ alignItems: 'center' }}>
+          <TouchableOpacity
+            onPress={() =>
+              Alert.alert('Рилс', 'Выберите действие', [
+                { text: 'Больше не показывать', onPress: () => onHideReel && onHideReel(reel.id) },
+                { text: 'Пожаловаться', onPress: () => onReport && onReport('reel', reel, 'Жалоба на рилс') },
+                { text: 'Скинуть', onPress: onOpenShare },
+                { text: 'Отмена', style: 'cancel' },
+              ])
+            }
+            style={{ alignItems: 'center' }}
+          >
             <IconMore size={22} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
@@ -950,7 +970,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
                         @{p.author}
                       </Text>
                       <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '500' }} numberOfLines={1}>
-                        {p.caption}
+                        {filterText(p.caption)}
                       </Text>
                     </View>
                   </View>
@@ -987,7 +1007,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
                         {r.author.replace('@', '')}
                       </Text>
                       <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '500' }} numberOfLines={1}>
-                        {r.title}
+                        {filterText(r.title)}
                       </Text>
                     </View>
                   </View>
@@ -1006,6 +1026,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
     </Modal>
   );
 }
+
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -1013,6 +1034,7 @@ export default function FeedScreen({
   onReelsModeChange,
   subscribedAuthors = [],
   onToggleSubscribe,
+  onReport, onHidePost, onHideReel,
 }) {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
 
@@ -1077,6 +1099,7 @@ export default function FeedScreen({
           fromSubscribed: true,
           reelId: r.id,
         });
+             });
       }
     });
 
@@ -1196,6 +1219,8 @@ export default function FeedScreen({
                     onOpenComments={() => setCommentItemId(item.id)}
                     onOpenShare={() => setShareItem({ id: item.id, title: item.title, type: 'Рилс', author: item.author, color: item.bg })}
                     onOpenUser={() => setViewingUser(item.author)}
+                    onReport={onReport}
+                    onHideReel={onHideReel}
                   />
                 );
               }}
@@ -1310,6 +1335,8 @@ export default function FeedScreen({
                   onOpenComments={() => setCommentItemId(p.id)}
                   onOpenShare={() => setShareItem({ id: p.id, title: p.caption, type: p.type, author: p.author, color: p.color })}
                   onOpenUser={() => setViewingUser(p.author)}
+                  onReport={onReport}
+                  onHidePost={onHidePost}
                 />
               );
             })}
