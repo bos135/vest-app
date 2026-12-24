@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  StyleSheet, useWindowDimensions, Image,
+  StyleSheet, useWindowDimensions,
 } from 'react-native';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
-import { IconSettings, IconClose, IconChevronRight, IconImage, IconFilm, IconPlay } from './Icons';
+import {
+  IconSettings, IconClose, IconChevronRight, IconImage, IconFilm, IconPlay,
+  IconCheck, IconPlus,
+} from './Icons';
 
 const MY_FOLLOWERS = [
   { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
@@ -62,12 +65,16 @@ export default function ProfileScreen({
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 110 }}>
-      {/* Обложка */}
-      <View style={{ height: 120, backgroundColor: theme.primary, opacity: 0.9 }}>
+      {/* Обложка с градиентом */}
+      <View style={{ height: 150 }}>
+        <View style={{ flex: 1, backgroundColor: theme.primary }} />
         <View style={{
-          flex: 1,
-          backgroundColor: theme.accent,
-          opacity: 0.35,
+          position: 'absolute', left: 0, right: 0, top: 0, bottom: 0,
+          backgroundColor: theme.accent, opacity: 0.4,
+        }} />
+        <View style={{
+          position: 'absolute', left: 0, right: 0, bottom: 0, height: 70,
+          backgroundColor: theme.bg, opacity: 0.6,
         }} />
         <TouchableOpacity
           onPress={() => setSettingsOpen(true)}
@@ -79,7 +86,7 @@ export default function ProfileScreen({
       </View>
 
       {/* Аватар + имя */}
-      <View style={{ alignItems: 'center', marginTop: -46 }}>
+      <View style={{ alignItems: 'center', marginTop: -50 }}>
         <View style={[styles.avatarRing, { borderColor: theme.bg }]}>
           <View style={[styles.avatarInner, { backgroundColor: theme.primary }]}>
             <Text style={styles.avatarText}>{(userName[0] || 'V').toUpperCase()}</Text>
@@ -109,13 +116,13 @@ export default function ProfileScreen({
         </TouchableOpacity>
       </View>
 
-      {/* Кнопки */}
+      {/* Кнопки-таблетки */}
       <View style={styles.actionRow}>
         <TouchableOpacity
           style={[styles.actionBtn, { backgroundColor: theme.primary }]}
           onPress={() => setEditModal(true)}
         >
-          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>Редактировать профиль</Text>
+          <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>Редактировать</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.actionBtn, { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border }]}
@@ -160,13 +167,7 @@ export default function ProfileScreen({
             <TouchableOpacity
               key={item.id}
               activeOpacity={0.85}
-              onPress={() => {
-                if (tab === 'reels') {
-                  setViewingUser(item.author || 'vest_creator');
-                } else {
-                  setViewingUser(item.author || 'vest_creator');
-                }
-              }}
+              onPress={() => setViewingUser(item.author || 'vest_creator')}
               style={[
                 styles.gridCard,
                 {
@@ -285,22 +286,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarRing: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 4,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    borderWidth: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarInner: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: { color: '#FFF', fontSize: 34, fontWeight: '900' },
-  name: { fontSize: 22, fontWeight: '900', marginTop: 10 },
+  avatarText: { color: '#FFF', fontSize: 36, fontWeight: '900' },
+  name: { fontSize: 23, fontWeight: '900', marginTop: 12 },
   handle: { fontSize: 13, fontWeight: '600', marginTop: 2 },
   bio: { fontSize: 13, textAlign: 'center', marginTop: 6, paddingHorizontal: 30, lineHeight: 18 },
   statsRow: {
@@ -308,12 +309,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     marginTop: 18,
     marginHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
   },
   statItem: { alignItems: 'center', flex: 1 },
-  statNum: { fontSize: 20, fontWeight: '900' },
+  statNum: { fontSize: 21, fontWeight: '900' },
   actionRow: { flexDirection: 'row', gap: 10, marginHorizontal: 20, marginTop: 16 },
   actionBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   tabsRow: {
