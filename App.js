@@ -9,6 +9,7 @@ import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_SUBSCRIBED
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
+import { containsBadWords, saveReport } from './moderation';
 import {
   IconHome, IconReels, IconChats, IconProfile, IconPlus,
   IconClose, IconImage, IconVideo, IconFilm, IconPlay,
@@ -39,6 +40,42 @@ export default function App() {
     setSubscribedAuthors((prev) =>
       prev.includes(clean) ? prev.filter((h) => h !== clean) : [...prev, clean]
     );
+  };
+
+  // ---- Блокировки / жалобы / скрытие ----
+  const [blockedUsers, setBlockedUsers] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [hiddenPosts, setHiddenPosts] = useState([]);
+  const [hiddenReels, setHiddenReels] = useState([]);
+
+  const toggleBlockUser = (handle) => {
+    const clean = String(handle || '').replace('@', '');
+    if (!clean) return;
+    setBlockedUsers((prev) =>
+      prev.includes(clean) ? prev.filter((h) => h !== clean) : [...prev, clean]
+    );
+  };
+
+  const handleReport = (type, item, reason) => {
+    const report = {
+      type,
+      itemId: item.id || null,
+      author: item.author || null,
+      reason: reason || 'Другое',
+      title: item.caption || item.title || item.text || '',
+    };
+    saveReport(report).then(() => {
+      setReports((prev) => [...prev, report]);
+      Alert.alert('Жалоба отправлена', 'Мы рассмотрим её в течение 24 часов.');
+    });
+  };
+
+  const hidePost = (id) => {
+    setHiddenPosts((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  };
+
+  const hideReel = (id) => {
+    setHiddenReels((prev) => (prev.includes(id) ? prev : [...prev, id]));
   };
 
   const [chats, setChats] = useState(() =>
@@ -178,7 +215,6 @@ export default function App() {
           folder: 'personal',
           lastMsg: 'Новый чат',
           time: 'сейчас',
-          isNft: false,
           username: '@user',
           pinned: false,
           muted: false,
@@ -230,6 +266,10 @@ export default function App() {
       Alert.alert('Пусто', 'Добавьте описание или выберите медиа.');
       return;
     }
+    if (containsBadWords(postText)) {
+      Alert.alert('Недопустимый контент', 'Текст содержит запрещённые слова. Исправьте и попробуйте снова.');
+      return;
+    }
     const id = Date.now().toString();
     if (postType === 'Рилс') {
       setReels([{
@@ -273,6 +313,15 @@ export default function App() {
     setCreateModal(false);
   };
 
+  const visiblePosts = posts.filter(
+    (p) => !blockedUsers.includes(String(p.author || '').replace('@', ''))
+      && !hiddenPosts.includes(p.id)
+  );
+  const visibleReels = reels.filter(
+    (r) => !blockedUsers.includes(String(r.author || '').replace('@', ''))
+      && !hiddenReels.includes(r.id)
+  );
+
   const tabs = [
     { key: 'posts', label: 'Главная', Icon: IconHome },
     { key: 'reels', label: 'Рилсы', Icon: IconReels },
@@ -289,8 +338,10 @@ export default function App() {
             theme={theme}
             feedMode={tab === 'reels' ? 'reels' : 'posts'}
             setFeedMode={(m) => setTab(m === 'reels' ? 'reels' : 'posts')}
-            posts={posts} reels={reels}
-            onTogglePostLike={togglePostLike} onToggleReelLike={toggleReelLike}
+            posts={visiblePosts}
+            reels={visibleReels}
+            onTogglePostLike={togglePostLike}
+            onToggleReelLike={toggleReelLike}
             onShareToChat={handleShareToChat}
             stories={stories}
             onAddStory={addStory}
@@ -299,6 +350,11 @@ export default function App() {
             onReelsModeChange={setHideBottomBar}
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
+            onReport={handleReport}
+            onHidePost={hidePost}
+            onHideReel={hideReel}
+            blockedUsers={blockedUsers}
+            onBlockUser={toggleBlockUser}
           />
         )}
         {tab === 'chats' && (
@@ -309,6 +365,9 @@ export default function App() {
             onToggleMessageReaction={toggleMessageReaction}
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
+            onReport={handleReport}
+            blockedUsers={blockedUsers}
+            onBlockUser={toggleBlockUser}
           />
         )}
         {tab === 'profile' && (
@@ -317,6 +376,9 @@ export default function App() {
             onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels}
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
+            blockedUsers={blockedUsers}
+            onBlockUser={toggleBlockUser}
+            reports={reports}
           />
         )}
       </View>
@@ -472,7 +534,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, textAlign: 'center', marginBottom: 18, marginTop: 4 },
   input: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12, fontSize: 15 },
   btn: { paddingVertical: 15, borderRadius: 14, alignItems: 'center' },
-  btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+    btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
   outlineBtn: { paddingVertical: 14, borderRadius: 14, alignItems: 'center', borderWidth: 1 },
   typePill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
