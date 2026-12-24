@@ -8,7 +8,7 @@ import {
   IconSearch, IconVideo, IconPlay, IconSend, IconArrowUp,
   IconMore, IconClose, IconCheck, IconBack,
   IconPin, IconBell, IconBellOff, IconArchive, IconUnarchive, IconTrash,
-  IconImage, IconFilm, IconChevronRight, IconPlus,
+  IconImage, IconFilm, IconChevronRight, IconPlus, IconLock,
 } from './Icons';
 
 const GLOBAL_USERS = [
@@ -84,9 +84,18 @@ function VideoNote({ theme, message, size = 150 }) {
   );
 }
 
-function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
+function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onReport, onForward }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
+
+  const openMenu = () => {
+    Alert.alert('Сообщение', 'Выберите действие', [
+      { text: 'Пожаловаться на сообщение', onPress: () => onReport && onReport('message', message, 'Жалоба на сообщение') },
+      { text: 'Переслать в другой чат', onPress: () => onForward && onForward(message) },
+      { text: 'Реакции', onPress: () => setPickerOpen((v) => !v) },
+      { text: 'Отмена', style: 'cancel' },
+    ]);
+  };
 
   const reactionsEntries = message.reactions
     ? Object.entries(message.reactions).filter(([k, v]) => k !== 'me' && v > 0)
@@ -97,7 +106,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
       <View style={{ marginBottom: 12, alignItems: message.me ? 'flex-end' : 'flex-start' }}>
         <Pressable
           onPress={handleTap}
-          onLongPress={() => setPickerOpen((v) => !v)}
+          onLongPress={openMenu}
           delayLongPress={280}
         >
           <VideoNote theme={theme} message={message} />
@@ -143,7 +152,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
     <View style={{ marginBottom: 10 }}>
       <Pressable
         onPress={handleTap}
-        onLongPress={() => setPickerOpen((v) => !v)}
+        onLongPress={openMenu}
         delayLongPress={280}
         style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '78%' }]}
       >
@@ -153,6 +162,14 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
             ? { backgroundColor: theme.primary, borderBottomRightRadius: 6 }
             : { backgroundColor: theme.card, borderBottomLeftRadius: 6 },
         ]}>
+          {message.forwarded ? (
+            <Text style={{
+              color: message.me ? 'rgba(255,255,255,0.7)' : theme.textSec,
+              fontSize: 10, fontWeight: '700', marginBottom: 4,
+            }}>
+              Переслано
+            </Text>
+          ) : null}
           {message.isVideo ? (
             <TouchableOpacity
               style={styles.videoMsgBox}
@@ -234,8 +251,12 @@ export function ChatsScreen({
   chats, setChats,
   msgs, setMsgs,
   onToggleMessageReaction,
+  onReport,
+  onForwardMessage,
   subscribedAuthors = [],
   onToggleSubscribe,
+  blockedUsers = [],
+  onBlockUser,
 }) {
   const [folder, setFolder] = useState('all');
   const [search, setSearch] = useState('');
@@ -246,6 +267,7 @@ export function ChatsScreen({
 
   const [menuChat, setMenuChat] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
+  const [forwardMessage, setForwardMessage] = useState(null);
 
   const q = search.trim().toLowerCase();
   const archivedCount = chats.filter((c) => c.archived).length;
@@ -455,6 +477,7 @@ export function ChatsScreen({
       </ScrollView>
     </View>
   );
+
   const renderDialog = () => {
     if (!currentChat) return null;
     return (
@@ -519,6 +542,8 @@ export function ChatsScreen({
               message={m}
               chatId={activeId}
               onToggleMessageReaction={onToggleMessageReaction}
+              onReport={onReport}
+              onForward={(msg) => setForwardMessage(msg)}
             />
           ))}
         </ScrollView>
@@ -632,6 +657,50 @@ export function ChatsScreen({
       ) : (
         renderList()
       )}
+
+      <Modal visible={forwardMessage !== null} transparent animationType="slide" onRequestClose={() => setForwardMessage(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
+          <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setForwardMessage(null)} />
+          <View style={{
+            backgroundColor: theme.surface,
+            borderTopLeftRadius: 24, borderTopRightRadius: 24,
+            paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
+            maxHeight: '70%',
+          }}>
+            <View style={{ alignItems: 'center', paddingBottom: 14 }}>
+              <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted }} />
+            </View>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17, marginBottom: 14 }}>
+              Переслать в чат
+            </Text>
+            <ScrollView>
+              {chats.map((c) => (
+                <TouchableOpacity
+                  key={c.id}
+                  onPress={() => {
+                    if (onForwardMessage) onForwardMessage(c.id, forwardMessage);
+                    setForwardMessage(null);
+                    setActiveId(c.id);
+                  }}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 12,
+                    paddingVertical: 12,
+                    borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                  }}
+                >
+                  <StoryAvatar name={c.name} color={theme.primary} size={40} theme={theme} hasStory={false} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
+                    <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
+                  </View>
+                  <IconChevronRight size={16} color={theme.textSec} />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuChat(null)} />
@@ -666,7 +735,7 @@ export function ChatsScreen({
                 }}
                 onPress={() => toggleChatFlag(menuChat.id, 'pinned')}
               >
-                <View style={{ width: 24, alignItems: 'center' }}>
+                                <View style={{ width: 24, alignItems: 'center' }}>
                   <IconPin size={18} color={theme.text} />
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
@@ -736,6 +805,25 @@ export function ChatsScreen({
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 12,
                   paddingVertical: 14,
+                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                }}
+                onPress={() => {
+                  if (onBlockUser) onBlockUser(menuChat.username || menuChat.name);
+                  setMenuChat(null);
+                }}
+              >
+                <View style={{ width: 24, alignItems: 'center' }}>
+                  <IconLock size={18} color={theme.text} />
+                </View>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
+                  Заблокировать пользователя
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12,
+                  paddingVertical: 14,
                 }}
                 onPress={() => deleteChat(menuChat.id)}
               >
@@ -766,6 +854,7 @@ export function ChatsScreen({
         onMessageUser={() => setViewingUser(null)}
         subscribedAuthors={subscribedAuthors}
         onToggleSubscribe={onToggleSubscribe}
+        onBlockUser={onBlockUser}
       />
     </View>
   );
