@@ -9,6 +9,7 @@ import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_SUBSCRIBED
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
+import ReportSheet from './ReportSheet';
 import { containsBadWords, saveReport } from './moderation';
 import {
   IconHome, IconReels, IconChats, IconProfile, IconPlus,
@@ -31,7 +32,6 @@ export default function App() {
   const [reels, setReels] = useState(INITIAL_REELS);
   const [hideBottomBar, setHideBottomBar] = useState(false);
 
-  // ---- Подписки ----
   const [subscribedAuthors, setSubscribedAuthors] = useState(INITIAL_SUBSCRIBED);
 
   const toggleSubscribe = (handle) => {
@@ -42,11 +42,11 @@ export default function App() {
     );
   };
 
-  // ---- Блокировки / жалобы / скрытие ----
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [reports, setReports] = useState([]);
   const [hiddenPosts, setHiddenPosts] = useState([]);
   const [hiddenReels, setHiddenReels] = useState([]);
+  const [reportTarget, setReportTarget] = useState(null);
 
   const toggleBlockUser = (handle) => {
     const clean = String(handle || '').replace('@', '');
@@ -54,6 +54,10 @@ export default function App() {
     setBlockedUsers((prev) =>
       prev.includes(clean) ? prev.filter((h) => h !== clean) : [...prev, clean]
     );
+  };
+
+  const openReport = (type, item) => {
+    setReportTarget({ type, item });
   };
 
   const handleReport = (type, item, reason) => {
@@ -388,7 +392,7 @@ export default function App() {
             onReelsModeChange={setHideBottomBar}
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
-            onReport={handleReport}
+            onOpenReport={openReport}
             onHidePost={hidePost}
             onHideReel={hideReel}
             blockedUsers={blockedUsers}
@@ -403,7 +407,7 @@ export default function App() {
             onToggleMessageReaction={toggleMessageReaction}
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
-            onReport={handleReport}
+            onOpenReport={openReport}
             onForwardMessage={handleForwardMessage}
             blockedUsers={blockedUsers}
             onBlockUser={toggleBlockUser}
@@ -422,7 +426,6 @@ export default function App() {
         )}
       </View>
 
-      {/* Floating bar */}
       {!hideBottomBar && (
         <View style={styles.floatingWrap} pointerEvents="box-none">
           <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -461,7 +464,6 @@ export default function App() {
         </View>
       )}
 
-      {/* Модалка «Новая публикация» */}
       <Modal visible={createModal} transparent animationType="slide" onRequestClose={closeCreate}>
         <View style={styles.modalBg}>
           <ScrollView
@@ -562,6 +564,25 @@ export default function App() {
           </ScrollView>
         </View>
       </Modal>
+
+      <ReportSheet
+        visible={reportTarget !== null}
+        onClose={() => setReportTarget(null)}
+        theme={theme}
+        targetType={reportTarget?.type}
+        targetTitle={
+          reportTarget?.item?.caption ||
+          reportTarget?.item?.title ||
+          reportTarget?.item?.text ||
+          ''
+        }
+        onSubmit={(reason) => {
+          if (reportTarget) {
+            handleReport(reportTarget.type, reportTarget.item, reason);
+          }
+          setReportTarget(null);
+        }}
+      />
     </SafeAreaView>
   );
 }
