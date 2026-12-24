@@ -13,6 +13,7 @@ const MY_FOLLOWERS = [
 export default function ProfileScreen({
   theme, isDark, setIsDark, phone, onLogout, posts, reels,
   subscribedAuthors = [], onToggleSubscribe,
+  blockedUsers = [], onBlockUser, reports = [],
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
@@ -40,6 +41,9 @@ export default function ProfileScreen({
         isPrivateAccount={isPrivateAccount} setIsPrivateAccount={setIsPrivateAccount}
         hideFollowingList={hideFollowingList} setHideFollowingList={setHideFollowingList}
         onClose={() => setSettingsOpen(false)} onLogout={onLogout}
+        blockedUsers={blockedUsers}
+        onUnblockUser={onBlockUser}
+        reports={reports}
       />
     );
   }
@@ -161,6 +165,7 @@ export default function ProfileScreen({
         onMessageUser={() => setViewingUser(null)}
         subscribedAuthors={subscribedAuthors}
         onToggleSubscribe={onToggleSubscribe}
+        onBlockUser={onBlockUser}
       />
     </ScrollView>
   );
