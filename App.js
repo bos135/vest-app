@@ -210,6 +210,13 @@ export default function App() {
   };
 
   const handleShareToChat = (chatId, item) => {
+    const target = chats.find((c) => c.id === chatId);
+    const targetHandle = String(target?.username || target?.name || '').replace('@', '');
+    if (blockedUsers.includes(targetHandle)) {
+      Alert.alert('Заблокировано', 'Вы заблокировали этого пользователя. Разблокируйте, чтобы отправить.');
+      return;
+    }
+
     setChats((prev) => {
       if (prev.find((c) => c.id === chatId)) return prev;
       return [
@@ -242,6 +249,13 @@ export default function App() {
   };
 
   const handleForwardMessage = (targetChatId, message) => {
+    const target = chats.find((c) => c.id === targetChatId);
+    const targetHandle = String(target?.username || target?.name || '').replace('@', '');
+    if (blockedUsers.includes(targetHandle)) {
+      Alert.alert('Заблокировано', 'Нельзя переслать сообщение заблокированному пользователю.');
+      return;
+    }
+
     setChats((prev) => {
       if (prev.find((c) => c.id === targetChatId)) return prev;
       return [
@@ -536,7 +550,7 @@ export default function App() {
                   </Text>
                 </View>
               )}
-            </TouchableOpacity>
+                        </TouchableOpacity>
 
             <TextInput
               value={postText}
@@ -548,7 +562,7 @@ export default function App() {
             />
 
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-                            <TouchableOpacity
+              <TouchableOpacity
                 style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
                 onPress={closeCreate}
               >
