@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, StyleSheet } from 'react-native';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
+import { IconSettings, IconClose } from './Icons';
 
 const MY_FOLLOWERS = [
   { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
@@ -49,7 +50,7 @@ export default function ProfileScreen({
       <View style={styles.rowBetween}>
         <Text style={[styles.title, { color: theme.text }]}>{userHandle}</Text>
         <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.card, borderColor: theme.border }]} onPress={() => setSettingsOpen(true)}>
-          <Text style={{ fontSize: 17 }}>⚙️</Text>
+          <IconSettings size={17} color={theme.text} />
         </TouchableOpacity>
       </View>
 
@@ -92,7 +93,6 @@ export default function ProfileScreen({
       {posts.map((p) => (
         <View key={p.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <Text style={{ fontSize: 13 }}>{p.type === 'Видео' ? '🎬' : '🖼'}</Text>
             <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>{p.type}</Text>
           </View>
           <Text style={{ color: theme.text }}>{p.caption}</Text>
@@ -109,7 +109,7 @@ export default function ProfileScreen({
                 {myListModal === 'followers' ? 'Подписчики' : hideFollowingList ? 'Подписки (скрыты)' : `Подписки (${subscribedAuthors.length})`}
               </Text>
               <TouchableOpacity onPress={() => setMyListModal(null)}>
-                <Text style={{ fontSize: 22, color: theme.textSec }}>✕</Text>
+                <IconClose size={22} color={theme.textSec} />
               </TouchableOpacity>
             </View>
             <ScrollView style={{ marginTop: 12 }}>
