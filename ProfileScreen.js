@@ -6,7 +6,7 @@ import {
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
 import {
-  IconSettings, IconClose, IconChevronRight, IconImage, IconFilm, IconPlay,
+  IconSettings, IconClose, IconChevronRight, IconImage, IconFilm, IconPlay, IconBookmark,
 } from './Icons';
 
 const MY_FOLLOWERS = [
@@ -19,6 +19,12 @@ export default function ProfileScreen({
   theme, isDark, setIsDark, phone, onLogout, posts, reels,
   subscribedAuthors = [], onToggleSubscribe,
   blockedUsers = [], onBlockUser, reports = [],
+  savedPosts = [],
+  userName, setUserName,
+  userHandle, setUserHandle,
+  userBio, setUserBio,
+  isPrivateAccount, setIsPrivateAccount,
+  hideFollowingList, setHideFollowingList,
 }) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
@@ -30,13 +36,6 @@ export default function ProfileScreen({
   const [viewingItem, setViewingItem] = useState(null);
   const [tab, setTab] = useState('posts');
 
-  const [userName, setUserName] = useState('Создатель Vest');
-  const [userHandle, setUserHandle] = useState('@vest_creator');
-  const [userBio, setUserBio] = useState('Основатель Vest • Рилсы, фото и новые идеи');
-
-  const [isPrivateAccount, setIsPrivateAccount] = useState(false);
-  const [hideFollowingList, setHideFollowingList] = useState(false);
-
   const followingPeople = subscribedAuthors.map((handle, idx) => ({
     handle,
     name: handle.replace('_', ' ').replace(/^\w/, (c) => c.toUpperCase()),
@@ -45,6 +44,7 @@ export default function ProfileScreen({
 
   const myPosts = posts.filter((p) => String(p.author || '').replace('@', '') === 'vest_creator');
   const myReels = reels.filter((r) => String(r.author || '').replace('@', '') === 'vest_creator');
+  const savedItems = posts.filter((p) => savedPosts.includes(p.id));
 
   if (settingsOpen) {
     return (
@@ -61,7 +61,7 @@ export default function ProfileScreen({
     );
   }
 
-  const gridData = tab === 'posts' ? myPosts : myReels;
+  const gridData = tab === 'posts' ? myPosts : tab === 'reels' ? myReels : savedItems;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 110 }}>
@@ -145,13 +145,26 @@ export default function ProfileScreen({
             Рилсы
           </Text>
         </TouchableOpacity>
+        <TouchableOpacity onPress={() => setTab('saved')} style={styles.tabItem}>
+          <IconBookmark size={18} color={tab === 'saved' ? theme.primary : theme.textSec} />
+          <Text style={{
+            color: tab === 'saved' ? theme.primary : theme.textSec,
+            fontWeight: '800', fontSize: 13, marginLeft: 6,
+          }}>
+            Избранное
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Сетка */}
       {gridData.length === 0 ? (
         <View style={{ alignItems: 'center', paddingVertical: 40 }}>
           <Text style={{ color: theme.textSec, fontSize: 14, textAlign: 'center' }}>
-            {tab === 'posts' ? 'Пока нет постов' : 'Пока нет рилсов'}
+            {tab === 'posts'
+              ? 'Пока нет постов'
+              : tab === 'reels'
+              ? 'Пока нет рилсов'
+              : 'Пока ничего не сохранено'}
           </Text>
         </View>
       ) : (
