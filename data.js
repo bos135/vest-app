@@ -70,9 +70,9 @@ export const INITIAL_REELS = [
 ];
 
 export const INITIAL_CHATS = [
-  { id: 'c1', name: 'Избранное', folder: 'personal', lastMsg: 'Заметки и сохраненные посты', time: '12:00', isNft: false },
-  { id: 'c2', name: 'VIP Клуб Vest', folder: 'nft', lastMsg: 'Доступ открыт участникам клуба', time: '11:45', isNft: true },
-  { id: 'c3', name: 'Алексей (Дизайн)', folder: 'personal', lastMsg: 'Макеты новой темы готовы!', time: 'Вчера', isNft: false },
+  { id: 'c1', name: 'Избранное', folder: 'personal', lastMsg: 'Заметки и сохраненные посты', time: '12:00' },
+  { id: 'c2', name: 'Клуб Vest', folder: 'personal', lastMsg: 'Доступ открыт участникам клуба', time: '11:45' },
+  { id: 'c3', name: 'Алексей (Дизайн)', folder: 'personal', lastMsg: 'Макеты новой темы готовы!', time: 'Вчера' },
 ];
 
 export const INITIAL_STORIES = [];
