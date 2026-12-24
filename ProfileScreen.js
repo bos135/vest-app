@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, StyleSheet } from 'react-native';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
-import { IconSettings, IconClose } from './Icons';
+import { IconSettings, IconClose, IconChevronRight } from './Icons';
 
 const MY_FOLLOWERS = [
   { handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' },
@@ -26,7 +26,6 @@ export default function ProfileScreen({
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
 
-  // Список подписок — реальные (из App.js), с именами и цветами
   const followingPeople = subscribedAuthors.map((handle, idx) => ({
     handle,
     name: handle.replace('_', ' ').replace(/^\w/, (c) => c.toUpperCase()),
@@ -131,7 +130,7 @@ export default function ProfileScreen({
                       <Text style={{ color: theme.text, fontWeight: '700' }}>{person.name}</Text>
                       <Text style={{ color: theme.textSec, fontSize: 12 }}>{'@' + person.handle}</Text>
                     </View>
-                    <Text style={{ color: theme.textSec, fontSize: 18 }}>›</Text>
+                    <IconChevronRight size={18} color={theme.textSec} />
                   </TouchableOpacity>
                 ))
               )}
