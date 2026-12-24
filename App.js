@@ -10,6 +10,7 @@ import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
 import ReportSheet from './ReportSheet';
 import CreatePostSheet from './CreatePostSheet';
+import AuthScreen from './AuthScreen';
 import { containsBadWords, saveReport } from './moderation';
 import { saveState, loadState } from './storage';
 import {
@@ -27,7 +28,6 @@ export default function App() {
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [phone, setPhone] = useState('+7 ');
-  const [codeSent, setCodeSent] = useState(false);
 
   const [tab, setTab] = useState('posts');
   const [posts, setPosts] = useState(INITIAL_POSTS);
@@ -51,7 +51,6 @@ export default function App() {
   const [reportTarget, setReportTarget] = useState(null);
   const [savedPosts, setSavedPosts] = useState([]);
 
-  // ---- Профиль (поднято в App) ----
   const [userName, setUserName] = useState('Создатель Vest');
   const [userHandle, setUserHandle] = useState('@vest_creator');
   const [userBio, setUserBio] = useState('Основатель Vest • Рилсы, фото и новые идеи');
@@ -133,7 +132,7 @@ export default function App() {
         l_isDark, l_posts, l_reels, l_chats, l_msgs, l_stories,
         l_saved, l_blocked, l_reports, l_hiddenPosts, l_hiddenReels,
         l_userName, l_userHandle, l_userBio, l_private, l_hideFollowing,
-        l_subscribed,
+        l_subscribed, l_isLoggedIn, l_phone,
       ] = await Promise.all([
         loadState('isDark', true),
         loadState('posts', INITIAL_POSTS),
@@ -152,6 +151,8 @@ export default function App() {
         loadState('isPrivateAccount', false),
         loadState('hideFollowingList', false),
         loadState('subscribedAuthors', INITIAL_SUBSCRIBED),
+        loadState('isLoggedIn', false),
+        loadState('phone', '+7 '),
       ]);
 
       setIsDark(l_isDark);
@@ -169,6 +170,8 @@ export default function App() {
       setIsPrivateAccount(l_private);
       setHideFollowingList(l_hideFollowing);
       setSubscribedAuthors(l_subscribed);
+      setIsLoggedIn(l_isLoggedIn);
+      setPhone(l_phone);
 
       if (l_chats) setChats(l_chats);
       if (l_msgs) setMsgs(l_msgs);
@@ -195,6 +198,17 @@ export default function App() {
   useEffect(() => { if (hydrated) saveState('isPrivateAccount', isPrivateAccount); }, [isPrivateAccount, hydrated]);
   useEffect(() => { if (hydrated) saveState('hideFollowingList', hideFollowingList); }, [hideFollowingList, hydrated]);
   useEffect(() => { if (hydrated) saveState('subscribedAuthors', subscribedAuthors); }, [subscribedAuthors, hydrated]);
+  useEffect(() => { if (hydrated) saveState('isLoggedIn', isLoggedIn); }, [isLoggedIn, hydrated]);
+  useEffect(() => { if (hydrated) saveState('phone', phone); }, [phone, hydrated]);
+
+  const handleAuth = ({ mode, name, phone: authPhone, handle }) => {
+    setPhone(authPhone);
+    if (mode === 'register') {
+      setUserName(name);
+      setUserHandle(handle);
+    }
+    setIsLoggedIn(true);
+  };
 
   if (!hydrated) {
     return (
@@ -207,42 +221,7 @@ export default function App() {
   }
 
   if (!isLoggedIn) {
-    return (
-      <SafeAreaView style={[styles.center, { backgroundColor: theme.bg }]}>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-        <View style={[styles.authBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.logo, { color: theme.text }]}>Vest</Text>
-          <Text style={[styles.sub, { color: theme.textSec }]}>Вход по номеру телефона</Text>
-          <TextInput
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-            style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
-          />
-          {codeSent ? (
-            <TextInput
-              placeholder="Код из SMS (1234)"
-              placeholderTextColor={theme.textSec}
-              keyboardType="number-pad"
-              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
-            />
-          ) : null}
-          <TouchableOpacity
-            style={[styles.btn, { backgroundColor: theme.primary }]}
-            onPress={() => {
-              if (!codeSent) {
-                setCodeSent(true);
-                Alert.alert('SMS код', 'Ваш код: 1234');
-              } else {
-                setIsLoggedIn(true);
-              }
-            }}
-          >
-            <Text style={[styles.btnText, { color: '#FFF' }]}>{codeSent ? 'Войти в Vest' : 'Получить код'}</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
+    return <AuthScreen onAuth={handleAuth} theme={theme} isDark={isDark} />;
   }
 
   const togglePostLike = (id) => {
@@ -552,7 +531,7 @@ export default function App() {
         onClose={() => setReportTarget(null)}
         theme={theme}
         targetType={reportTarget?.type}
-                targetTitle={
+        targetTitle={
           reportTarget?.item?.caption ||
           reportTarget?.item?.title ||
           reportTarget?.item?.text ||
@@ -571,17 +550,12 @@ export default function App() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  authBox: { width: '100%', maxWidth: 400, padding: 22, borderRadius: 24, borderWidth: 1 },
   logo: { fontSize: 34, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
-  sub: { fontSize: 13, textAlign: 'center', marginBottom: 18, marginTop: 4 },
-  input: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12, fontSize: 15 },
-  btn: { paddingVertical: 15, borderRadius: 14, alignItems: 'center' },
-  btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
   floatingWrap: { position: 'absolute', bottom: 18, left: 0, right: 0, alignItems: 'center', paddingHorizontal: 16 },
   floatingBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
     width: '100%', maxWidth: 420, height: 68, borderRadius: 34, borderWidth: 1, paddingHorizontal: 14,
-    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 },
+        shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
   navBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
