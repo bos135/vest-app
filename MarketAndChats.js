@@ -314,6 +314,9 @@ export function ChatsScreen({
 
   const send = () => {
     if (!input.trim() || !activeId) return;
+    const chat = chats.find((c) => c.id === activeId);
+    const chatHandle = String(chat?.username || chat?.name || '').replace('@', '');
+    if (blockedUsers.includes(chatHandle)) return;
     const prev = msgs[activeId] || [];
     setMsgs({ ...msgs, [activeId]: [...prev, { id: Date.now().toString(), text: input, time: getTime(), me: true }] });
     setInput('');
@@ -321,6 +324,9 @@ export function ChatsScreen({
 
   const sendVideo = (presetTitle) => {
     if (!activeId) return;
+    const chat = chats.find((c) => c.id === activeId);
+    const chatHandle = String(chat?.username || chat?.name || '').replace('@', '');
+    if (blockedUsers.includes(chatHandle)) return;
     const title = presetTitle || videoCaption.trim() || 'Видеоролик с планшета (0:15)';
     const prev = msgs[activeId] || [];
     setMsgs({
@@ -480,6 +486,10 @@ export function ChatsScreen({
 
   const renderDialog = () => {
     if (!currentChat) return null;
+
+    const chatHandle = String(currentChat.username || currentChat.name || '').replace('@', '');
+    const isBlocked = blockedUsers.includes(chatHandle);
+
     return (
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -548,44 +558,64 @@ export function ChatsScreen({
           ))}
         </ScrollView>
 
-        <View style={{
-          flexDirection: 'row', alignItems: 'center', gap: 8,
-          paddingHorizontal: 10, paddingVertical: 8,
-          borderTopWidth: 0.5, borderTopColor: theme.border,
-        }}>
+        {isBlocked ? (
           <TouchableOpacity
+            onPress={() => onBlockUser && onBlockUser(chatHandle)}
             style={{
-              width: 38, height: 38, borderRadius: 19,
-              backgroundColor: theme.card,
-              justifyContent: 'center', alignItems: 'center',
+              flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+              paddingVertical: 16, paddingHorizontal: 14,
+              borderTopWidth: 0.5, borderTopColor: theme.border,
+              backgroundColor: theme.surface,
             }}
-            onPress={() => setVideoModal(true)}
           >
-            <IconVideo size={16} color={theme.text} />
+            <IconLock size={16} color={theme.textSec} />
+            <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 13 }}>
+              Вы заблокировали пользователя
+            </Text>
+            <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 13 }}>
+              Разблокировать
+            </Text>
           </TouchableOpacity>
+        ) : (
           <View style={{
-            flex: 1, backgroundColor: theme.card,
-            borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8,
+            flexDirection: 'row', alignItems: 'center', gap: 8,
+            paddingHorizontal: 10, paddingVertical: 8,
+            borderTopWidth: 0.5, borderTopColor: theme.border,
           }}>
-            <TextInput
-              value={input}
-              onChangeText={setInput}
-              placeholder="Сообщение..."
-              placeholderTextColor={theme.textSec}
-              style={{ color: theme.text, fontSize: 14, paddingVertical: 0 }}
-            />
+            <TouchableOpacity
+              style={{
+                width: 38, height: 38, borderRadius: 19,
+                backgroundColor: theme.card,
+                justifyContent: 'center', alignItems: 'center',
+              }}
+              onPress={() => setVideoModal(true)}
+            >
+              <IconVideo size={16} color={theme.text} />
+            </TouchableOpacity>
+            <View style={{
+              flex: 1, backgroundColor: theme.card,
+              borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8,
+            }}>
+              <TextInput
+                value={input}
+                onChangeText={setInput}
+                placeholder="Сообщение..."
+                placeholderTextColor={theme.textSec}
+                style={{ color: theme.text, fontSize: 14, paddingVertical: 0 }}
+              />
+            </View>
+            <TouchableOpacity
+              style={{
+                width: 38, height: 38, borderRadius: 19,
+                backgroundColor: theme.primary,
+                justifyContent: 'center', alignItems: 'center',
+              }}
+              onPress={send}
+            >
+              <IconArrowUp size={16} color="#FFF" />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={{
-              width: 38, height: 38, borderRadius: 19,
-              backgroundColor: theme.primary,
-              justifyContent: 'center', alignItems: 'center',
-            }}
-            onPress={send}
-          >
-            <IconArrowUp size={16} color="#FFF" />
-          </TouchableOpacity>
-        </View>
+        )}
 
         <Modal visible={videoModal} transparent animationType="fade">
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 }}>
@@ -674,34 +704,36 @@ export function ChatsScreen({
               Переслать в чат
             </Text>
             <ScrollView>
-              {chats.map((c) => (
-                <TouchableOpacity
-                  key={c.id}
-                  onPress={() => {
-                    if (onForwardMessage) onForwardMessage(c.id, forwardMessage);
-                    setForwardMessage(null);
-                    setActiveId(c.id);
-                  }}
-                  style={{
-                    flexDirection: 'row', alignItems: 'center', gap: 12,
-                    paddingVertical: 12,
-                    borderBottomWidth: 0.5, borderBottomColor: theme.border,
-                  }}
-                >
-                  <StoryAvatar name={c.name} color={theme.primary} size={40} theme={theme} hasStory={false} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
-                    <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
-                  </View>
-                  <IconChevronRight size={16} color={theme.textSec} />
-                </TouchableOpacity>
-              ))}
+              {chats
+                .filter((c) => !blockedUsers.includes(String(c.username || c.name || '').replace('@', '')))
+                .map((c) => (
+                  <TouchableOpacity
+                    key={c.id}
+                    onPress={() => {
+                      if (onForwardMessage) onForwardMessage(c.id, forwardMessage);
+                      setForwardMessage(null);
+                      setActiveId(c.id);
+                    }}
+                    style={{
+                      flexDirection: 'row', alignItems: 'center', gap: 12,
+                      paddingVertical: 12,
+                      borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                    }}
+                  >
+                    <StoryAvatar name={c.name} color={theme.primary} size={40} theme={theme} hasStory={false} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
+                      <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
+                    </View>
+                    <IconChevronRight size={16} color={theme.textSec} />
+                  </TouchableOpacity>
+                ))}
             </ScrollView>
           </View>
         </View>
       </Modal>
 
-      <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
+            <Modal visible={menuChat !== null} transparent animationType="slide" onRequestClose={() => setMenuChat(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuChat(null)} />
           {menuChat ? (
@@ -735,7 +767,7 @@ export function ChatsScreen({
                 }}
                 onPress={() => toggleChatFlag(menuChat.id, 'pinned')}
               >
-                                <View style={{ width: 24, alignItems: 'center' }}>
+                <View style={{ width: 24, alignItems: 'center' }}>
                   <IconPin size={18} color={theme.text} />
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
@@ -816,7 +848,9 @@ export function ChatsScreen({
                   <IconLock size={18} color={theme.text} />
                 </View>
                 <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
-                  Заблокировать пользователя
+                  {blockedUsers.includes(String(menuChat.username || menuChat.name || '').replace('@', ''))
+                    ? 'Разблокировать пользователя'
+                    : 'Заблокировать пользователя'}
                 </Text>
               </TouchableOpacity>
 
