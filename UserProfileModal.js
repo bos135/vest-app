@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Modal, SafeAreaView, Alert, StyleSheet } from 'react-native';
+import { IconBack, IconClose, IconCheck } from './Icons';
 
 const USERS_DB = {
   vest_creator: {
@@ -72,7 +73,6 @@ export default function UserProfileModal({
     followingList: [{ handle: 'anna_ton', name: 'Анна TON', color: '#DB2777' }],
   };
 
-  // Подписка теперь берётся из глобального списка (App.js)
   const isFollowed = subscribedAuthors.includes(clean);
   const isRequested = Boolean(requestedMap[clean]);
   const canViewContent = !info.isPrivate || isFollowed;
@@ -157,7 +157,7 @@ export default function UserProfileModal({
               ]}
             >
               <Text style={{ color: isFollowed || isRequested ? theme.text : '#FFF', fontWeight: '800' }}>
-                {isFollowed ? 'Вы подписаны ✓' : isRequested ? 'Запрос отправлен' : info.isPrivate ? 'Запросить подписку' : 'Подписаться'}
+                {isFollowed ? 'Вы подписаны' : isRequested ? 'Запрос отправлен' : info.isPrivate ? 'Запросить подписку' : 'Подписаться'}
               </Text>
             </TouchableOpacity>
 
