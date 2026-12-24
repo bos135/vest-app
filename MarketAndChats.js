@@ -8,7 +8,7 @@ import {
   IconSearch, IconVideo, IconPlay, IconSend, IconArrowUp,
   IconMore, IconClose, IconCheck, IconBack,
   IconPin, IconBell, IconBellOff, IconArchive, IconUnarchive, IconTrash,
-  IconImage, IconFilm, IconChevronRight,
+  IconImage, IconFilm, IconChevronRight, IconPlus,
 } from './Icons';
 
 const GLOBAL_USERS = [
@@ -85,7 +85,6 @@ function VideoNote({ theme, message, size = 150 }) {
     </View>
   );
 }
-
 // ---------- Пузырь сообщения ----------
 function MessageBubble({ theme, message, chatId, onToggleMessageReaction }) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -620,7 +619,6 @@ export function ChatsScreen({
       </KeyboardAvoidingView>
     );
   };
-
   return (
     <View style={{
       flex: 1,
@@ -719,7 +717,7 @@ export function ChatsScreen({
                 </Text>
               </TouchableOpacity>
 
-                            <TouchableOpacity
+              <TouchableOpacity
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 12,
                   paddingVertical: 14,
