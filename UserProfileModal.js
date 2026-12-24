@@ -47,6 +47,7 @@ const USERS_DB = {
 export default function UserProfileModal({
   username, theme, posts, onClose, onMessageUser,
   subscribedAuthors = [], onToggleSubscribe,
+  onBlockUser,
 }) {
   const [selectedUser, setSelectedUser] = useState(null);
   const [requestedMap, setRequestedMap] = useState({});
@@ -178,6 +179,17 @@ export default function UserProfileModal({
               <Text style={{ color: theme.text, fontWeight: '800' }}>Написать</Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            onPress={() => {
+              if (onBlockUser) onBlockUser(clean);
+              Alert.alert('Пользователь заблокирован', `@${clean} больше не будет отображаться.`);
+              onClose();
+            }}
+            style={{ alignItems: 'center', paddingVertical: 10, marginBottom: 10 }}
+          >
+            <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 13 }}>Заблокировать пользователя</Text>
+          </TouchableOpacity>
 
           {!canViewContent ? (
             <View style={[styles.privateBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
