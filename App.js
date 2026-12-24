@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, Image, ScrollView
+  useWindowDimensions, SafeAreaView, Modal, Alert, ScrollView
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import * as ImagePicker from 'expo-image-picker';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_SUBSCRIBED } from './data';
 import ProfileScreen from './ProfileScreen';
 import { ChatsScreen } from './MarketAndChats';
 import FeedScreen from './FeedScreen';
 import ReportSheet from './ReportSheet';
+import CreatePostSheet from './CreatePostSheet';
 import { containsBadWords, saveReport } from './moderation';
 import {
   IconHome, IconReels, IconChats, IconProfile, IconPlus,
-  IconClose, IconImage, IconVideo, IconFilm, IconPlay,
 } from './Icons';
 
 export default function App() {
@@ -109,10 +108,6 @@ export default function App() {
   };
 
   const [createModal, setCreateModal] = useState(false);
-  const [postText, setPostText] = useState('');
-  const [postType, setPostType] = useState('Фото');
-  const [mediaUri, setMediaUri] = useState(null);
-  const [mediaType, setMediaType] = useState(null);
 
   if (!isLoggedIn) {
     return (
@@ -213,7 +208,7 @@ export default function App() {
     const target = chats.find((c) => c.id === chatId);
     const targetHandle = String(target?.username || target?.name || '').replace('@', '');
     if (blockedUsers.includes(targetHandle)) {
-      Alert.alert('Заблокировано', 'Вы заблокировали этого пользователя. Разблокируйте, чтобы отправить.');
+      Alert.alert('Заблокировано', 'Вы заблокировали этого пользователя.');
       return;
     }
 
@@ -293,45 +288,17 @@ export default function App() {
     }));
   };
 
-  const pickMedia = async () => {
-    try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        Alert.alert('Нет доступа', 'Разрешите доступ к галерее в настройках.');
-        return;
-      }
-      const isVideoType = postType === 'Видео' || postType === 'Рилс';
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: isVideoType
-          ? ImagePicker.MediaTypeOptions.Videos
-          : ImagePicker.MediaTypeOptions.Images,
-        quality: 0.9,
-        videoMaxDuration: 60,
-      });
-      if (result.canceled) return;
-      const asset = result.assets[0];
-      setMediaUri(asset.uri);
-      setMediaType(asset.type || (isVideoType ? 'video' : 'image'));
-    } catch (e) {
-      Alert.alert('Ошибка', 'Не удалось открыть галерею: ' + (e.message || ''));
-    }
-  };
-
-  const publish = () => {
-    if (!postText.trim() && !mediaUri) {
-      Alert.alert('Пусто', 'Добавьте описание или выберите медиа.');
-      return;
-    }
-    if (containsBadWords(postText)) {
-      Alert.alert('Недопустимый контент', 'Текст содержит запрещённые слова. Исправьте и попробуйте снова.');
+  const handleCreatePost = ({ type, text, mediaUri, mediaType }) => {
+    if (containsBadWords(text)) {
+      Alert.alert('Недопустимый контент', 'Текст содержит запрещённые слова.');
       return;
     }
     const id = Date.now().toString();
-    if (postType === 'Рилс') {
+    if (type === 'Рилс') {
       setReels([{
         id,
         author: '@vest_creator',
-        title: postText.trim() || 'Новый рилс',
+        title: text || 'Новый рилс',
         views: '1',
         likes: 0,
         liked: false,
@@ -345,8 +312,8 @@ export default function App() {
       setPosts([{
         id,
         author: 'vest_creator',
-        type: postType,
-        caption: postText.trim() || 'Новая публикация',
+        type,
+        caption: text || 'Новая публикация',
         likes: 0,
         liked: false,
         reactions: {},
@@ -356,16 +323,6 @@ export default function App() {
       }, ...posts]);
       setTab('posts');
     }
-    setPostText('');
-    setMediaUri(null);
-    setMediaType(null);
-    setCreateModal(false);
-  };
-
-  const closeCreate = () => {
-    setPostText('');
-    setMediaUri(null);
-    setMediaType(null);
     setCreateModal(false);
   };
 
@@ -478,106 +435,12 @@ export default function App() {
         </View>
       )}
 
-      <Modal visible={createModal} transparent animationType="slide" onRequestClose={closeCreate}>
-        <View style={styles.modalBg}>
-          <ScrollView
-            style={[styles.createSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            contentContainerStyle={{ padding: 20 }}
-          >
-            <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted, alignSelf: 'center', marginBottom: 14 }} />
-
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <Text style={[styles.modalTitle, { color: theme.text, marginBottom: 0 }]}>Новая публикация</Text>
-              <TouchableOpacity onPress={closeCreate}>
-                <IconClose size={20} color={theme.textSec} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-              {[
-                { k: 'Фото', Icon: IconImage },
-                { k: 'Видео', Icon: IconVideo },
-                { k: 'Рилс', Icon: IconFilm },
-              ].map((t) => {
-                const Icon = t.Icon;
-                return (
-                  <TouchableOpacity
-                    key={t.k}
-                    onPress={() => { setPostType(t.k); setMediaUri(null); setMediaType(null); }}
-                    style={[styles.typePill, { backgroundColor: postType === t.k ? theme.primary : theme.card }]}
-                  >
-                    <Icon size={16} color={postType === t.k ? '#FFF' : theme.text} />
-                    <Text style={{ color: postType === t.k ? '#FFF' : theme.text, fontWeight: '600', fontSize: 13 }}>{t.k}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <TouchableOpacity
-              onPress={pickMedia}
-              style={[
-                styles.mediaPicker,
-                {
-                  backgroundColor: theme.card,
-                  borderColor: mediaUri ? theme.primary : theme.border,
-                },
-              ]}
-            >
-              {mediaUri ? (
-                <View style={{ width: '100%', alignItems: 'center' }}>
-                  <Image source={{ uri: mediaUri }} style={{ width: '100%', height: 180, borderRadius: 12 }} resizeMode="cover" />
-                  {(mediaType === 'video' || postType === 'Видео' || postType === 'Рилс') ? (
-                    <View style={{ position: 'absolute', top: 70, width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' }}>
-                      <IconPlay size={22} color="#FFF" />
-                    </View>
-                  ) : null}
-                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13, marginTop: 8 }}>Изменить</Text>
-                </View>
-              ) : (
-                <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                  {postType === 'Фото' ? (
-                    <IconImage size={40} color={theme.text} />
-                  ) : postType === 'Рилс' ? (
-                    <IconFilm size={40} color={theme.text} />
-                  ) : (
-                    <IconVideo size={40} color={theme.text} />
-                  )}
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14, marginTop: 8 }}>
-                    Выбрать {postType === 'Фото' ? 'фото' : 'видео'} из галереи
-                  </Text>
-                  <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 4 }}>
-                    {postType === 'Рилс' ? 'Вертикальное видео до 60 сек' : 'Нажмите, чтобы открыть галерею'}
-                  </Text>
-                </View>
-              )}
-                        </TouchableOpacity>
-
-            <TextInput
-              value={postText}
-              onChangeText={setPostText}
-              placeholder={`Опишите ваш ${postType.toLowerCase()}...`}
-              placeholderTextColor={theme.textSec}
-              multiline
-              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border, minHeight: 90, textAlignVertical: 'top', marginTop: 14 }]}
-            />
-
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-              <TouchableOpacity
-                style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
-                onPress={closeCreate}
-              >
-                <Text style={{ color: theme.text, fontWeight: '600' }}>Закрыть</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.btn, { flex: 1, backgroundColor: theme.primary }]}
-                onPress={publish}
-              >
-                <Text style={styles.btnText}>Опубликовать</Text>
-              </TouchableOpacity>
-            </View>
-          </ScrollView>
-        </View>
-      </Modal>
+      <CreatePostSheet
+        visible={createModal}
+        onClose={() => setCreateModal(false)}
+        theme={theme}
+        onCreate={handleCreatePost}
+      />
 
       <ReportSheet
         visible={reportTarget !== null}
@@ -609,21 +472,6 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12, fontSize: 15 },
   btn: { paddingVertical: 15, borderRadius: 14, alignItems: 'center' },
   btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
-  outlineBtn: { paddingVertical: 14, borderRadius: 14, alignItems: 'center', borderWidth: 1 },
-  typePill: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16,
-  },
-  modalTitle: { fontSize: 19, fontWeight: '800', textAlign: 'center', marginBottom: 14 },
-  createSheet: {
-    width: '100%', maxWidth: 500, maxHeight: '90%',
-    borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    borderWidth: 1,
-  },
-  mediaPicker: {
-    borderWidth: 2, borderStyle: 'dashed', borderRadius: 14,
-    padding: 12, justifyContent: 'center', alignItems: 'center',
-  },
   floatingWrap: { position: 'absolute', bottom: 18, left: 0, right: 0, alignItems: 'center', paddingHorizontal: 16 },
   floatingBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
@@ -641,5 +489,4 @@ const styles = StyleSheet.create({
     width: 54, height: 54, borderRadius: 27,
     justifyContent: 'center', alignItems: 'center',
   },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
 });
