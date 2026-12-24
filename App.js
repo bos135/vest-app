@@ -237,6 +237,44 @@ export default function App() {
     setTab('chats');
   };
 
+  const handleForwardMessage = (targetChatId, message) => {
+    setChats((prev) => {
+      if (prev.find((c) => c.id === targetChatId)) return prev;
+      return [
+        {
+          id: targetChatId,
+          name: `Чат ${targetChatId}`,
+          folder: 'personal',
+          lastMsg: 'Новый чат',
+          time: 'сейчас',
+          username: '@user',
+          pinned: false,
+          muted: false,
+          archived: false,
+          unread: false,
+        },
+        ...prev,
+      ];
+    });
+
+    const now = new Date();
+    const timeStr = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const forwarded = {
+      id: `f_${Date.now()}`,
+      time: timeStr,
+      me: true,
+      text: message.text || '',
+      isVideo: message.isVideo || false,
+      videoTitle: message.videoTitle || undefined,
+      sharedPost: message.sharedPost || undefined,
+      forwarded: true,
+    };
+    setMsgs((prev) => ({
+      ...prev,
+      [targetChatId]: [...(prev[targetChatId] || []), forwarded],
+    }));
+  };
+
   const pickMedia = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -366,6 +404,7 @@ export default function App() {
             subscribedAuthors={subscribedAuthors}
             onToggleSubscribe={toggleSubscribe}
             onReport={handleReport}
+            onForwardMessage={handleForwardMessage}
             blockedUsers={blockedUsers}
             onBlockUser={toggleBlockUser}
           />
@@ -509,6 +548,9 @@ export default function App() {
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
               <TouchableOpacity
                 style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
+                onPres
+              <TouchableOpacity
+                style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
                 onPress={closeCreate}
               >
                 <Text style={{ color: theme.text, fontWeight: '600' }}>Закрыть</Text>
@@ -534,7 +576,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, textAlign: 'center', marginBottom: 18, marginTop: 4 },
   input: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12, fontSize: 15 },
   btn: { paddingVertical: 15, borderRadius: 14, alignItems: 'center' },
-    btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
   outlineBtn: { paddingVertical: 14, borderRadius: 14, alignItems: 'center', borderWidth: 1 },
   typePill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
