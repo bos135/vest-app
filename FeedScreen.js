@@ -1087,7 +1087,7 @@ export default function FeedScreen({
       }
     });
 
-    reels.forEach((r, idx) => {
+        reels.forEach((r, idx) => {
       const cleanAuthor = r.author.replace('@', '');
       if (subscribedAuthors.includes(cleanAuthor)) {
         result.push({
@@ -1099,7 +1099,6 @@ export default function FeedScreen({
           fromSubscribed: true,
           reelId: r.id,
         });
-             });
       }
     });
 
