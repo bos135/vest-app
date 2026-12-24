@@ -6,6 +6,11 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
+import {
+  IconSearch, IconBell, IconHeart, IconComment, IconSend, IconBookmark,
+  IconMore, IconPlay, IconClose, IconImage, IconFilm, IconVideo,
+  IconCheck, IconArrowUp, IconChevronRight,
+} from './Icons';
 
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '😂', '😍', '💎', '🚀'];
 const STORY_DURATION = 5000;
@@ -172,7 +177,7 @@ function StoryViewer({ story, onClose }) {
             {story.author ? story.author.replace('@', '') : 'История'}
           </Text>
           <TouchableOpacity onPress={onClose} hitSlop={12}>
-            <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '300' }}>✕</Text>
+            <IconClose size={22} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
 
@@ -183,8 +188,10 @@ function StoryViewer({ story, onClose }) {
             position: 'absolute', bottom: 50, alignSelf: 'center',
             backgroundColor: 'rgba(0,0,0,0.6)',
             paddingHorizontal: 14, paddingVertical: 6, borderRadius: 12,
+            flexDirection: 'row', alignItems: 'center', gap: 6,
           }}>
-            <Text style={{ color: '#FFFFFF', fontWeight: '500', fontSize: 11, letterSpacing: 0.5 }}>🎬 ВИДЕО</Text>
+            <IconVideo size={14} color="#FFFFFF" />
+            <Text style={{ color: '#FFFFFF', fontWeight: '500', fontSize: 11, letterSpacing: 0.5 }}>ВИДЕО</Text>
           </View>
         ) : null}
       </View>
@@ -239,7 +246,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
           <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 1 }}>{post.type}</Text>
         </TouchableOpacity>
         <TouchableOpacity hitSlop={10}>
-          <Text style={{ color: theme.textSec, fontSize: 18, fontWeight: '700' }}>⋯</Text>
+          <IconMore size={18} color={theme.textSec} />
         </TouchableOpacity>
       </View>
 
@@ -260,7 +267,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
               backgroundColor: 'rgba(0,0,0,0.5)',
               justifyContent: 'center', alignItems: 'center',
             }}>
-              <Text style={{ color: '#FFF', fontSize: 22 }}>▶</Text>
+              <IconPlay size={22} color="#FFF" />
             </View>
           ) : null}
           <HeartBurst trigger={burstKey} />
@@ -276,7 +283,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
             paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
           }}
         >
-          <Text style={{ fontSize: 16 }}>{post.liked ? '❤️' : '🤍'}</Text>
+          <IconHeart size={16} color={post.liked ? theme.danger : theme.text} filled={post.liked} />
           <Text style={{ color: post.liked ? theme.danger : theme.text, fontWeight: '600', fontSize: 13 }}>{post.likes}</Text>
         </TouchableOpacity>
 
@@ -288,7 +295,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
             paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
           }}
         >
-          <Text style={{ fontSize: 15 }}>💬</Text>
+          <IconComment size={15} color={theme.text} />
           <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>{count}</Text>
         </TouchableOpacity>
 
@@ -300,7 +307,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
             paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
           }}
         >
-          <Text style={{ fontSize: 15 }}>➤</Text>
+          <IconSend size={15} color={theme.text} />
           <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>Отпр.</Text>
         </TouchableOpacity>
 
@@ -313,7 +320,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
             justifyContent: 'center', alignItems: 'center',
           }}
         >
-          <Text style={{ fontSize: 16 }}>🔖</Text>
+          <IconBookmark size={16} color={theme.text} />
         </TouchableOpacity>
       </View>
 
@@ -351,7 +358,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
     </View>
   );
 }
-
 function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -384,7 +390,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
             backgroundColor: 'rgba(10,10,10,0.5)',
             justifyContent: 'center', alignItems: 'center',
           }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 24 }}>▶</Text>
+            <IconPlay size={24} color="#FFFFFF" />
           </View>
         ) : null}
 
@@ -415,19 +421,19 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
 
         <View style={{ position: 'absolute', right: 16, bottom: 50, alignItems: 'center', gap: 24 }}>
           <TouchableOpacity onPress={() => onToggleReelLike(reel.id)} style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 28 }}>{reel.liked ? '❤️' : '🤍'}</Text>
+            <IconHeart size={28} color={reel.liked ? '#FF3B5C' : '#FFFFFF'} filled={reel.liked} />
             <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>{reel.likes}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onOpenComments} style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 24 }}>💬</Text>
+            <IconComment size={24} color="#FFFFFF" />
             <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>{count}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onOpenShare} style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 24 }}>➤</Text>
+            <IconSend size={24} color="#FFFFFF" />
             <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>Отпр.</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setPickerOpen((v) => !v)} style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 22, color: '#FFFFFF' }}>⋯</Text>
+            <IconMore size={22} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
 
@@ -451,6 +457,7 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
     </View>
   );
 }
+
 // ===== УВЕДОМЛЕНИЯ =====
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
@@ -579,7 +586,6 @@ function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllR
     </Modal>
   );
 }
-
 // ===== ШТОРКА «ПОДЕЛИТЬСЯ» =====
 function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
   const [search, setSearch] = useState('');
@@ -628,7 +634,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Text style={{ color: theme.textSec, fontSize: 20, fontWeight: '300' }}>✕</Text>
+              <IconClose size={20} color={theme.textSec} />
             </TouchableOpacity>
             <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16 }}>Отправить</Text>
             <View style={{ width: 20 }} />
@@ -644,7 +650,11 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
               backgroundColor: theme.card,
               justifyContent: 'center', alignItems: 'center',
             }}>
-              <Text style={{ fontSize: 18 }}>{item.type === 'Рилс' ? '🎞' : '🖼'}</Text>
+              {item.type === 'Рилс' ? (
+                <IconFilm size={18} color={theme.text} />
+              ) : (
+                <IconImage size={18} color={theme.text} />
+              )}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>{item.title}</Text>
@@ -658,7 +668,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
             borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
             marginBottom: 16,
           }}>
-            <Text style={{ fontSize: 13, color: theme.textSec }}>🔍</Text>
+            <IconSearch size={13} color={theme.textSec} />
             <TextInput
               value={search}
               onChangeText={setSearch}
@@ -734,7 +744,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                       backgroundColor: isSelected ? theme.primary : 'transparent',
                       justifyContent: 'center', alignItems: 'center',
                     }}>
-                      {isSelected ? <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '900' }}>✓</Text> : null}
+                      {isSelected ? <IconCheck size={12} color="#FFF" /> : null}
                     </View>
                   </TouchableOpacity>
                 );
@@ -763,6 +773,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
     </Modal>
   );
 }
+
 // ===== ПОИСК =====
 function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
   const [query, setQuery] = useState('');
@@ -832,7 +843,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Text style={{ color: theme.textSec, fontSize: 20, fontWeight: '300' }}>✕</Text>
+              <IconClose size={20} color={theme.textSec} />
             </TouchableOpacity>
             <Text style={{ color: theme.text, fontWeight: '700', fontSize: 16 }}>Поиск</Text>
             <View style={{ width: 20 }} />
@@ -844,7 +855,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
             borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12,
             marginBottom: 16,
           }}>
-            <Text style={{ fontSize: 14, color: theme.textSec }}>🔍</Text>
+            <IconSearch size={14} color={theme.textSec} />
             <TextInput
               value={query}
               onChangeText={setQuery}
@@ -855,7 +866,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
             />
             {query.length > 0 ? (
               <TouchableOpacity onPress={() => setQuery('')}>
-                <Text style={{ color: theme.textSec, fontSize: 16 }}>✕</Text>
+                <IconClose size={16} color={theme.textSec} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -933,7 +944,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
                       backgroundColor: theme.card,
                       justifyContent: 'center', alignItems: 'center',
                     }}>
-                      <Text style={{ fontSize: 15 }}>🖼</Text>
+                      <IconImage size={16} color={theme.text} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
@@ -970,7 +981,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
                       backgroundColor: theme.card,
                       justifyContent: 'center', alignItems: 'center',
                     }}>
-                      <Text style={{ fontSize: 15 }}>🎞</Text>
+                      <IconFilm size={16} color={theme.text} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
@@ -996,6 +1007,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
     </Modal>
   );
 }
+
 export default function FeedScreen({
   theme, feedMode, setFeedMode, posts, reels,
   onTogglePostLike, onToggleReelLike, onShareToChat,
@@ -1033,12 +1045,10 @@ export default function FeedScreen({
   const [searchVisible, setSearchVisible] = useState(false);
   const reelListRef = useRef(null);
 
-  // «Друзья» — рилсы только от подписок
   const reelData = reelTab === 'friends'
     ? reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')))
     : reels;
 
-  // Уведомления — от реальных подписок
   const generatedNotifications = React.useMemo(() => {
     const now = Date.now();
     const result = [];
@@ -1072,7 +1082,7 @@ export default function FeedScreen({
       }
     });
 
-    return result.sort((a, b) => b.date - a.date);
+        return result.sort((a, b) => b.date - a.date);
   }, [posts, reels, subscribedAuthors]);
 
   const notifications = generatedNotifications.map((n) => ({
@@ -1140,7 +1150,7 @@ export default function FeedScreen({
             paddingHorizontal: 20,
           }}>
             <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
-              <Text style={{ color: theme.text, fontSize: 22, fontWeight: '300' }}>‹</Text>
+              <IconBack size={22} color={theme.text} />
             </TouchableOpacity>
             <View style={{ flexDirection: 'row', gap: 20 }}>
               <TouchableOpacity onPress={() => setReelTab('foryou')}>
@@ -1157,7 +1167,7 @@ export default function FeedScreen({
               </TouchableOpacity>
             </View>
             <TouchableOpacity style={{ padding: 8 }} onPress={() => setSearchVisible(true)}>
-              <Text style={{ color: theme.text, fontSize: 18 }}>🔍</Text>
+              <IconSearch size={18} color={theme.text} />
             </TouchableOpacity>
           </View>
 
@@ -1238,13 +1248,12 @@ export default function FeedScreen({
         // ===== ПОСТЫ =====
         <View style={{ flex: 1 }}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }}>
-            {/* Шапка */}
             <View style={{
               flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
               paddingHorizontal: 20, paddingTop: 54, paddingBottom: 16,
             }}>
               <TouchableOpacity onPress={() => setSearchVisible(true)} hitSlop={8}>
-                <Text style={{ fontSize: 22 }}>🔍</Text>
+                <IconSearch size={22} color={theme.text} />
               </TouchableOpacity>
 
               <Text style={{
@@ -1255,7 +1264,7 @@ export default function FeedScreen({
               </Text>
 
               <TouchableOpacity onPress={() => setNotifVisible(true)} hitSlop={8} style={{ position: 'relative' }}>
-                <Text style={{ fontSize: 22 }}>🔔</Text>
+                <IconBell size={22} color={theme.text} />
                 {unreadCount > 0 ? (
                   <View style={{
                     position: 'absolute', top: -2, right: -4,
@@ -1285,7 +1294,7 @@ export default function FeedScreen({
                 <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>V</Text>
               </View>
               <Text style={{ color: theme.textSec, fontSize: 14, flex: 1 }}>Что у вас нового?</Text>
-              <Text style={{ fontSize: 20 }}>🖼</Text>
+              <IconImage size={20} color={theme.textSec} />
             </TouchableOpacity>
 
             {posts.map((p) => {
@@ -1307,7 +1316,6 @@ export default function FeedScreen({
           </ScrollView>
         </View>
       )}
-
       <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
 
       <NotificationsModal
@@ -1388,7 +1396,7 @@ export default function FeedScreen({
                     </TouchableOpacity>
                   </View>
                   <TouchableOpacity onPress={() => toggleCommentLike(c.id)} style={{ alignItems: 'center', paddingLeft: 8 }}>
-                    <Text style={{ fontSize: 14 }}>{c.liked ? '❤️' : '🤍'}</Text>
+                    <IconHeart size={14} color={c.liked ? theme.danger : theme.textSec} filled={c.liked} />
                     {c.likes > 0 ? <Text style={{ color: theme.textSec, fontSize: 10, fontWeight: '600' }}>{c.likes}</Text> : null}
                   </TouchableOpacity>
                 </View>
@@ -1423,7 +1431,7 @@ export default function FeedScreen({
                   style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center', marginLeft: 8 }}
                   onPress={sendComment}
                 >
-                  <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '800' }}>↑</Text>
+                  <IconArrowUp size={16} color="#FFF" />
                 </TouchableOpacity>
               ) : null}
             </View>
