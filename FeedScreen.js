@@ -1180,9 +1180,11 @@ export default function FeedScreen({
             </View>
           ) : (
             <FlatList
+              key={reelTab}
               ref={reelListRef}
               data={reelData}
               keyExtractor={(item) => item.id}
+              removeClippedSubviews={false}
               renderItem={({ item }) => {
                 const count = (commentsMap[item.id] || []).length;
                 return (
@@ -1220,7 +1222,7 @@ export default function FeedScreen({
                 if (Math.abs(offsetY - clamped * SCREEN_HEIGHT) > 5 && reelListRef.current) {
                   reelListRef.current.scrollToOffset({
                     offset: clamped * SCREEN_HEIGHT,
-                    animated: true,
+                    animated: false,
                   });
                 }
               }}
