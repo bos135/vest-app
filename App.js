@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, ScrollView
+  useWindowDimensions, SafeAreaView, Modal, Alert, ScrollView, ActivityIndicator,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_SUBSCRIBED } from './data';
@@ -11,6 +11,7 @@ import FeedScreen from './FeedScreen';
 import ReportSheet from './ReportSheet';
 import CreatePostSheet from './CreatePostSheet';
 import { containsBadWords, saveReport } from './moderation';
+import { saveState, loadState } from './storage';
 import {
   IconHome, IconReels, IconChats, IconProfile, IconPlus,
 } from './Icons';
@@ -18,6 +19,8 @@ import {
 export default function App() {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
+
+  const [hydrated, setHydrated] = useState(false);
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
@@ -47,6 +50,13 @@ export default function App() {
   const [hiddenReels, setHiddenReels] = useState([]);
   const [reportTarget, setReportTarget] = useState(null);
   const [savedPosts, setSavedPosts] = useState([]);
+
+  // ---- Профиль (поднято в App) ----
+  const [userName, setUserName] = useState('Создатель Vest');
+  const [userHandle, setUserHandle] = useState('@vest_creator');
+  const [userBio, setUserBio] = useState('Основатель Vest • Рилсы, фото и новые идеи');
+  const [isPrivateAccount, setIsPrivateAccount] = useState(false);
+  const [hideFollowingList, setHideFollowingList] = useState(false);
 
   const toggleSavePost = (id) => {
     setSavedPosts((prev) =>
@@ -115,6 +125,86 @@ export default function App() {
   };
 
   const [createModal, setCreateModal] = useState(false);
+
+  // ---- Загрузка состояния ----
+  useEffect(() => {
+    (async () => {
+      const [
+        l_isDark, l_posts, l_reels, l_chats, l_msgs, l_stories,
+        l_saved, l_blocked, l_reports, l_hiddenPosts, l_hiddenReels,
+        l_userName, l_userHandle, l_userBio, l_private, l_hideFollowing,
+        l_subscribed,
+      ] = await Promise.all([
+        loadState('isDark', true),
+        loadState('posts', INITIAL_POSTS),
+        loadState('reels', INITIAL_REELS),
+        loadState('chats', null),
+        loadState('msgs', null),
+        loadState('stories', []),
+        loadState('savedPosts', []),
+        loadState('blockedUsers', []),
+        loadState('reports', []),
+        loadState('hiddenPosts', []),
+        loadState('hiddenReels', []),
+        loadState('userName', 'Создатель Vest'),
+        loadState('userHandle', '@vest_creator'),
+        loadState('userBio', 'Основатель Vest • Рилсы, фото и новые идеи'),
+        loadState('isPrivateAccount', false),
+        loadState('hideFollowingList', false),
+        loadState('subscribedAuthors', INITIAL_SUBSCRIBED),
+      ]);
+
+      setIsDark(l_isDark);
+      setPosts(l_posts);
+      setReels(l_reels);
+      setStories(l_stories);
+      setSavedPosts(l_saved);
+      setBlockedUsers(l_blocked);
+      setReports(l_reports);
+      setHiddenPosts(l_hiddenPosts);
+      setHiddenReels(l_hiddenReels);
+      setUserName(l_userName);
+      setUserHandle(l_userHandle);
+      setUserBio(l_userBio);
+      setIsPrivateAccount(l_private);
+      setHideFollowingList(l_hideFollowing);
+      setSubscribedAuthors(l_subscribed);
+
+      if (l_chats) setChats(l_chats);
+      if (l_msgs) setMsgs(l_msgs);
+
+      setHydrated(true);
+    })();
+  }, []);
+
+  // ---- Сохранение состояния ----
+  useEffect(() => { if (hydrated) saveState('isDark', isDark); }, [isDark, hydrated]);
+  useEffect(() => { if (hydrated) saveState('posts', posts); }, [posts, hydrated]);
+  useEffect(() => { if (hydrated) saveState('reels', reels); }, [reels, hydrated]);
+  useEffect(() => { if (hydrated) saveState('chats', chats); }, [chats, hydrated]);
+  useEffect(() => { if (hydrated) saveState('msgs', msgs); }, [msgs, hydrated]);
+  useEffect(() => { if (hydrated) saveState('stories', stories); }, [stories, hydrated]);
+  useEffect(() => { if (hydrated) saveState('savedPosts', savedPosts); }, [savedPosts, hydrated]);
+  useEffect(() => { if (hydrated) saveState('blockedUsers', blockedUsers); }, [blockedUsers, hydrated]);
+  useEffect(() => { if (hydrated) saveState('reports', reports); }, [reports, hydrated]);
+  useEffect(() => { if (hydrated) saveState('hiddenPosts', hiddenPosts); }, [hiddenPosts, hydrated]);
+  useEffect(() => { if (hydrated) saveState('hiddenReels', hiddenReels); }, [hiddenReels, hydrated]);
+  useEffect(() => { if (hydrated) saveState('userName', userName); }, [userName, hydrated]);
+  useEffect(() => { if (hydrated) saveState('userHandle', userHandle); }, [userHandle, hydrated]);
+  useEffect(() => { if (hydrated) saveState('userBio', userBio); }, [userBio, hydrated]);
+  useEffect(() => { if (hydrated) saveState('isPrivateAccount', isPrivateAccount); }, [isPrivateAccount, hydrated]);
+  useEffect(() => { if (hydrated) saveState('hideFollowingList', hideFollowingList); }, [hideFollowingList, hydrated]);
+  useEffect(() => { if (hydrated) saveState('subscribedAuthors', subscribedAuthors); }, [subscribedAuthors, hydrated]);
+
+  if (!hydrated) {
+    return (
+      <SafeAreaView style={[styles.center, { backgroundColor: theme.bg }]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <Text style={[styles.logo, { color: theme.text }]}>Vest</Text>
+        <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 18 }} />
+      </SafeAreaView>
+    );
+  }
 
   if (!isLoggedIn) {
     return (
@@ -403,6 +493,11 @@ export default function App() {
             onBlockUser={toggleBlockUser}
             reports={reports}
             savedPosts={savedPosts}
+            userName={userName} setUserName={setUserName}
+            userHandle={userHandle} setUserHandle={setUserHandle}
+            userBio={userBio} setUserBio={setUserBio}
+            isPrivateAccount={isPrivateAccount} setIsPrivateAccount={setIsPrivateAccount}
+            hideFollowingList={hideFollowingList} setHideFollowingList={setHideFollowingList}
           />
         )}
       </View>
@@ -457,7 +552,7 @@ export default function App() {
         onClose={() => setReportTarget(null)}
         theme={theme}
         targetType={reportTarget?.type}
-        targetTitle={
+                targetTitle={
           reportTarget?.item?.caption ||
           reportTarget?.item?.title ||
           reportTarget?.item?.text ||
