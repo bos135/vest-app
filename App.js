@@ -546,10 +546,7 @@ export default function App() {
             />
 
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-              <TouchableOpacity
-                style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
-                onPres
-              <TouchableOpacity
+                            <TouchableOpacity
                 style={[styles.outlineBtn, { flex: 1, borderColor: theme.border, backgroundColor: theme.card }]}
                 onPress={closeCreate}
               >
