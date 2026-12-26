@@ -12,6 +12,7 @@ export default function SettingsModal({
   isPrivateAccount, setIsPrivateAccount,
   hideFollowingList, setHideFollowingList, onClose, onLogout,
   blockedUsers = [], onUnblockUser, reports = [],
+  lang = 'ru', setLang,
 }) {
   const [section, setSection] = useState('main');
   const [policyOpen, setPolicyOpen] = useState(false);
@@ -132,6 +133,31 @@ export default function SettingsModal({
             subtitle={isDark ? 'Тёмная' : 'Светлая'}
             onPress={() => setIsDark(!isDark)}
           />
+        </Section>
+
+        <Section title="Язык">
+          <TouchableOpacity
+            onPress={() => setLang && setLang('ru')}
+            style={{
+              flexDirection: 'row', alignItems: 'center',
+              paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+              borderBottomWidth: 0.5, borderBottomColor: theme.border,
+            }}
+          >
+            <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>Русский</Text>
+            {lang === 'ru' ? <IconCheck size={16} color={theme.primary} /> : null}
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setLang && setLang('en')}
+            style={{
+              flexDirection: 'row', alignItems: 'center',
+              paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+              borderBottomWidth: 0.5, borderBottomColor: theme.border,
+            }}
+          >
+            <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>English</Text>
+            {lang === 'en' ? <IconCheck size={16} color={theme.primary} /> : null}
+          </TouchableOpacity>
         </Section>
 
         <Section title="Уведомления">
