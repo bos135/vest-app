@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet } from 'react-native';
+import PrivacyPolicyScreen from './PrivacyPolicyScreen';
 import {
   IconBack, IconProfile, IconSettings, IconBell, IconCheck,
   IconLock, IconEyeOff, IconPhone, IconClock, IconInfo, IconDocument,
@@ -13,6 +14,7 @@ export default function SettingsModal({
   blockedUsers = [], onUnblockUser, reports = [],
 }) {
   const [section, setSection] = useState('main');
+  const [policyOpen, setPolicyOpen] = useState(false);
   const [customHandle, setCustomHandle] = useState(userHandle);
   const [hidePhone, setHidePhone] = useState(true);
   const [hideOnline, setHideOnline] = useState(false);
@@ -86,6 +88,10 @@ export default function SettingsModal({
       </View>
     </View>
   );
+
+  if (policyOpen) {
+    return <PrivacyPolicyScreen onClose={() => setPolicyOpen(false)} theme={theme} />;
+  }
 
   if (section === 'main') {
     return (
@@ -205,8 +211,9 @@ export default function SettingsModal({
           />
           <SettingsRow
             icon={<IconDocument size={18} color={theme.text} />}
-            title="Условия и политика"
-            onPress={() => Alert.alert('Условия', 'Тут будет текст условий и политики конфиденциальности.')}
+            title="Политика конфиденциальности"
+            subtitle="Редакция от 1 декабря 2026 г."
+            onPress={() => setPolicyOpen(true)}
           />
         </Section>
 
