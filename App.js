@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-  StyleSheet, Text, View, TouchableOpacity, TextInput,
-  useWindowDimensions, SafeAreaView, Modal, Alert, ScrollView, ActivityIndicator,
+  StyleSheet, Text, View, TouchableOpacity,
+  useWindowDimensions, SafeAreaView, Alert, ActivityIndicator,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { THEMES, INITIAL_POSTS, INITIAL_REELS, INITIAL_CHATS, INITIAL_SUBSCRIBED } from './data';
@@ -12,7 +12,7 @@ import ReportSheet from './ReportSheet';
 import CreatePostSheet from './CreatePostSheet';
 import AuthScreen from './AuthScreen';
 import { containsBadWords, saveReport } from './moderation';
-import { saveState, loadState } from './storage';
+import { saveState, loadState, saveGlobal, loadGlobal, setUser, clearUser } from './storage';
 import { LanguageProvider } from './i18n';
 import {
   IconHome, IconReels, IconChats, IconProfile, IconPlus,
@@ -23,10 +23,8 @@ export default function App() {
   const isTablet = width >= 700;
 
   const [hydrated, setHydrated] = useState(false);
-
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
-
   const [lang, setLang] = useState('ru');
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -36,7 +34,6 @@ export default function App() {
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [hideBottomBar, setHideBottomBar] = useState(false);
-
   const [subscribedAuthors, setSubscribedAuthors] = useState(INITIAL_SUBSCRIBED);
 
   const toggleSubscribe = (handle) => {
@@ -128,90 +125,112 @@ export default function App() {
 
   const [createModal, setCreateModal] = useState(false);
 
+  // ---- Загрузка пользовательских данных (per-user) ----
+  const loadUserData = async () => {
+    const [
+      l_posts, l_reels, l_chats, l_msgs, l_stories,
+      l_saved, l_blocked, l_reports, l_hiddenPosts, l_hiddenReels,
+      l_userName, l_userHandle, l_userBio, l_private, l_hideFollowing,
+      l_subscribed,
+    ] = await Promise.all([
+      loadState('posts', INITIAL_POSTS),
+      loadState('reels', INITIAL_REELS),
+      loadState('chats', null),
+      loadState('msgs', null),
+      loadState('stories', []),
+      loadState('savedPosts', []),
+      loadState('blockedUsers', []),
+      loadState('reports', []),
+      loadState('hiddenPosts', []),
+      loadState('hiddenReels', []),
+      loadState('userName', 'Создатель Vest'),
+      loadState('userHandle', '@vest_creator'),
+      loadState('userBio', 'Основатель Vest • Рилсы, фото и новые идеи'),
+      loadState('isPrivateAccount', false),
+      loadState('hideFollowingList', false),
+      loadState('subscribedAuthors', INITIAL_SUBSCRIBED),
+    ]);
+
+    setPosts(l_posts);
+    setReels(l_reels);
+    setStories(l_stories);
+    setSavedPosts(l_saved);
+    setBlockedUsers(l_blocked);
+    setReports(l_reports);
+    setHiddenPosts(l_hiddenPosts);
+    setHiddenReels(l_hiddenReels);
+    setUserName(l_userName);
+    setUserHandle(l_userHandle);
+    setUserBio(l_userBio);
+    setIsPrivateAccount(l_private);
+    setHideFollowingList(l_hideFollowing);
+    setSubscribedAuthors(l_subscribed);
+
+    if (l_chats) setChats(l_chats);
+    if (l_msgs) setMsgs(l_msgs);
+  };
+
+  // ---- Стартовая загрузка ----
   useEffect(() => {
     (async () => {
-      const [
-        l_isDark, l_posts, l_reels, l_chats, l_msgs, l_stories,
-        l_saved, l_blocked, l_reports, l_hiddenPosts, l_hiddenReels,
-        l_userName, l_userHandle, l_userBio, l_private, l_hideFollowing,
-        l_subscribed, l_isLoggedIn, l_phone, l_lang,
-      ] = await Promise.all([
-        loadState('isDark', true),
-        loadState('posts', INITIAL_POSTS),
-        loadState('reels', INITIAL_REELS),
-        loadState('chats', null),
-        loadState('msgs', null),
-        loadState('stories', []),
-        loadState('savedPosts', []),
-        loadState('blockedUsers', []),
-        loadState('reports', []),
-        loadState('hiddenPosts', []),
-        loadState('hiddenReels', []),
-        loadState('userName', 'Создатель Vest'),
-        loadState('userHandle', '@vest_creator'),
-        loadState('userBio', 'Основатель Vest • Рилсы, фото и новые идеи'),
-        loadState('isPrivateAccount', false),
-        loadState('hideFollowingList', false),
-        loadState('subscribedAuthors', INITIAL_SUBSCRIBED),
-        loadState('isLoggedIn', false),
-        loadState('phone', '+7 '),
-        loadState('lang', 'ru'),
+      const [l_isDark, l_lang, l_isLoggedIn, l_phone] = await Promise.all([
+        loadGlobal('isDark', true),
+        loadGlobal('lang', 'ru'),
+        loadGlobal('isLoggedIn', false),
+        loadGlobal('phone', '+7 '),
       ]);
 
       setIsDark(l_isDark);
-      setPosts(l_posts);
-      setReels(l_reels);
-      setStories(l_stories);
-      setSavedPosts(l_saved);
-      setBlockedUsers(l_blocked);
-      setReports(l_reports);
-      setHiddenPosts(l_hiddenPosts);
-      setHiddenReels(l_hiddenReels);
-      setUserName(l_userName);
-      setUserHandle(l_userHandle);
-      setUserBio(l_userBio);
-      setIsPrivateAccount(l_private);
-      setHideFollowingList(l_hideFollowing);
-      setSubscribedAuthors(l_subscribed);
+      setLang(l_lang);
       setIsLoggedIn(l_isLoggedIn);
       setPhone(l_phone);
-      setLang(l_lang);
 
-      if (l_chats) setChats(l_chats);
-      if (l_msgs) setMsgs(l_msgs);
+      if (l_isLoggedIn && l_phone) {
+        setUser(l_phone);
+        await loadUserData();
+      }
 
       setHydrated(true);
     })();
   }, []);
 
-  useEffect(() => { if (hydrated) saveState('isDark', isDark); }, [isDark, hydrated]);
-  useEffect(() => { if (hydrated) saveState('posts', posts); }, [posts, hydrated]);
-  useEffect(() => { if (hydrated) saveState('reels', reels); }, [reels, hydrated]);
-  useEffect(() => { if (hydrated) saveState('chats', chats); }, [chats, hydrated]);
-  useEffect(() => { if (hydrated) saveState('msgs', msgs); }, [msgs, hydrated]);
-  useEffect(() => { if (hydrated) saveState('stories', stories); }, [stories, hydrated]);
-  useEffect(() => { if (hydrated) saveState('savedPosts', savedPosts); }, [savedPosts, hydrated]);
-  useEffect(() => { if (hydrated) saveState('blockedUsers', blockedUsers); }, [blockedUsers, hydrated]);
-  useEffect(() => { if (hydrated) saveState('reports', reports); }, [reports, hydrated]);
-  useEffect(() => { if (hydrated) saveState('hiddenPosts', hiddenPosts); }, [hiddenPosts, hydrated]);
-  useEffect(() => { if (hydrated) saveState('hiddenReels', hiddenReels); }, [hiddenReels, hydrated]);
-  useEffect(() => { if (hydrated) saveState('userName', userName); }, [userName, hydrated]);
-  useEffect(() => { if (hydrated) saveState('userHandle', userHandle); }, [userHandle, hydrated]);
-  useEffect(() => { if (hydrated) saveState('userBio', userBio); }, [userBio, hydrated]);
-  useEffect(() => { if (hydrated) saveState('isPrivateAccount', isPrivateAccount); }, [isPrivateAccount, hydrated]);
-  useEffect(() => { if (hydrated) saveState('hideFollowingList', hideFollowingList); }, [hideFollowingList, hydrated]);
-  useEffect(() => { if (hydrated) saveState('subscribedAuthors', subscribedAuthors); }, [subscribedAuthors, hydrated]);
-  useEffect(() => { if (hydrated) saveState('isLoggedIn', isLoggedIn); }, [isLoggedIn, hydrated]);
-  useEffect(() => { if (hydrated) saveState('phone', phone); }, [phone, hydrated]);
-  useEffect(() => { if (hydrated) saveState('lang', lang); }, [lang, hydrated]);
+  // ---- Глобальные сохранения ----
+  useEffect(() => { if (hydrated) saveGlobal('isDark', isDark); }, [isDark, hydrated]);
+  useEffect(() => { if (hydrated) saveGlobal('lang', lang); }, [lang, hydrated]);
+  useEffect(() => { if (hydrated) saveGlobal('isLoggedIn', isLoggedIn); }, [isLoggedIn, hydrated]);
+  useEffect(() => { if (hydrated) saveGlobal('phone', phone); }, [phone, hydrated]);
 
-  const handleAuth = ({ mode, name, phone: authPhone, handle }) => {
+  // ---- Пользовательские сохранения (только когда залогинен) ----
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('posts', posts); }, [posts, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('reels', reels); }, [reels, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('chats', chats); }, [chats, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('msgs', msgs); }, [msgs, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('stories', stories); }, [stories, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('savedPosts', savedPosts); }, [savedPosts, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('blockedUsers', blockedUsers); }, [blockedUsers, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('reports', reports); }, [reports, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('hiddenPosts', hiddenPosts); }, [hiddenPosts, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('hiddenReels', hiddenReels); }, [hiddenReels, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('userName', userName); }, [userName, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('userHandle', userHandle); }, [userHandle, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('userBio', userBio); }, [userBio, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('isPrivateAccount', isPrivateAccount); }, [isPrivateAccount, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('hideFollowingList', hideFollowingList); }, [hideFollowingList, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('subscribedAuthors', subscribedAuthors); }, [subscribedAuthors, hydrated, isLoggedIn]);
+
+  const handleAuth = async ({ mode, name, phone: authPhone, handle }) => {
+    setUser(authPhone);
+    await loadUserData();
     setPhone(authPhone);
     if (mode === 'register') {
       setUserName(name);
       setUserHandle(handle);
     }
     setIsLoggedIn(true);
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
   };
 
   if (!hydrated) {
@@ -430,6 +449,7 @@ export default function App() {
     { key: 'chats', label: T.chats, Icon: IconChats },
     { key: 'profile', label: T.profile, Icon: IconProfile },
   ];
+
   return (
     <LanguageProvider initialLang={lang} onChange={setLang}>
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -479,7 +499,7 @@ export default function App() {
           {tab === 'profile' && (
             <ProfileScreen
               theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
-              onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels}
+              onLogout={handleLogout} posts={posts} reels={reels}
               subscribedAuthors={subscribedAuthors}
               onToggleSubscribe={toggleSubscribe}
               blockedUsers={blockedUsers}
@@ -523,7 +543,7 @@ export default function App() {
                 const Icon = t.Icon;
                 return (
                   <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                    <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
+                                        <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
                     <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                       {t.label}
                     </Text>
@@ -546,7 +566,7 @@ export default function App() {
           onClose={() => setReportTarget(null)}
           theme={theme}
           targetType={reportTarget?.type}
-                    targetTitle={
+          targetTitle={
             reportTarget?.item?.caption ||
             reportTarget?.item?.title ||
             reportTarget?.item?.text ||
