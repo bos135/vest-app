@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator,
   Modal, FlatList,
 } from 'react-native';
+import { useT } from './i18n';
 import { IconClose, IconCheck, IconChevronRight } from './Icons';
 
 const CODE_DEMO = '1234';
@@ -40,6 +41,8 @@ const COUNTRIES = [
 ];
 
 export default function AuthScreen({ onAuth, theme, isDark }) {
+  const { t } = useT();
+
   const [country, setCountry] = useState(COUNTRIES[0]);
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
@@ -58,21 +61,21 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
   const sendCode = () => {
     setError('');
     if (!validatePhone()) {
-      setError('Введите корректный номер телефона');
+      setError(t('auth_error_phone'));
       return;
     }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
       setCodeSent(true);
-      Alert.alert('SMS код', `Демо-код: ${CODE_DEMO}`);
+      Alert.alert('SMS', `${t('auth_code_demo')}`);
     }, 600);
   };
 
   const submitCode = () => {
     setError('');
     if (!validateCode()) {
-      setError('Неверный код. Демо-код: 1234');
+      setError(t('auth_error_code'));
       return;
     }
     setLoading(true);
@@ -107,14 +110,14 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
             <Text style={styles.logo}>Vest</Text>
             <View style={styles.logoDot} />
           </View>
-          <Text style={styles.heroSub}>Вход по номеру телефона</Text>
+          <Text style={styles.heroSub}>{t('auth_sub')}</Text>
         </View>
 
         <View style={styles.cardWrap}>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {!codeSent ? (
               <>
-                <Text style={[styles.label, { color: theme.textSec }]}>СТРАНА</Text>
+                <Text style={[styles.label, { color: theme.textSec }]}>{t('auth_country')}</Text>
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => { setPickerOpen(true); setSearch(''); }}
@@ -130,7 +133,7 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
                   <IconChevronRight size={16} color={theme.textSec} />
                 </TouchableOpacity>
 
-                <Text style={[styles.label, { color: theme.textSec }]}>НОМЕР ТЕЛЕФОНА</Text>
+                <Text style={[styles.label, { color: theme.textSec }]}>{t('auth_phone')}</Text>
                 <View style={[styles.phoneRow, { backgroundColor: theme.card, borderColor: theme.border }]}>
                   <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>
                     {country.code}
@@ -147,16 +150,16 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
                   />
                 </View>
                 <Text style={{ color: theme.textSec, fontSize: 12, marginBottom: 14 }}>
-                  Мы отправим SMS с кодом подтверждения
+                  {t('auth_phone_hint')}
                 </Text>
               </>
             ) : (
               <>
                 <Text style={{ color: theme.text, fontSize: 16, fontWeight: '800', marginBottom: 6 }}>
-                  Введите код
+                  {t('auth_code_title')}
                 </Text>
                 <Text style={{ color: theme.textSec, fontSize: 13, marginBottom: 14 }}>
-                  Код отправлен на номер {fullPhone}
+                  {t('auth_code_sent')} {fullPhone}
                 </Text>
 
                 <View style={[styles.codeRow, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -172,16 +175,18 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
                   />
                 </View>
                 <Text style={{ color: theme.textSec, fontSize: 12, textAlign: 'center', marginBottom: 10 }}>
-                  Демо-код: {CODE_DEMO}
+                  {t('auth_code_demo')}
                 </Text>
-                <TouchableOpacity onPress={() => { setCodeSent(false); setCode(''); setError(''); }} style={{ alignItems: 'center', marginBottom: 10 }}>
+                <TouchableOpacity
+                  onPress={() => { setCodeSent(false); setCode(''); setError(''); }}
+                  style={{ alignItems: 'center', marginBottom: 10 }}
+                >
                   <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>
-                    Изменить номер
+                    {t('auth_change_number')}
                   </Text>
                 </TouchableOpacity>
               </>
             )}
-
             {error ? (
               <View style={styles.errorBox}>
                 <IconClose size={14} color={theme.danger} />
@@ -202,14 +207,14 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   {codeSent ? <IconCheck size={16} color="#FFF" /> : null}
-                  <Text style={styles.btnText}>{codeSent ? 'Войти' : 'Далее'}</Text>
+                  <Text style={styles.btnText}>{codeSent ? t('auth_login') : t('auth_next')}</Text>
                 </View>
               )}
             </TouchableOpacity>
 
             {!codeSent ? (
               <Text style={{ color: theme.textSec, fontSize: 11, textAlign: 'center', marginTop: 14, lineHeight: 16 }}>
-                Продолжая, вы соглашаетесь с условиями использования
+                {t('auth_terms')}
               </Text>
             ) : null}
           </View>
@@ -230,7 +235,7 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
               <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: theme.muted }} />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 10 }}>
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>Выберите страну</Text>
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>{t('auth_country_title')}</Text>
               <TouchableOpacity onPress={() => setPickerOpen(false)} hitSlop={10}>
                 <IconClose size={20} color={theme.textSec} />
               </TouchableOpacity>
@@ -244,7 +249,7 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
               <TextInput
                 value={search}
                 onChangeText={setSearch}
-                placeholder="Поиск страны или кода"
+                placeholder={t('auth_country_search')}
                 placeholderTextColor={theme.textSec}
                 style={{ flex: 1, color: theme.text, fontSize: 14, marginLeft: 8, paddingVertical: 10 }}
               />
@@ -277,7 +282,7 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
               )}
               ListEmptyComponent={
                 <Text style={{ color: theme.textSec, textAlign: 'center', padding: 30, fontSize: 13 }}>
-                  Ничего не найдено
+                  {t('auth_country_empty')}
                 </Text>
               }
             />
