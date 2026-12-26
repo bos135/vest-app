@@ -25,6 +25,7 @@ export default function ProfileScreen({
   userBio, setUserBio,
   isPrivateAccount, setIsPrivateAccount,
   hideFollowingList, setHideFollowingList,
+  lang = 'ru', setLang,
 }) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 700;
@@ -57,6 +58,8 @@ export default function ProfileScreen({
         blockedUsers={blockedUsers}
         onUnblockUser={onBlockUser}
         reports={reports}
+        lang={lang}
+        setLang={setLang}
       />
     );
   }
@@ -124,7 +127,6 @@ export default function ProfileScreen({
           <Text style={{ color: theme.textSec, fontSize: 12 }}>Подписок</Text>
         </TouchableOpacity>
       </View>
-
       {/* Вкладки */}
       <View style={[styles.tabsRow, { borderColor: theme.border }]}>
         <TouchableOpacity onPress={() => setTab('posts')} style={styles.tabItem}>
@@ -386,26 +388,16 @@ export default function ProfileScreen({
 
 const styles = StyleSheet.create({
   editBtn: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    position: 'absolute', top: 16, left: 16,
+    width: 38, height: 38, borderRadius: 19,
     backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'center', alignItems: 'center',
   },
   settingsBtn: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    position: 'absolute', top: 16, right: 16,
+    width: 38, height: 38, borderRadius: 19,
     backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'center', alignItems: 'center',
   },
   avatarRing: {
     width: 104, height: 104, borderRadius: 52, borderWidth: 5,
