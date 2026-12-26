@@ -125,6 +125,22 @@ export default function App() {
 
   const [createModal, setCreateModal] = useState(false);
 
+  const defaultChats = () =>
+    INITIAL_CHATS.map((c, idx) => ({
+      ...c,
+      username: idx === 0 ? '@vest_creator' : idx === 1 ? '@vip_club' : '@alex_design',
+      pinned: false,
+      muted: false,
+      archived: false,
+      unread: false,
+    }));
+
+  const defaultMsgs = () => ({
+    c1: [{ id: '1', text: 'Добро пожаловать в Vest!', time: '12:00', me: true }],
+    c2: [{ id: '2', text: 'Закрытый чат держателей Vest', time: '11:45', me: false }],
+    c3: [{ id: '3', text: 'Привет! Как дела с приложением?', time: 'Вчера', me: false }],
+  });
+
   // ---- Загрузка пользовательских данных (per-user) ----
   const loadUserData = async () => {
     const [
@@ -135,8 +151,8 @@ export default function App() {
     ] = await Promise.all([
       loadState('posts', INITIAL_POSTS),
       loadState('reels', INITIAL_REELS),
-      loadState('chats', null),
-      loadState('msgs', null),
+      loadState('chats', defaultChats()),
+      loadState('msgs', defaultMsgs()),
       loadState('stories', []),
       loadState('savedPosts', []),
       loadState('blockedUsers', []),
@@ -153,6 +169,8 @@ export default function App() {
 
     setPosts(l_posts);
     setReels(l_reels);
+    setChats(l_chats);
+    setMsgs(l_msgs);
     setStories(l_stories);
     setSavedPosts(l_saved);
     setBlockedUsers(l_blocked);
@@ -165,9 +183,6 @@ export default function App() {
     setIsPrivateAccount(l_private);
     setHideFollowingList(l_hideFollowing);
     setSubscribedAuthors(l_subscribed);
-
-    if (l_chats) setChats(l_chats);
-    if (l_msgs) setMsgs(l_msgs);
   };
 
   // ---- Стартовая загрузка ----
@@ -532,7 +547,7 @@ export default function App() {
                 );
               })}
 
-              <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
+                            <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
                 <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
                   <IconPlus size={26} color="#FFF" />
                 </View>
@@ -543,7 +558,7 @@ export default function App() {
                 const Icon = t.Icon;
                 return (
                   <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                                        <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
+                    <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
                     <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
                       {t.label}
                     </Text>
