@@ -32,6 +32,13 @@ const TRENDING_HASHTAGS = [
   { tag: '#крипто', count: 4 },
 ];
 
+function formatCount(n) {
+  if (!n && n !== 0) return '0';
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.0', '') + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'K';
+  return String(n);
+}
+
 function useDoubleTap(onDoubleTap) {
   const lastTap = useRef(0);
   return useCallback(() => {
@@ -104,14 +111,12 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
         <TouchableOpacity onPress={pickFromGallery} style={{ alignItems: 'center', width: 64 }} activeOpacity={0.85}>
           <View style={{
             width: 64, height: 64, borderRadius: 32,
-            borderWidth: 1.5, borderStyle: 'dashed',
-            borderColor: theme.muted,
+            backgroundColor: theme.card,
             justifyContent: 'center', alignItems: 'center',
-            backgroundColor: theme.surface,
           }}>
-            <Text style={{ fontSize: 24, color: theme.primary, fontWeight: '300' }}>+</Text>
+            <Text style={{ fontSize: 26, color: theme.textSec, fontWeight: '300' }}>+</Text>
           </View>
-          <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>
+          <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>
             Ваша
           </Text>
         </TouchableOpacity>
@@ -121,12 +126,12 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
             <View style={{
               width: 64, height: 64, borderRadius: 32,
               padding: 2,
-              borderWidth: 1.5, borderColor: theme.primary,
+              borderWidth: 2, borderColor: theme.primary,
               justifyContent: 'center', alignItems: 'center',
             }}>
-              <Image source={{ uri: s.uri }} style={{ width: 56, height: 56, borderRadius: 28 }} />
+              <Image source={{ uri: s.uri }} style={{ width: 54, height: 54, borderRadius: 27 }} />
             </View>
-            <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>
+            <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>
               {s.author ? s.author.replace('@', '').replace('vest_', '') : 'Вы'}
             </Text>
           </TouchableOpacity>
@@ -230,11 +235,20 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
   const isSaved = savedPosts.includes(post.id);
 
   return (
-    <View style={{ paddingBottom: 20 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, gap: 10 }}>
+    <View style={{
+      marginHorizontal: 12,
+      marginBottom: 16,
+      borderRadius: 18,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      overflow: 'hidden',
+    }}>
+      {/* Шапка */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, gap: 10 }}>
         <TouchableOpacity onPress={onOpenUser} activeOpacity={0.7}>
           <View style={{
-            width: 36, height: 36, borderRadius: 18,
+            width: 38, height: 38, borderRadius: 19,
             backgroundColor: theme.card,
             justifyContent: 'center', alignItems: 'center',
             borderWidth: 1, borderColor: theme.border,
@@ -244,7 +258,10 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
         <TouchableOpacity onPress={onOpenUser} activeOpacity={0.7} style={{ flex: 1 }}>
           <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }}>{post.author}</Text>
-          <Text style={{ color: theme.textSec, fontSize: 11, marginTop: 1 }}>{post.type}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+            <Text style={{ color: theme.textSec, fontSize: 11 }}>2 мин. назад</Text>
+            <Text style={{ color: theme.textSec, fontSize: 11 }}>🌐</Text>
+          </View>
         </TouchableOpacity>
         <TouchableOpacity
           hitSlop={10}
@@ -260,8 +277,22 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
       </View>
 
+      {/* Текст над медиа */}
+      {post.caption ? (
+        <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20, paddingHorizontal: 14, marginBottom: 10 }}>
+          {filterText(post.caption)}
+        </Text>
+      ) : null}
+
+      {/* Медиа */}
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
-        <View style={{ width: '100%', height: 400, backgroundColor: theme.card, overflow: 'hidden' }}>
+        <View style={{
+          marginHorizontal: 12,
+          height: 400,
+          borderRadius: 14,
+          backgroundColor: theme.card,
+          overflow: 'hidden',
+        }}>
           {post.mediaUri ? (
             <Image source={{ uri: post.mediaUri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
           ) : (
@@ -284,29 +315,32 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </View>
       </Pressable>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 14, gap: 8 }}>
+      {/* Пилюли с числами */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, gap: 8 }}>
         <TouchableOpacity
           onPress={() => onTogglePostLike(post.id)}
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 6,
             backgroundColor: theme.card,
-            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
+            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
           }}
         >
           <IconHeart size={16} color={post.liked ? theme.danger : theme.text} filled={post.liked} />
-          <Text style={{ color: post.liked ? theme.danger : theme.text, fontWeight: '600', fontSize: 13 }}>{post.likes}</Text>
+          <Text style={{ color: post.liked ? theme.danger : theme.text, fontWeight: '600', fontSize: 13 }}>
+            {formatCount(post.likes)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={onOpenComments}
-                    style={{
+          style={{
             flexDirection: 'row', alignItems: 'center', gap: 6,
             backgroundColor: theme.card,
-            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
+            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
           }}
         >
           <IconComment size={15} color={theme.text} />
-          <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>{count}</Text>
+          <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>{formatCount(count)}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -314,11 +348,11 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 6,
             backgroundColor: theme.card,
-            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
+            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
           }}
         >
           <IconSend size={15} color={theme.text} />
-          <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>Отпр.</Text>
+          <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }}>{formatCount(post.shares || count)}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -334,27 +368,12 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
       </View>
 
-      <View style={{ paddingHorizontal: 20, marginTop: 10 }}>
-        <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>
-          <Text style={{ fontWeight: '700', color: theme.text }}>{post.author} </Text>
-          {filterText(post.caption)}
-        </Text>
-      </View>
-
-      {count > 0 ? (
-        <TouchableOpacity onPress={onOpenComments} style={{ paddingHorizontal: 20, marginTop: 6 }}>
-          <Text style={{ color: theme.textSec, fontSize: 13 }}>
-            Посмотреть все комментарии ({count})
-          </Text>
-        </TouchableOpacity>
-      ) : null}
-
       <ReactionBadges theme={theme} reactions={post.reactions} />
 
       {pickerOpen ? (
         <View style={{
           flexDirection: 'row', justifyContent: 'space-around',
-          marginHorizontal: 20, marginTop: 14, paddingVertical: 10,
+          marginHorizontal: 12, marginBottom: 12, paddingVertical: 10,
           borderRadius: 14,
           backgroundColor: theme.card,
         }}>
@@ -722,7 +741,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                           {c.name[0].toUpperCase()}
                         </Text>
                       </View>
-                      <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>{c.name}</Text>
+                                            <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>{c.name}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -1169,7 +1188,7 @@ export default function FeedScreen({
             flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
             paddingHorizontal: 20,
           }}>
-                        <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
+            <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
               <IconBack size={22} color={theme.text} />
             </TouchableOpacity>
             <View style={{ flexDirection: 'row', gap: 20 }}>
@@ -1309,8 +1328,8 @@ export default function FeedScreen({
 
             <TouchableOpacity style={{
               flexDirection: 'row', alignItems: 'center', gap: 12,
-              marginHorizontal: 20, marginTop: 4, marginBottom: 16,
-              backgroundColor: theme.surface, padding: 14, borderRadius: 16,
+              marginHorizontal: 16, marginTop: 4, marginBottom: 16,
+              backgroundColor: theme.surface, padding: 12, borderRadius: 16,
               borderWidth: 1, borderColor: theme.border,
             }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center' }}>
