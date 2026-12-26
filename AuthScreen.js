@@ -3,8 +3,7 @@ import {
   View, Text, TouchableOpacity, TextInput, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator,
 } from 'react-native';
-import { THEMES } from './data';
-import { IconClose, IconProfile, IconCheck } from './Icons';
+import { IconClose, IconCheck, IconProfile, IconLock } from './Icons';
 
 const CODE_DEMO = '1234';
 
@@ -22,14 +21,8 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
   const cleanHandle = handle.trim().toLowerCase();
 
   const validatePhone = () => cleanPhone.length >= 10;
-
   const validateName = () => name.trim().length >= 2;
-
-  const validateHandle = () => {
-    if (!cleanHandle.startsWith('@')) return false;
-    return cleanHandle.length >= 4;
-  };
-
+  const validateHandle = () => cleanHandle.startsWith('@') && cleanHandle.length >= 4;
   const validateCode = () => code.trim() === CODE_DEMO;
 
   const sendCode = () => {
@@ -91,25 +84,29 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
       style={{ flex: 1, backgroundColor: theme.bg }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        {/* Шапка с градиентом */}
-        <View style={{ height: 220, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{
-            position: 'absolute', left: 0, right: 0, top: 0, bottom: 0,
-            backgroundColor: theme.accent, opacity: 0.4,
-          }} />
-          <Text style={{ color: '#FFF', fontSize: 42, fontWeight: '900', letterSpacing: 2 }}>Vest</Text>
-          <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 6, fontWeight: '600' }}>
-            {mode === 'login' ? 'Вход в аккаунт' : 'Создание аккаунта'}
+        {/* Градиентная шапка */}
+        <View style={styles.hero}>
+          <View style={[styles.heroGlow, { backgroundColor: theme.primary }]} />
+          <View style={[styles.heroGlow2, { backgroundColor: theme.accent }]} />
+
+          <View style={styles.logoWrap}>
+            <Text style={styles.logo}>Vest</Text>
+            <View style={styles.logoDot} />
+          </View>
+          <Text style={styles.heroSub}>
+            {mode === 'login' ? 'С возвращением' : 'Создайте аккаунт за минуту'}
           </Text>
         </View>
 
-        <View style={{ padding: 24, marginTop: -30 }}>
+        {/* Карточка */}
+        <View style={styles.cardWrap}>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {/* Вкладки */}
+            {/* Сегментированный переключатель */}
             <View style={[styles.segment, { backgroundColor: theme.card }]}>
               <TouchableOpacity
                 onPress={() => switchMode('login')}
                 style={[styles.segmentItem, mode === 'login' && { backgroundColor: theme.primary }]}
+                activeOpacity={0.8}
               >
                 <Text style={{
                   color: mode === 'login' ? '#FFF' : theme.text,
@@ -121,6 +118,7 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
               <TouchableOpacity
                 onPress={() => switchMode('register')}
                 style={[styles.segmentItem, mode === 'register' && { backgroundColor: theme.primary }]}
+                activeOpacity={0.8}
               >
                 <Text style={{
                   color: mode === 'register' ? '#FFF' : theme.text,
@@ -134,55 +132,60 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
             {mode === 'register' ? (
               <>
                 <Text style={[styles.label, { color: theme.textSec }]}>ИМЯ</Text>
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Как вас зовут"
-                  placeholderTextColor={theme.textSec}
-                  style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
-                />
+                <View style={[styles.field, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                  <IconProfile size={16} color={theme.textSec} />
+                  <TextInput
+                    value={name}
+                    onChangeText={setName}
+                    placeholder="Как вас зовут"
+                    placeholderTextColor={theme.textSec}
+                    style={[styles.input, { color: theme.text }]}
+                  />
+                </View>
 
                 <Text style={[styles.label, { color: theme.textSec }]}>ЮЗЕРНЕЙМ</Text>
-                <TextInput
-                  value={handle}
-                  onChangeText={(v) => {
-                    const cleaned = v.replace(/\s/g, '');
-                    setHandle(cleaned.startsWith('@') ? cleaned : '@' + cleaned);
-                  }}
-                  placeholder="@username"
-                  placeholderTextColor={theme.textSec}
-                  autoCapitalize="none"
-                  style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
-                />
+                <View style={[styles.field, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                  <Text style={{ color: theme.textSec, fontSize: 15, fontWeight: '700' }}>@</Text>
+                  <TextInput
+                    value={handle.replace('@', '')}
+                    onChangeText={(v) => setHandle('@' + v.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())}
+                    placeholder="username"
+                    placeholderTextColor={theme.textSec}
+                    autoCapitalize="none"
+                    style={[styles.input, { color: theme.text }]}
+                  />
+                </View>
               </>
             ) : null}
 
             <Text style={[styles.label, { color: theme.textSec }]}>ТЕЛЕФОН</Text>
-            <TextInput
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              placeholder="+7 999 123-45-67"
-              placeholderTextColor={theme.textSec}
-              style={[styles.input, { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }]}
-            />
+            <View style={[styles.field, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <Text style={{ color: theme.textSec, fontSize: 15, fontWeight: '700' }}>☎</Text>
+              <TextInput
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                placeholder="+7 999 123-45-67"
+                placeholderTextColor={theme.textSec}
+                style={[styles.input, { color: theme.text }]}
+              />
+            </View>
 
             {codeSent ? (
               <>
                 <Text style={[styles.label, { color: theme.textSec }]}>КОД ИЗ SMS</Text>
-                <TextInput
-                  value={code}
-                  onChangeText={setCode}
-                  keyboardType="number-pad"
-                  maxLength={4}
-                  placeholder="••••"
-                  placeholderTextColor={theme.textSec}
-                  style={[
-                    styles.input,
-                    styles.codeInput,
-                    { backgroundColor: theme.card, color: theme.text, borderColor: theme.border },
-                  ]}
-                />
+                <View style={[styles.field, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                  <IconLock size={16} color={theme.textSec} />
+                  <TextInput
+                    value={code}
+                    onChangeText={setCode}
+                    keyboardType="number-pad"
+                    maxLength={4}
+                    placeholder="••••"
+                    placeholderTextColor={theme.textSec}
+                    style={[styles.input, styles.codeInput, { color: theme.text }]}
+                  />
+                </View>
                 <Text style={{ color: theme.textSec, fontSize: 12, textAlign: 'center', marginBottom: 10 }}>
                   Демо-код: {CODE_DEMO}
                 </Text>
@@ -201,6 +204,7 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
             <TouchableOpacity
               onPress={submit}
               disabled={loading}
+              activeOpacity={0.85}
               style={[styles.btn, { backgroundColor: theme.primary, opacity: loading ? 0.7 : 1 }]}
             >
               {loading ? (
@@ -229,6 +233,10 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
               </Text>
             </TouchableOpacity>
           </View>
+
+          <Text style={[styles.footerText, { color: theme.textSec }]}>
+            Продолжая, вы соглашаетесь с условиями использования
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -236,15 +244,48 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
 }
 
 const styles = StyleSheet.create({
+  hero: {
+    height: 260,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  heroGlow: {
+    position: 'absolute',
+    width: 320, height: 320, borderRadius: 160,
+    opacity: 0.35,
+    top: -120, left: -80,
+  },
+  heroGlow2: {
+    position: 'absolute',
+    width: 260, height: 260, borderRadius: 130,
+    opacity: 0.3,
+    bottom: -120, right: -60,
+  },
+  logoWrap: { flexDirection: 'row', alignItems: 'flex-start' },
+  logo: {
+    color: '#FFF', fontSize: 52, fontWeight: '900', letterSpacing: 2,
+  },
+  logoDot: {
+    width: 10, height: 10, borderRadius: 5,
+    backgroundColor: '#FFF', marginTop: 12, marginLeft: 4,
+  },
+  heroSub: {
+    color: 'rgba(255,255,255,0.8)', fontSize: 14, fontWeight: '600', marginTop: 8,
+  },
+  cardWrap: {
+    paddingHorizontal: 20,
+    marginTop: -40,
+  },
   card: {
-    borderRadius: 24,
+    borderRadius: 26,
     borderWidth: 1,
     padding: 20,
     shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 12,
   },
   segment: {
     flexDirection: 'row',
@@ -266,13 +307,19 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     marginTop: 4,
   },
-  input: {
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 14,
+    marginBottom: 12,
+  },
+  input: {
+    flex: 1,
     paddingVertical: 13,
     fontSize: 15,
-    marginBottom: 12,
   },
   codeInput: {
     textAlign: 'center',
@@ -298,5 +345,11 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontWeight: '800',
     fontSize: 15,
+  },
+  footerText: {
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 14,
+    lineHeight: 16,
   },
 });
