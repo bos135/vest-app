@@ -13,6 +13,7 @@ import CreatePostSheet from './CreatePostSheet';
 import AuthScreen from './AuthScreen';
 import { containsBadWords, saveReport } from './moderation';
 import { saveState, loadState } from './storage';
+import { LanguageProvider } from './i18n';
 import {
   IconHome, IconReels, IconChats, IconProfile, IconPlus,
 } from './Icons';
@@ -25,6 +26,8 @@ export default function App() {
 
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? THEMES.dark : THEMES.light;
+
+  const [lang, setLang] = useState('ru');
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [phone, setPhone] = useState('+7 ');
@@ -125,14 +128,13 @@ export default function App() {
 
   const [createModal, setCreateModal] = useState(false);
 
-  // ---- Загрузка состояния ----
   useEffect(() => {
     (async () => {
       const [
         l_isDark, l_posts, l_reels, l_chats, l_msgs, l_stories,
         l_saved, l_blocked, l_reports, l_hiddenPosts, l_hiddenReels,
         l_userName, l_userHandle, l_userBio, l_private, l_hideFollowing,
-        l_subscribed, l_isLoggedIn, l_phone,
+        l_subscribed, l_isLoggedIn, l_phone, l_lang,
       ] = await Promise.all([
         loadState('isDark', true),
         loadState('posts', INITIAL_POSTS),
@@ -153,6 +155,7 @@ export default function App() {
         loadState('subscribedAuthors', INITIAL_SUBSCRIBED),
         loadState('isLoggedIn', false),
         loadState('phone', '+7 '),
+        loadState('lang', 'ru'),
       ]);
 
       setIsDark(l_isDark);
@@ -172,6 +175,7 @@ export default function App() {
       setSubscribedAuthors(l_subscribed);
       setIsLoggedIn(l_isLoggedIn);
       setPhone(l_phone);
+      setLang(l_lang);
 
       if (l_chats) setChats(l_chats);
       if (l_msgs) setMsgs(l_msgs);
@@ -180,7 +184,6 @@ export default function App() {
     })();
   }, []);
 
-  // ---- Сохранение состояния ----
   useEffect(() => { if (hydrated) saveState('isDark', isDark); }, [isDark, hydrated]);
   useEffect(() => { if (hydrated) saveState('posts', posts); }, [posts, hydrated]);
   useEffect(() => { if (hydrated) saveState('reels', reels); }, [reels, hydrated]);
@@ -200,6 +203,7 @@ export default function App() {
   useEffect(() => { if (hydrated) saveState('subscribedAuthors', subscribedAuthors); }, [subscribedAuthors, hydrated]);
   useEffect(() => { if (hydrated) saveState('isLoggedIn', isLoggedIn); }, [isLoggedIn, hydrated]);
   useEffect(() => { if (hydrated) saveState('phone', phone); }, [phone, hydrated]);
+  useEffect(() => { if (hydrated) saveState('lang', lang); }, [lang, hydrated]);
 
   const handleAuth = ({ mode, name, phone: authPhone, handle }) => {
     setPhone(authPhone);
@@ -221,7 +225,11 @@ export default function App() {
   }
 
   if (!isLoggedIn) {
-    return <AuthScreen onAuth={handleAuth} theme={theme} isDark={isDark} />;
+    return (
+      <LanguageProvider initialLang={lang} onChange={setLang}>
+        <AuthScreen onAuth={handleAuth} theme={theme} isDark={isDark} />
+      </LanguageProvider>
+    );
   }
 
   const togglePostLike = (id) => {
@@ -411,140 +419,148 @@ export default function App() {
       && !hiddenReels.includes(r.id)
   );
 
+  const T = {
+    ru: { home: 'Главная', reels: 'Рилсы', chats: 'Чаты', profile: 'Профиль' },
+    en: { home: 'Home', reels: 'Reels', chats: 'Chats', profile: 'Profile' },
+  }[lang] || { home: 'Главная', reels: 'Рилсы', chats: 'Чаты', profile: 'Профиль' };
+
   const tabs = [
-    { key: 'posts', label: 'Главная', Icon: IconHome },
-    { key: 'reels', label: 'Рилсы', Icon: IconReels },
-    { key: 'chats', label: 'Чаты', Icon: IconChats },
-    { key: 'profile', label: 'Профиль', Icon: IconProfile },
+    { key: 'posts', label: T.home, Icon: IconHome },
+    { key: 'reels', label: T.reels, Icon: IconReels },
+    { key: 'chats', label: T.chats, Icon: IconChats },
+    { key: 'profile', label: T.profile, Icon: IconProfile },
   ];
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+    <LanguageProvider initialLang={lang} onChange={setLang}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      <View style={{ flex: 1 }}>
-        {(tab === 'posts' || tab === 'reels') && (
-          <FeedScreen
-            theme={theme}
-            feedMode={tab === 'reels' ? 'reels' : 'posts'}
-            setFeedMode={(m) => setTab(m === 'reels' ? 'reels' : 'posts')}
-            posts={visiblePosts}
-            reels={visibleReels}
-            onTogglePostLike={togglePostLike}
-            onToggleReelLike={toggleReelLike}
-            onShareToChat={handleShareToChat}
-            stories={stories}
-            onAddStory={addStory}
-            onTogglePostReaction={togglePostReaction}
-            onToggleReelReaction={toggleReelReaction}
-            onReelsModeChange={setHideBottomBar}
-            subscribedAuthors={subscribedAuthors}
-            onToggleSubscribe={toggleSubscribe}
-            onOpenReport={openReport}
-            onHidePost={hidePost}
-            onHideReel={hideReel}
-            blockedUsers={blockedUsers}
-            onBlockUser={toggleBlockUser}
-            savedPosts={savedPosts}
-            onToggleSavePost={toggleSavePost}
-          />
-        )}
-        {tab === 'chats' && (
-          <ChatsScreen
-            theme={theme} isTablet={isTablet} posts={posts}
-            chats={chats} setChats={setChats}
-            msgs={msgs} setMsgs={setMsgs}
-            onToggleMessageReaction={toggleMessageReaction}
-            subscribedAuthors={subscribedAuthors}
-            onToggleSubscribe={toggleSubscribe}
-            onOpenReport={openReport}
-            onForwardMessage={handleForwardMessage}
-            blockedUsers={blockedUsers}
-            onBlockUser={toggleBlockUser}
-          />
-        )}
-        {tab === 'profile' && (
-          <ProfileScreen
-            theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
-            onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels}
-            subscribedAuthors={subscribedAuthors}
-            onToggleSubscribe={toggleSubscribe}
-            blockedUsers={blockedUsers}
-            onBlockUser={toggleBlockUser}
-            reports={reports}
-            savedPosts={savedPosts}
-            userName={userName} setUserName={setUserName}
-            userHandle={userHandle} setUserHandle={setUserHandle}
-            userBio={userBio} setUserBio={setUserBio}
-            isPrivateAccount={isPrivateAccount} setIsPrivateAccount={setIsPrivateAccount}
-            hideFollowingList={hideFollowingList} setHideFollowingList={setHideFollowingList}
-          />
-        )}
-      </View>
-
-      {!hideBottomBar && (
-        <View style={styles.floatingWrap} pointerEvents="box-none">
-          <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {tabs.slice(0, 2).map((t) => {
-              const active = tab === t.key;
-              const Icon = t.Icon;
-              return (
-                <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
-                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
-                    {t.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-
-            <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
-              <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
-                <IconPlus size={26} color="#FFF" />
-              </View>
-            </TouchableOpacity>
-
-            {tabs.slice(2).map((t) => {
-              const active = tab === t.key;
-              const Icon = t.Icon;
-              return (
-                <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
-                  <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
-                  <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
-                    {t.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+        <View style={{ flex: 1 }}>
+          {(tab === 'posts' || tab === 'reels') && (
+            <FeedScreen
+              theme={theme}
+              feedMode={tab === 'reels' ? 'reels' : 'posts'}
+              setFeedMode={(m) => setTab(m === 'reels' ? 'reels' : 'posts')}
+              posts={visiblePosts}
+              reels={visibleReels}
+              onTogglePostLike={togglePostLike}
+              onToggleReelLike={toggleReelLike}
+              onShareToChat={handleShareToChat}
+              stories={stories}
+              onAddStory={addStory}
+              onTogglePostReaction={togglePostReaction}
+              onToggleReelReaction={toggleReelReaction}
+              onReelsModeChange={setHideBottomBar}
+              subscribedAuthors={subscribedAuthors}
+              onToggleSubscribe={toggleSubscribe}
+              onOpenReport={openReport}
+              onHidePost={hidePost}
+              onHideReel={hideReel}
+              blockedUsers={blockedUsers}
+              onBlockUser={toggleBlockUser}
+              savedPosts={savedPosts}
+              onToggleSavePost={toggleSavePost}
+            />
+          )}
+          {tab === 'chats' && (
+            <ChatsScreen
+              theme={theme} isTablet={isTablet} posts={posts}
+              chats={chats} setChats={setChats}
+              msgs={msgs} setMsgs={setMsgs}
+              onToggleMessageReaction={toggleMessageReaction}
+              subscribedAuthors={subscribedAuthors}
+              onToggleSubscribe={toggleSubscribe}
+              onOpenReport={openReport}
+              onForwardMessage={handleForwardMessage}
+              blockedUsers={blockedUsers}
+              onBlockUser={toggleBlockUser}
+            />
+          )}
+          {tab === 'profile' && (
+            <ProfileScreen
+              theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
+              onLogout={() => setIsLoggedIn(false)} posts={posts} reels={reels}
+              subscribedAuthors={subscribedAuthors}
+              onToggleSubscribe={toggleSubscribe}
+              blockedUsers={blockedUsers}
+              onBlockUser={toggleBlockUser}
+              reports={reports}
+              savedPosts={savedPosts}
+              userName={userName} setUserName={setUserName}
+              userHandle={userHandle} setUserHandle={setUserHandle}
+              userBio={userBio} setUserBio={setUserBio}
+              isPrivateAccount={isPrivateAccount} setIsPrivateAccount={setIsPrivateAccount}
+              hideFollowingList={hideFollowingList} setHideFollowingList={setHideFollowingList}
+              lang={lang} setLang={setLang}
+            />
+          )}
         </View>
-      )}
 
-      <CreatePostSheet
-        visible={createModal}
-        onClose={() => setCreateModal(false)}
-        theme={theme}
-        onCreate={handleCreatePost}
-      />
+        {!hideBottomBar && (
+          <View style={styles.floatingWrap} pointerEvents="box-none">
+            <View style={[styles.floatingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {tabs.slice(0, 2).map((t) => {
+                const active = tab === t.key;
+                const Icon = t.Icon;
+                return (
+                  <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
+                    <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
+                    <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
+                      {t.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
 
-      <ReportSheet
-        visible={reportTarget !== null}
-        onClose={() => setReportTarget(null)}
-        theme={theme}
-        targetType={reportTarget?.type}
-        targetTitle={
-          reportTarget?.item?.caption ||
-          reportTarget?.item?.title ||
-          reportTarget?.item?.text ||
-          ''
-        }
-        onSubmit={(reason) => {
-          if (reportTarget) {
-            handleReport(reportTarget.type, reportTarget.item, reason);
+              <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
+                <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
+                  <IconPlus size={26} color="#FFF" />
+                </View>
+              </TouchableOpacity>
+
+              {tabs.slice(2).map((t) => {
+                const active = tab === t.key;
+                const Icon = t.Icon;
+                return (
+                  <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={styles.navBtn}>
+                    <Icon size={22} color={active ? theme.primary : theme.textSec} filled={active} />
+                    <Text style={{ color: active ? theme.primary : theme.textSec, fontWeight: '600', fontSize: 10, marginTop: 4 }}>
+                      {t.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        <CreatePostSheet
+          visible={createModal}
+          onClose={() => setCreateModal(false)}
+          theme={theme}
+          onCreate={handleCreatePost}
+        />
+
+        <ReportSheet
+          visible={reportTarget !== null}
+          onClose={() => setReportTarget(null)}
+          theme={theme}
+          targetType={reportTarget?.type}
+                    targetTitle={
+            reportTarget?.item?.caption ||
+            reportTarget?.item?.title ||
+            reportTarget?.item?.text ||
+            ''
           }
-          setReportTarget(null);
-        }}
-      />
-    </SafeAreaView>
+          onSubmit={(reason) => {
+            if (reportTarget) {
+              handleReport(reportTarget.type, reportTarget.item, reason);
+            }
+            setReportTarget(null);
+          }}
+        />
+      </SafeAreaView>
+    </LanguageProvider>
   );
 }
 
@@ -555,7 +571,7 @@ const styles = StyleSheet.create({
   floatingBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
     width: '100%', maxWidth: 420, height: 68, borderRadius: 34, borderWidth: 1, paddingHorizontal: 14,
-        shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 },
+    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
   navBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
