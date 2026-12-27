@@ -31,6 +31,13 @@
             "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf"
           ]
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Vest использует галерею, чтобы вы могли публиковать фото и видео.",
+          "cameraPermission": "Vest использует камеру, чтобы вы могли снимать фото и видео."
+        }
       ]
     ],
     "extra": {
