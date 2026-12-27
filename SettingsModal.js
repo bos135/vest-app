@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet, Modal } from 'react-native';
 import PrivacyPolicyScreen from './PrivacyPolicyScreen';
 import { useT } from './i18n';
+import { loadState, saveState } from './storage';
 import {
   IconBack, IconProfile, IconSettings, IconBell, IconCheck,
   IconLock, IconEyeOff, IconPhone, IconClock, IconInfo, IconDocument,
@@ -24,6 +25,26 @@ export default function SettingsModal({
   const [hideOnline, setHideOnline] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(true);
   const [deleteModal, setDeleteModal] = useState(false);
+  const [privacyLoaded, setPrivacyLoaded] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const [hp, ho] = await Promise.all([
+        loadState('hidePhone', true),
+        loadState('hideOnline', false),
+      ]);
+      setHidePhone(hp);
+      setHideOnline(ho);
+      setPrivacyLoaded(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (privacyLoaded) {
+      saveState('hidePhone', hidePhone);
+      saveState('hideOnline', hideOnline);
+    }
+  }, [hidePhone, hideOnline, privacyLoaded]);
 
   const saveCustomUsername = () => {
     let clean = customHandle.trim().toLowerCase();
