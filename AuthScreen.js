@@ -51,6 +51,9 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
   const [error, setError] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [isRegister, setIsRegister] = useState(false);
+  const [regName, setRegName] = useState('');
+  const [regHandle, setRegHandle] = useState('');
 
   const cleanPhone = phone.replace(/\D/g, '');
   const fullPhone = `${country.code} ${phone}`.trim();
@@ -62,6 +65,10 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
     setError('');
     if (!validatePhone()) {
       setError(t('auth_error_phone'));
+      return;
+    }
+    if (isRegister && regName.trim().length < 2) {
+      setError('Введите имя (минимум 2 символа)');
       return;
     }
     setLoading(true);
@@ -81,12 +88,24 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      onAuth({
-        mode: 'login',
-        name: 'Создатель Vest',
-        phone: fullPhone,
-        handle: '@vest_creator',
-      });
+      if (isRegister) {
+        const handle = regHandle.trim()
+          ? '@' + regHandle.trim().replace(/^@/, '').toLowerCase()
+          : '@user_' + Date.now().toString().slice(-6);
+        onAuth({
+          mode: 'register',
+          name: regName.trim(),
+          phone: fullPhone,
+          handle,
+        });
+      } else {
+        onAuth({
+          mode: 'login',
+          name: 'Создатель Vest',
+          phone: fullPhone,
+          handle: '@vest_creator',
+        });
+      }
     }, 500);
   };
 
@@ -102,7 +121,6 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
       style={{ flex: 1, backgroundColor: theme.bg }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        {/* Шапка */}
         <View style={styles.hero}>
           <View style={[styles.heroGlow, { backgroundColor: theme.primary }]} />
           <View style={[styles.heroGlow2, { backgroundColor: theme.accent }]} />
@@ -115,6 +133,31 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
 
         <View style={styles.cardWrap}>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
+              <TouchableOpacity
+                onPress={() => { setIsRegister(false); setError(''); }}
+                style={{
+                  flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center',
+                  backgroundColor: !isRegister ? theme.primary : theme.card,
+                }}
+              >
+                <Text style={{ color: !isRegister ? '#FFF' : theme.text, fontWeight: '700', fontSize: 14 }}>
+                  Вход
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => { setIsRegister(true); setError(''); }}
+                style={{
+                  flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center',
+                  backgroundColor: isRegister ? theme.primary : theme.card,
+                }}
+              >
+                <Text style={{ color: isRegister ? '#FFF' : theme.text, fontWeight: '700', fontSize: 14 }}>
+                  Регистрация
+                </Text>
+              </TouchableOpacity>
+            </View>
+
             {!codeSent ? (
               <>
                 <Text style={[styles.label, { color: theme.textSec }]}>{t('auth_country')}</Text>
@@ -152,6 +195,34 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
                 <Text style={{ color: theme.textSec, fontSize: 12, marginBottom: 14 }}>
                   {t('auth_phone_hint')}
                 </Text>
+
+                {isRegister ? (
+                  <>
+                    <Text style={[styles.label, { color: theme.textSec }]}>ИМЯ</Text>
+                    <View style={[styles.phoneRow, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                      <TextInput
+                        value={regName}
+                        onChangeText={setRegName}
+                        placeholder="Ваше имя"
+                        placeholderTextColor={theme.textSec}
+                        style={[styles.input, { color: theme.text }]}
+                      />
+                    </View>
+                    <Text style={[styles.label, { color: theme.textSec }]}>ЮЗЕРНЕЙМ</Text>
+                    <View style={[styles.phoneRow, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                      <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>@</Text>
+                      <View style={{ width: 1, height: 22, backgroundColor: theme.border, marginHorizontal: 10 }} />
+                      <TextInput
+                        value={regHandle}
+                        onChangeText={(v) => setRegHandle(v.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())}
+                        placeholder="username"
+                        placeholderTextColor={theme.textSec}
+                        autoCapitalize="none"
+                        style={[styles.input, { color: theme.text }]}
+                      />
+                    </View>
+                  </>
+                ) : null}
               </>
             ) : (
               <>
@@ -221,7 +292,6 @@ export default function AuthScreen({ onAuth, theme, isDark }) {
         </View>
       </ScrollView>
 
-      {/* Выбор страны */}
       <Modal visible={pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setPickerOpen(false)} />
