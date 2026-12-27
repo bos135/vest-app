@@ -54,6 +54,7 @@ export default function App() {
   const [userName, setUserName] = useState('Создатель Vest');
   const [userHandle, setUserHandle] = useState('@vest_creator');
   const [userBio, setUserBio] = useState('Основатель Vest • Рилсы, фото и новые идеи');
+  const [userAvatar, setUserAvatar] = useState(null);
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
   const [hideFollowingList, setHideFollowingList] = useState(false);
 
@@ -147,7 +148,7 @@ export default function App() {
       l_posts, l_reels, l_chats, l_msgs, l_stories,
       l_saved, l_blocked, l_reports, l_hiddenPosts, l_hiddenReels,
       l_userName, l_userHandle, l_userBio, l_private, l_hideFollowing,
-      l_subscribed,
+      l_subscribed, l_userAvatar,
     ] = await Promise.all([
       loadState('posts', INITIAL_POSTS),
       loadState('reels', INITIAL_REELS),
@@ -165,6 +166,7 @@ export default function App() {
       loadState('isPrivateAccount', false),
       loadState('hideFollowingList', false),
       loadState('subscribedAuthors', INITIAL_SUBSCRIBED),
+      loadState('userAvatar', null),
     ]);
 
     setPosts(l_posts);
@@ -180,6 +182,7 @@ export default function App() {
     setUserName(l_userName);
     setUserHandle(l_userHandle);
     setUserBio(l_userBio);
+    setUserAvatar(l_userAvatar);
     setIsPrivateAccount(l_private);
     setHideFollowingList(l_hideFollowing);
     setSubscribedAuthors(l_subscribed);
@@ -229,6 +232,7 @@ export default function App() {
   useEffect(() => { if (hydrated && isLoggedIn) saveState('userName', userName); }, [userName, hydrated, isLoggedIn]);
   useEffect(() => { if (hydrated && isLoggedIn) saveState('userHandle', userHandle); }, [userHandle, hydrated, isLoggedIn]);
   useEffect(() => { if (hydrated && isLoggedIn) saveState('userBio', userBio); }, [userBio, hydrated, isLoggedIn]);
+  useEffect(() => { if (hydrated && isLoggedIn) saveState('userAvatar', userAvatar); }, [userAvatar, hydrated, isLoggedIn]);
   useEffect(() => { if (hydrated && isLoggedIn) saveState('isPrivateAccount', isPrivateAccount); }, [isPrivateAccount, hydrated, isLoggedIn]);
   useEffect(() => { if (hydrated && isLoggedIn) saveState('hideFollowingList', hideFollowingList); }, [hideFollowingList, hydrated, isLoggedIn]);
   useEffect(() => { if (hydrated && isLoggedIn) saveState('subscribedAuthors', subscribedAuthors); }, [subscribedAuthors, hydrated, isLoggedIn]);
@@ -264,6 +268,7 @@ export default function App() {
       setUserName('Создатель Vest');
       setUserHandle('@vest_creator');
       setUserBio('Основатель Vest • Рилсы, фото и новые идеи');
+      setUserAvatar(null);
       setIsPrivateAccount(false);
       setHideFollowingList(false);
       setSubscribedAuthors(INITIAL_SUBSCRIBED);
@@ -282,6 +287,7 @@ export default function App() {
         saveState('userName', 'Создатель Vest'),
         saveState('userHandle', '@vest_creator'),
         saveState('userBio', 'Основатель Vest • Рилсы, фото и новые идеи'),
+        saveState('userAvatar', null),
         saveState('isPrivateAccount', false),
         saveState('hideFollowingList', false),
         saveState('subscribedAuthors', INITIAL_SUBSCRIBED),
@@ -571,6 +577,7 @@ export default function App() {
               userName={userName} setUserName={setUserName}
               userHandle={userHandle} setUserHandle={setUserHandle}
               userBio={userBio} setUserBio={setUserBio}
+              userAvatar={userAvatar} setUserAvatar={setUserAvatar}
               isPrivateAccount={isPrivateAccount} setIsPrivateAccount={setIsPrivateAccount}
               hideFollowingList={hideFollowingList} setHideFollowingList={setHideFollowingList}
               lang={lang} setLang={setLang}
