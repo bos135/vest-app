@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet, Modal } from 'react-native';
 import PrivacyPolicyScreen from './PrivacyPolicyScreen';
+import { useT } from './i18n';
 import {
   IconBack, IconProfile, IconSettings, IconBell, IconCheck,
   IconLock, IconEyeOff, IconPhone, IconClock, IconInfo, IconDocument,
@@ -15,6 +16,7 @@ export default function SettingsModal({
   blockedUsers = [], onUnblockUser, reports = [],
   lang = 'ru', setLang,
 }) {
+  const { t } = useT();
   const [section, setSection] = useState('main');
   const [policyOpen, setPolicyOpen] = useState(false);
   const [customHandle, setCustomHandle] = useState(userHandle);
@@ -27,11 +29,11 @@ export default function SettingsModal({
     let clean = customHandle.trim().toLowerCase();
     if (!clean.startsWith('@')) clean = '@' + clean;
     if (clean.length < 6) {
-      Alert.alert('Короткий юз', 'Юзернейм должен быть от 5 символов.');
+      Alert.alert(t('settings_short_username_title'), t('settings_short_username_text'));
       return;
     }
     setUserHandle(clean);
-    Alert.alert('Готово', `Ваш юзернейм: ${clean}`);
+    Alert.alert(t('settings_done'), `${t('settings_username_done')}${clean}`);
     setSection('main');
   };
 
@@ -44,7 +46,7 @@ export default function SettingsModal({
       <TouchableOpacity onPress={() => section === 'main' ? onClose() : setSection('main')} hitSlop={10}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <IconBack size={18} color={theme.primary} />
-          <Text style={{ color: theme.primary, fontWeight: '600', fontSize: 16 }}>Назад</Text>
+          <Text style={{ color: theme.primary, fontWeight: '600', fontSize: 16 }}>{t('settings_back')}</Text>
         </View>
       </TouchableOpacity>
       <Text style={{ color: theme.text, fontWeight: '700', fontSize: 17 }}>{title}</Text>
@@ -100,9 +102,9 @@ export default function SettingsModal({
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg }}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 60 }}>
-          <ScreenHeader title="Настройки" />
+          <ScreenHeader title={t('settings_title')} />
 
-          <Section title="Аккаунт">
+          <Section title={t('settings_account')}>
             <SettingsRow
               icon={<IconProfile size={18} color={theme.text} />}
               title={userHandle}
@@ -111,34 +113,34 @@ export default function SettingsModal({
             />
           </Section>
 
-          <Section title="Приватность">
+          <Section title={t('settings_privacy')}>
             <SettingsRow
               icon={<IconLock size={18} color={theme.text} />}
-              title="Приватность профиля"
-              subtitle={isPrivateAccount ? 'Закрытый' : 'Открытый'}
+              title={t('settings_account_privacy_row')}
+              subtitle={isPrivateAccount ? t('settings_account_privacy_closed') : t('settings_account_privacy_open')}
               onPress={() => setSection('privacy')}
             />
             <SettingsRow
               icon={<IconEyeOff size={18} color={theme.text} />}
-              title="Подписки"
-              subtitle={hideFollowingList ? 'Скрыты' : 'Видны всем'}
+              title={t('settings_account_following_row')}
+              subtitle={hideFollowingList ? t('settings_account_following_hidden') : t('settings_account_following_visible')}
               onPress={() => setSection('privacy')}
             />
           </Section>
 
-          <Section title="Оформление">
+          <Section title={t('settings_appearance')}>
             <SettingsRow
               icon={isDark
                 ? <IconMoon size={18} color={theme.text} />
                 : <IconSun size={18} color={theme.text} />
               }
-              title="Тема"
-              subtitle={isDark ? 'Тёмная' : 'Светлая'}
+              title={t('settings_theme')}
+              subtitle={isDark ? t('settings_theme_dark') : t('settings_theme_light')}
               onPress={() => setIsDark(!isDark)}
             />
           </Section>
 
-          <Section title="Язык">
+          <Section title={t('settings_language')}>
             <TouchableOpacity
               onPress={() => setLang && setLang('ru')}
               style={{
@@ -147,7 +149,7 @@ export default function SettingsModal({
                 borderBottomWidth: 0.5, borderBottomColor: theme.border,
               }}
             >
-              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>Русский</Text>
+              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>{t('lang_ru')}</Text>
               {lang === 'ru' ? <IconCheck size={16} color={theme.primary} /> : null}
             </TouchableOpacity>
             <TouchableOpacity
@@ -158,24 +160,24 @@ export default function SettingsModal({
                 borderBottomWidth: 0.5, borderBottomColor: theme.border,
               }}
             >
-              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>English</Text>
+              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>{t('lang_en')}</Text>
               {lang === 'en' ? <IconCheck size={16} color={theme.primary} /> : null}
             </TouchableOpacity>
           </Section>
 
-          <Section title="Уведомления">
+          <Section title={t('settings_notifications')}>
             <SettingsRow
               icon={<IconBell size={18} color={theme.text} />}
-              title="Push-уведомления"
-              subtitle={pushEnabled ? 'Включены' : 'Выключены'}
+              title={t('settings_push')}
+              subtitle={pushEnabled ? t('settings_push_on') : t('settings_push_off')}
               onPress={() => setPushEnabled(!pushEnabled)}
             />
           </Section>
 
-          <Section title="Заблокированные">
+          <Section title={t('settings_blocked')}>
             {blockedUsers.length === 0 ? (
               <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
-                Нет заблокированных пользователей
+                {t('settings_none_blocked')}
               </Text>
             ) : (
               blockedUsers.map((handle) => (
@@ -194,16 +196,16 @@ export default function SettingsModal({
                   <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
                     @{handle}
                   </Text>
-                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>Разблокировать</Text>
+                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>{t('settings_unblock')}</Text>
                 </TouchableOpacity>
               ))
             )}
           </Section>
 
-          <Section title="Жалобы">
+          <Section title={t('settings_reports')}>
             {reports.length === 0 ? (
               <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
-                Вы ещё не отправляли жалобы
+                {t('settings_none_reports')}
               </Text>
             ) : (
               reports.map((r, idx) => (
@@ -220,10 +222,10 @@ export default function SettingsModal({
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>
-                      {r.title || 'Без названия'}
+                      {r.title || t('settings_report_no_title')}
                     </Text>
                     <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>
-                      {r.type === 'post' ? 'Пост' : r.type === 'reel' ? 'Рилс' : 'Сообщение'} • @{r.author || '—'} • {r.reason}
+                      {r.type === 'post' ? t('settings_reports_line') : r.type === 'reel' ? t('settings_reports_line_reel') : t('settings_reports_line_message')} • @{r.author || '—'} • {r.reason}
                     </Text>
                   </View>
                 </View>
@@ -231,17 +233,17 @@ export default function SettingsModal({
             )}
           </Section>
 
-          <Section title="Помощь">
+          <Section title={t('settings_help')}>
             <SettingsRow
               icon={<IconInfo size={18} color={theme.text} />}
-              title="О приложении"
-              subtitle="Vest v1.0"
-              onPress={() => Alert.alert('О приложении', 'Vest — соцсеть и мессенджер в одном приложении.')}
+              title={t('settings_about')}
+              subtitle={t('settings_about_sub')}
+              onPress={() => Alert.alert(t('settings_about_alert_title'), t('settings_about_alert_text'))}
             />
             <SettingsRow
               icon={<IconDocument size={18} color={theme.text} />}
-              title="Политика конфиденциальности"
-              subtitle="Редакция от 1 декабря 2026 г."
+              title={t('settings_policy')}
+              subtitle={t('settings_policy_sub')}
               onPress={() => setPolicyOpen(true)}
             />
           </Section>
@@ -255,7 +257,7 @@ export default function SettingsModal({
               alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 14 }}>Выйти из аккаунта</Text>
+            <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 14 }}>{t('settings_logout')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -266,11 +268,10 @@ export default function SettingsModal({
               alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 13 }}>Удалить аккаунт</Text>
+            <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 13 }}>{t('settings_delete_row')}</Text>
           </TouchableOpacity>
         </ScrollView>
 
-        {/* Красивая модалка удаления аккаунта */}
         <Modal
           visible={deleteModal}
           transparent
@@ -316,7 +317,7 @@ export default function SettingsModal({
                 marginBottom: 8,
                 letterSpacing: -0.3,
               }}>
-                Удалить аккаунт?
+                {t('settings_delete_title')}
               </Text>
 
               <Text style={{
@@ -326,7 +327,7 @@ export default function SettingsModal({
                 textAlign: 'center',
                 marginBottom: 24,
               }}>
-                Все ваши публикации, сообщения и настройки будут удалены без возможности восстановления.
+                {t('settings_delete_text')}
               </Text>
 
               <TouchableOpacity
@@ -345,7 +346,7 @@ export default function SettingsModal({
                 }}
               >
                 <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 15 }}>
-                  Удалить навсегда
+                  {t('settings_delete_confirm')}
                 </Text>
               </TouchableOpacity>
 
@@ -360,7 +361,7 @@ export default function SettingsModal({
                 }}
               >
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>
-                  Отмена
+                  {t('settings_delete_cancel')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -402,37 +403,37 @@ export default function SettingsModal({
 
     return (
       <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
-        <ScreenHeader title="Приватность" />
+        <ScreenHeader title={t('settings_privacy_title')} />
 
-        <Section title="Профиль">
+        <Section title={t('settings_privacy_section_profile')}>
           <ToggleRow
             icon={<IconLock size={18} color={theme.text} />}
-            title="Закрытый профиль"
-            subtitle="Публикации видят только подписчики"
+            title={t('settings_private_profile')}
+            subtitle={t('settings_private_profile_sub')}
             value={isPrivateAccount}
             onToggle={() => setIsPrivateAccount(!isPrivateAccount)}
           />
           <ToggleRow
             icon={<IconEyeOff size={18} color={theme.text} />}
-            title="Скрыть подписки"
-            subtitle="Другие не смогут открыть список подписок"
+            title={t('settings_hide_following')}
+            subtitle={t('settings_hide_following_sub')}
             value={hideFollowingList}
             onToggle={() => setHideFollowingList(!hideFollowingList)}
           />
         </Section>
 
-        <Section title="Личные данные">
+        <Section title={t('settings_privacy_section_personal')}>
           <ToggleRow
             icon={<IconPhone size={18} color={theme.text} />}
-            title="Скрыть номер телефона"
-            subtitle="Номер не будет виден в профиле"
+            title={t('settings_hide_phone')}
+            subtitle={t('settings_hide_phone_sub')}
             value={hidePhone}
             onToggle={() => setHidePhone(!hidePhone)}
           />
           <ToggleRow
             icon={<IconClock size={18} color={theme.text} />}
-            title="Скрыть время захода"
-            subtitle="Никто не увидит, когда вы в сети"
+            title={t('settings_hide_online')}
+            subtitle={t('settings_hide_online_sub')}
             value={hideOnline}
             onToggle={() => setHideOnline(!hideOnline)}
           />
@@ -444,14 +445,14 @@ export default function SettingsModal({
   if (section === 'username') {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
-        <ScreenHeader title="Юзернейм" />
+        <ScreenHeader title={t('settings_username_title')} />
 
         <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
           <Text style={{
             color: theme.textSec, fontWeight: '700', fontSize: 11,
             letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10,
           }}>
-            Сменить юзернейм
+            {t('settings_username_change')}
           </Text>
 
           <View style={{
@@ -465,7 +466,7 @@ export default function SettingsModal({
               value={customHandle.replace('@', '')}
               onChangeText={(v) => setCustomHandle('@' + v)}
               autoCapitalize="none"
-              placeholder="ваш_юзернейм"
+              placeholder={t('settings_username_placeholder')}
               placeholderTextColor={theme.textSec}
               style={{ flex: 1, color: theme.text, fontSize: 15, paddingVertical: 0 }}
             />
@@ -478,7 +479,7 @@ export default function SettingsModal({
               backgroundColor: theme.primary, alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.bg, fontWeight: '700', fontSize: 14 }}>Сохранить</Text>
+            <Text style={{ color: theme.bg, fontWeight: '700', fontSize: 14 }}>{t('settings_save')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
