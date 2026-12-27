@@ -4,6 +4,7 @@ import {
   Image, StyleSheet, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system';
 import VideoPlayer from './VideoPlayer';
 import {
   IconClose, IconImage, IconVideo, IconFilm, IconPlay, IconCheck,
@@ -32,6 +33,16 @@ export default function CreatePostSheet({
     }
   }, [visible]);
 
+  const copyToCache = async (uri, ext) => {
+    try {
+      const dest = FileSystem.cacheDirectory + `vest_${Date.now()}.${ext}`;
+      await FileSystem.copyAsync({ from: uri, to: dest });
+      return dest;
+    } catch (e) {
+      return uri;
+    }
+  };
+
   const pickMedia = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -43,8 +54,10 @@ export default function CreatePostSheet({
       const isVideoType = postType === 'Видео' || postType === 'Рилс';
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: isVideoType ? ['videos'] : ['images'],
-        quality: 0.9,
-        videoMaxDuration: 60,
+        quality: 1,
+        videoMaxDuration: 120,
+        allowsEditing: false,
+        exif: false,
       });
 
       if (result.canceled) return;
@@ -62,7 +75,10 @@ export default function CreatePostSheet({
           ? 'video'
           : 'image';
 
-      setMediaUri(asset.uri);
+      const ext = detectedType === 'video' ? 'mp4' : 'jpg';
+      const localUri = await copyToCache(asset.uri, ext);
+
+      setMediaUri(localUri);
       setMediaType(detectedType);
     } catch (e) {
       Alert.alert('Ошибка', 'Не удалось открыть галерею: ' + (e.message || ''));
@@ -193,7 +209,7 @@ export default function CreatePostSheet({
                   </Text>
                   <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 4 }}>
                     {postType === 'Рилс'
-                      ? 'До 60 секунд • 9:16'
+                      ? 'До 120 секунд • 9:16'
                       : 'Нажмите, чтобы открыть галерею'}
                   </Text>
                 </View>
@@ -308,19 +324,6 @@ const styles = StyleSheet.create({
   mediaPreview: {
     width: '100%',
     height: 220,
-  },
-  playBadge: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    marginLeft: -24,
-    marginTop: -24,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   changeBadge: {
     position: 'absolute',
