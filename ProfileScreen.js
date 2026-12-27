@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  StyleSheet, useWindowDimensions, Image, Animated, Easing,
+  StyleSheet, useWindowDimensions, Image, Animated, Easing, Alert,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
 import {
@@ -34,6 +35,7 @@ export default function ProfileScreen({
   userName, setUserName,
   userHandle, setUserHandle,
   userBio, setUserBio,
+  userAvatar, setUserAvatar,
   isPrivateAccount, setIsPrivateAccount,
   hideFollowingList, setHideFollowingList,
   lang = 'ru', setLang,
@@ -49,7 +51,6 @@ export default function ProfileScreen({
   const [tab, setTab] = useState('posts');
   const [hiddenSuggested, setHiddenSuggested] = useState([]);
 
-  // Плавное появление
   const fade = useRef(new Animated.Value(0)).current;
   const slide = useRef(new Animated.Value(18)).current;
   useEffect(() => {
@@ -70,6 +71,27 @@ export default function ProfileScreen({
   const savedItems = posts.filter((p) => savedPosts.includes(p.id));
 
   const suggestedVisible = SUGGESTED.filter((s) => !hiddenSuggested.includes(s.handle));
+
+  const pickAvatar = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Нет доступа', 'Разрешите доступ к галерее в настройках устройства.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        allowsEditing: true,
+        aspect: [1, 1],
+      });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      if (setUserAvatar) setUserAvatar(asset.uri);
+    } catch (e) {
+      Alert.alert('Ошибка', 'Не удалось выбрать фото: ' + (e.message || ''));
+    }
+  };
 
   if (settingsOpen) {
     return (
@@ -97,7 +119,7 @@ export default function ProfileScreen({
       contentContainerStyle={{ paddingBottom: 120 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* ====== ВЕРХНЯЯ ПАНЕЛЬ ====== */}
+      {/* Верхняя панель */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.topIconBtn} onPress={() => setEditModal(true)} activeOpacity={0.7}>
           <IconPlus size={22} color={theme.text} />
@@ -112,11 +134,10 @@ export default function ProfileScreen({
         </View>
       </View>
 
-      {/* ====== ШАПКА ПРОФИЛЯ ====== */}
+      {/* Шапка профиля */}
       <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }] }}>
         <View style={styles.headerRow}>
-          {/* Аватар */}
-          <View style={{ alignItems: 'center', width: 98 }}>
+          <View style={{ alignItems: 'center', width: 102 }}>
             <TouchableOpacity
               style={[styles.thoughtBubble, { backgroundColor: theme.surface, borderColor: theme.border }]}
               activeOpacity={0.75}
@@ -128,14 +149,20 @@ export default function ProfileScreen({
             </TouchableOpacity>
 
             <View style={styles.avatarWrap}>
-              <View style={[styles.avatarRing, { borderColor: theme.primary }]}>
-                <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
-                  <Text style={styles.avatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
+              <TouchableOpacity onPress={pickAvatar} activeOpacity={0.85}>
+                <View style={[styles.avatarRing, { borderColor: theme.primary }]}>
+                  {userAvatar ? (
+                    <Image source={{ uri: userAvatar }} style={styles.avatarImg} />
+                  ) : (
+                    <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
+                      <Text style={styles.avatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
+                    </View>
+                  )}
                 </View>
-              </View>
+              </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.avatarPlus, { backgroundColor: theme.surface, borderColor: theme.bg }]}
-                onPress={() => setEditModal(true)}
+                onPress={pickAvatar}
                 activeOpacity={0.8}
               >
                 <IconPlus size={12} color={theme.text} />
@@ -144,7 +171,6 @@ export default function ProfileScreen({
             </View>
           </View>
 
-          {/* Имя + статистика */}
           <View style={{ flex: 1, marginLeft: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Text style={[styles.username, { color: theme.text }]} numberOfLines={1}>
@@ -179,20 +205,14 @@ export default function ProfileScreen({
           </View>
         </View>
 
-        {/* ====== СТАТУС / БИО ====== */}
+        {/* Био / приватность */}
         <View style={{ paddingHorizontal: 16, marginTop: 14, gap: 8 }}>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {isPrivateAccount ? (
             <View style={[styles.statusPill, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <View style={[styles.statusDot, { backgroundColor: theme.textSec }]} />
-              <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>В спящем режиме</Text>
+              <IconLock size={11} color={theme.textSec} />
+              <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '600' }}>Закрытый профиль</Text>
             </View>
-            {isPrivateAccount ? (
-              <View style={[styles.statusPill, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                <IconLock size={11} color={theme.textSec} />
-                <Text style={{ color: theme.textSec, fontSize: 12, fontWeight: '600' }}>Закрытый</Text>
-              </View>
-            ) : null}
-          </View>
+          ) : null}
 
           {userBio ? (
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} activeOpacity={0.7} onPress={() => setEditModal(true)}>
@@ -204,7 +224,7 @@ export default function ProfileScreen({
           ) : null}
         </View>
 
-        {/* ====== КНОПКИ ====== */}
+        {/* Кнопки */}
         <View style={styles.buttonsRow}>
           <TouchableOpacity
             style={[styles.btn, { backgroundColor: theme.surface, borderColor: theme.border }]}
@@ -228,12 +248,12 @@ export default function ProfileScreen({
           </TouchableOpacity>
         </View>
       </Animated.View>
-      {/* ====== ИНТЕРЕСНЫЕ ЛЮДИ ====== */}
+      {/* ====== ВОЗМОЖНО ЗНАКОМЫЕ ====== */}
       {suggestedVisible.length > 0 ? (
         <View style={{ marginTop: 24 }}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>Интересные люди</Text>
-            <TouchableOpacity activeOpacity={0.7}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Возможно знакомые</Text>
+            <TouchableOpacity activeOpacity={0.7} onPress={() => setMyListModal('suggested')}>
               <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>Все</Text>
             </TouchableOpacity>
           </View>
@@ -251,9 +271,14 @@ export default function ProfileScreen({
                   style={[styles.suggestCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
                 >
                   <View style={styles.suggestTop}>
-                    <View style={[styles.suggestAvatar, { backgroundColor: s.color }]}>
-                      <Text style={styles.suggestAvatarLetter}>{s.name[0].toUpperCase()}</Text>
-                    </View>
+                    <TouchableOpacity
+                      onPress={() => setViewingUser(s.handle)}
+                      activeOpacity={0.8}
+                    >
+                      <View style={[styles.suggestAvatar, { backgroundColor: s.color }]}>
+                        <Text style={styles.suggestAvatarLetter}>{s.name[0].toUpperCase()}</Text>
+                      </View>
+                    </TouchableOpacity>
                     <TouchableOpacity
                       hitSlop={10}
                       onPress={() => setHiddenSuggested((prev) => [...prev, s.handle])}
@@ -262,12 +287,14 @@ export default function ProfileScreen({
                     </TouchableOpacity>
                   </View>
 
-                  <Text style={[styles.suggestName, { color: theme.text }]} numberOfLines={1}>
-                    {s.name}
-                  </Text>
-                  <Text style={[styles.suggestMutual, { color: theme.textSec }]} numberOfLines={1}>
-                    {s.mutual > 0 ? `${s.mutual} общих подписчиков` : 'Аккаунт зарегистрирован'}
-                  </Text>
+                  <TouchableOpacity onPress={() => setViewingUser(s.handle)} activeOpacity={0.8}>
+                    <Text style={[styles.suggestName, { color: theme.text }]} numberOfLines={1}>
+                      {s.name}
+                    </Text>
+                    <Text style={[styles.suggestMutual, { color: theme.textSec }]} numberOfLines={1}>
+                      {s.mutual > 0 ? `${s.mutual} общих подписчиков` : 'Аккаунт зарегистрирован'}
+                    </Text>
+                  </TouchableOpacity>
 
                   <TouchableOpacity
                     style={[
@@ -383,7 +410,7 @@ export default function ProfileScreen({
         </View>
       )}
 
-      {/* ====== МОДАЛКА: ПОДПИСЧИКИ / ПОДПИСКИ ====== */}
+      {/* ====== МОДАЛКА: ПОДПИСЧИКИ / ПОДПИСКИ / ВОЗМОЖНО ЗНАКОМЫЕ ====== */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
         <View style={styles.modalBackdrop}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMyListModal(null)} />
@@ -396,6 +423,8 @@ export default function ProfileScreen({
               <Text style={[styles.sheetTitle, { color: theme.text }]}>
                 {myListModal === 'followers'
                   ? 'Подписчики'
+                  : myListModal === 'suggested'
+                  ? 'Возможно знакомые'
                   : hideFollowingList
                   ? 'Подписки скрыты'
                   : `Подписки (${subscribedAuthors.length})`}
@@ -418,6 +447,44 @@ export default function ProfileScreen({
                     </Text>
                   </View>
                 </View>
+              ) : myListModal === 'suggested' ? (
+                suggestedVisible.map((s) => {
+                  const followed = subscribedAuthors.includes(s.handle);
+                  return (
+                    <View
+                      key={s.handle}
+                      style={[styles.personRow, { borderBottomColor: theme.border }]}
+                    >
+                      <TouchableOpacity
+                        onPress={() => { setMyListModal(null); setViewingUser(s.handle); }}
+                        activeOpacity={0.7}
+                        style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+                      >
+                        <View style={[styles.personAvatar, { backgroundColor: s.color }]}>
+                          <Text style={styles.personAvatarLetter}>{s.name[0]}</Text>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.personName, { color: theme.text }]}>{s.name}</Text>
+                          <Text style={[styles.personHandle, { color: theme.textSec }]}>@{s.handle}</Text>
+                        </View>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => onToggleSubscribe && onToggleSubscribe(s.handle)}
+                        activeOpacity={0.8}
+                        style={{
+                          paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10,
+                          backgroundColor: followed ? theme.card : theme.primary,
+                          borderWidth: 1,
+                          borderColor: followed ? theme.border : theme.primary,
+                        }}
+                      >
+                        <Text style={{ color: followed ? theme.text : '#FFF', fontSize: 12, fontWeight: '800' }}>
+                          {followed ? 'Вы подписаны' : 'Подписаться'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })
               ) : (
                 (myListModal === 'followers' ? MY_FOLLOWERS : followingPeople).map((person) => (
                   <TouchableOpacity
@@ -449,6 +516,26 @@ export default function ProfileScreen({
               <Text style={[styles.editTitle, { color: theme.text }]}>Редактировать профиль</Text>
               <TouchableOpacity onPress={() => setEditModal(false)} hitSlop={12}>
                 <IconClose size={20} color={theme.textSec} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Кнопка смены аватарки */}
+            <View style={{ alignItems: 'center', marginBottom: 18 }}>
+              <TouchableOpacity onPress={pickAvatar} activeOpacity={0.85}>
+                <View style={[styles.editAvatarRing, { borderColor: theme.primary }]}>
+                  {userAvatar ? (
+                    <Image source={{ uri: userAvatar }} style={styles.editAvatarImg} />
+                  ) : (
+                    <View style={[styles.editAvatarFallback, { backgroundColor: theme.primary }]}>
+                      <Text style={styles.editAvatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
+                    </View>
+                  )}
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={pickAvatar} activeOpacity={0.7} style={{ marginTop: 10 }}>
+                <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>
+                  Сменить фото профиля
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -511,7 +598,11 @@ export default function ProfileScreen({
               <>
                 <View style={styles.viewHeader}>
                   <View style={[styles.viewAvatar, { backgroundColor: theme.primary }]}>
-                    <Text style={styles.viewAvatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
+                    {userAvatar ? (
+                      <Image source={{ uri: userAvatar }} style={styles.viewAvatarImg} />
+                    ) : (
+                      <Text style={styles.viewAvatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
+                    )}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.viewName, { color: theme.text }]}>{userName}</Text>
@@ -609,6 +700,7 @@ const styles = StyleSheet.create({
     width: 78, height: 78, borderRadius: 39,
     justifyContent: 'center', alignItems: 'center',
   },
+  avatarImg: { width: 78, height: 78, borderRadius: 39 },
   avatarLetter: { color: '#FFF', fontSize: 30, fontWeight: '900' },
   avatarPlus: {
     position: 'absolute', bottom: -2, right: -2,
@@ -634,7 +726,7 @@ const styles = StyleSheet.create({
   statusPill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 10, paddingVertical: 6,
-    borderRadius: 12, borderWidth: 1,
+    borderRadius: 12, borderWidth: 1, alignSelf: 'flex-start',
   },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
 
@@ -761,6 +853,18 @@ const styles = StyleSheet.create({
   editCard: { borderRadius: 24, padding: 22, borderWidth: 1 },
   editHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   editTitle: { fontSize: 19, fontWeight: '900', letterSpacing: -0.3 },
+  editAvatarRing: {
+    width: 96, height: 96, borderRadius: 48,
+    borderWidth: 2, padding: 3,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  editAvatarImg: { width: 86, height: 86, borderRadius: 43 },
+  editAvatarFallback: {
+    width: 86, height: 86, borderRadius: 43,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  editAvatarLetter: { color: '#FFF', fontSize: 30, fontWeight: '900' },
+
   fieldLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, marginBottom: 6 },
   fieldInput: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12, fontSize: 15 },
   fieldMultiline: { minHeight: 78, textAlignVertical: 'top' },
@@ -778,7 +882,8 @@ const styles = StyleSheet.create({
   primaryBtnText: { color: '#FFF', fontWeight: '800', fontSize: 15, marginLeft: 8 },
 
   viewHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  viewAvatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
+  viewAvatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+  viewAvatarImg: { width: 40, height: 40, borderRadius: 20 },
   viewAvatarLetter: { color: '#FFF', fontWeight: '900', fontSize: 15 },
   viewName: { fontSize: 15, fontWeight: '800' },
   viewMeta: { fontSize: 12, marginTop: 1 },
