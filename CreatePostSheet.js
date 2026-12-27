@@ -39,16 +39,31 @@ export default function CreatePostSheet({
         Alert.alert('Нет доступа', 'Разрешите доступ к галерее в настройках устройства.');
         return;
       }
+
       const isVideoType = postType === 'Видео' || postType === 'Рилс';
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: isVideoType ? ['videos'] : ['images'],
         quality: 0.9,
         videoMaxDuration: 60,
       });
+
       if (result.canceled) return;
-      const asset = result.assets[0];
+
+      const asset = result.assets && result.assets[0];
+      if (!asset || !asset.uri) {
+        Alert.alert('Ошибка', 'Не удалось получить файл из галереи.');
+        return;
+      }
+
+      const detectedType =
+        asset.type === 'video' ||
+        (asset.mimeType || '').startsWith('video') ||
+        isVideoType
+          ? 'video'
+          : 'image';
+
       setMediaUri(asset.uri);
-      setMediaType(asset.type || (isVideoType ? 'video' : 'image'));
+      setMediaType(detectedType);
     } catch (e) {
       Alert.alert('Ошибка', 'Не удалось открыть галерею: ' + (e.message || ''));
     }
@@ -57,13 +72,20 @@ export default function CreatePostSheet({
   const canPublish = postText.trim().length > 0 || mediaUri;
 
   const handlePublish = () => {
-    if (!canPublish) return;
-    onCreate({
-      type: postType,
-      text: postText.trim(),
-      mediaUri,
-      mediaType,
-    });
+    if (!canPublish) {
+      Alert.alert('Пусто', 'Добавьте текст или выберите фото/видео.');
+      return;
+    }
+    try {
+      onCreate({
+        type: postType,
+        text: postText.trim(),
+        mediaUri,
+        mediaType,
+      });
+    } catch (e) {
+      Alert.alert('Ошибка', 'Не удалось опубликовать: ' + (e.message || ''));
+    }
   };
 
   return (
@@ -149,7 +171,6 @@ export default function CreatePostSheet({
                       resizeMode="cover"
                     />
                   )}
-                  {null}
                   <View style={styles.changeBadge}>
                     <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12 }}>Изменить</Text>
                   </View>
