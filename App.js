@@ -245,7 +245,53 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    clearUser();
     setIsLoggedIn(false);
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      setPosts(INITIAL_POSTS);
+      setReels(INITIAL_REELS);
+      setChats(defaultChats());
+      setMsgs(defaultMsgs());
+      setStories([]);
+      setSavedPosts([]);
+      setBlockedUsers([]);
+      setReports([]);
+      setHiddenPosts([]);
+      setHiddenReels([]);
+      setUserName('Создатель Vest');
+      setUserHandle('@vest_creator');
+      setUserBio('Основатель Vest • Рилсы, фото и новые идеи');
+      setIsPrivateAccount(false);
+      setHideFollowingList(false);
+      setSubscribedAuthors(INITIAL_SUBSCRIBED);
+
+      await Promise.all([
+        saveState('posts', INITIAL_POSTS),
+        saveState('reels', INITIAL_REELS),
+        saveState('chats', defaultChats()),
+        saveState('msgs', defaultMsgs()),
+        saveState('stories', []),
+        saveState('savedPosts', []),
+        saveState('blockedUsers', []),
+        saveState('reports', []),
+        saveState('hiddenPosts', []),
+        saveState('hiddenReels', []),
+        saveState('userName', 'Создатель Vest'),
+        saveState('userHandle', '@vest_creator'),
+        saveState('userBio', 'Основатель Vest • Рилсы, фото и новые идеи'),
+        saveState('isPrivateAccount', false),
+        saveState('hideFollowingList', false),
+        saveState('subscribedAuthors', INITIAL_SUBSCRIBED),
+      ]);
+
+      clearUser();
+      setIsLoggedIn(false);
+    } catch (e) {
+      Alert.alert('Ошибка', 'Не удалось удалить аккаунт. Попробуйте ещё раз.');
+    }
   };
 
   if (!hydrated) {
@@ -464,7 +510,6 @@ export default function App() {
     { key: 'chats', label: T.chats, Icon: IconChats },
     { key: 'profile', label: T.profile, Icon: IconProfile },
   ];
-
   return (
     <LanguageProvider initialLang={lang} onChange={setLang}>
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -514,7 +559,9 @@ export default function App() {
           {tab === 'profile' && (
             <ProfileScreen
               theme={theme} isDark={isDark} setIsDark={setIsDark} phone={phone}
-              onLogout={handleLogout} posts={posts} reels={reels}
+              onLogout={handleLogout}
+              onDeleteAccount={handleDeleteAccount}
+              posts={posts} reels={reels}
               subscribedAuthors={subscribedAuthors}
               onToggleSubscribe={toggleSubscribe}
               blockedUsers={blockedUsers}
@@ -547,7 +594,7 @@ export default function App() {
                 );
               })}
 
-                            <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
+              <TouchableOpacity onPress={() => setCreateModal(true)} style={styles.plusWrap}>
                 <View style={[styles.plusBtn, { backgroundColor: theme.primary }]}>
                   <IconPlus size={26} color="#FFF" />
                 </View>
