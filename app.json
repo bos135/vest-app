@@ -5,14 +5,16 @@
     "owner": "vadimka4146s-team",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": false,
+    "scheme": "vest",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vest.socialapp"
     },
     "android": {
-      "package": "com.vest.socialapp"
+      "package": "com.vest.socialapp",
+      "versionCode": 1
     },
     "plugins": [
       [
