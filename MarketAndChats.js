@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
-  KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert
+  KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert, Animated
 } from 'react-native';
 import UserProfileModal from './UserProfileModal';
 import MessageMenu from './MessageMenu';
@@ -85,8 +85,33 @@ function VideoNote({ theme, message, size = 150 }) {
   );
 }
 
-function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpenReport, onForward, onOpenMenu }) {
-  const [pickerOpen, setPickerOpen] = useState(false);
+function ReactionPicker({ theme, message, onPick, onClose }) {
+  if (!message) return null;
+  return (
+    <View style={[
+      styles.reactionPanel,
+      {
+        backgroundColor: theme.surface,
+        borderColor: theme.border,
+        alignSelf: message.me ? 'flex-end' : 'flex-start',
+        marginHorizontal: 14,
+        marginBottom: 6,
+      },
+    ]}>
+      {QUICK_EMOJIS.map((e) => (
+        <TouchableOpacity
+          key={e}
+          onPress={() => onPick(e)}
+          style={{ paddingHorizontal: 6, paddingVertical: 4 }}
+        >
+          <Text style={{ fontSize: 22 }}>{e}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpenReport, onForward, onOpenMenu, pickerOpen, onOpenPicker, onClosePicker }) {
   const handleTap = useDoubleTap(() => onToggleMessageReaction(chatId, message.id, '❤️'));
 
   const reactionsEntries = message.reactions
@@ -98,7 +123,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
       <View style={{ marginBottom: 12, alignItems: message.me ? 'flex-end' : 'flex-start' }}>
         <Pressable
           onPress={handleTap}
-          onLongPress={() => onOpenMenu && onOpenMenu(message)}
+          onLongPress={() => onOpenPicker && onOpenPicker(message)}
           delayLongPress={280}
         >
           <VideoNote theme={theme} message={message} />
@@ -121,20 +146,12 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
         ) : null}
 
         {pickerOpen ? (
-          <View style={[
-            styles.reactionPanel,
-            { backgroundColor: theme.surface, borderColor: theme.border, alignSelf: message.me ? 'flex-end' : 'flex-start' },
-          ]}>
-            {QUICK_EMOJIS.map((e) => (
-              <TouchableOpacity
-                key={e}
-                onPress={() => { onToggleMessageReaction(chatId, message.id, e); setPickerOpen(false); }}
-                style={{ padding: 6 }}
-              >
-                <Text style={{ fontSize: 20 }}>{e}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <ReactionPicker
+            theme={theme}
+            message={message}
+            onPick={(e) => { onToggleMessageReaction(chatId, message.id, e); onClosePicker && onClosePicker(); }}
+            onClose={onClosePicker}
+          />
         ) : null}
       </View>
     );
@@ -144,7 +161,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
     <View style={{ marginBottom: 10 }}>
       <Pressable
         onPress={handleTap}
-        onLongPress={() => onOpenMenu && onOpenMenu(message)}
+        onLongPress={() => onOpenPicker && onOpenPicker(message)}
         delayLongPress={280}
         style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '78%' }]}
       >
@@ -220,20 +237,12 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
       ) : null}
 
       {pickerOpen ? (
-        <View style={[
-          styles.reactionPanel,
-          { backgroundColor: theme.surface, borderColor: theme.border, alignSelf: message.me ? 'flex-end' : 'flex-start' },
-        ]}>
-          {QUICK_EMOJIS.map((e) => (
-            <TouchableOpacity
-              key={e}
-              onPress={() => { onToggleMessageReaction(chatId, message.id, e); setPickerOpen(false); }}
-              style={{ padding: 6 }}
-            >
-              <Text style={{ fontSize: 20 }}>{e}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <ReactionPicker
+          theme={theme}
+          message={message}
+          onPick={(e) => { onToggleMessageReaction(chatId, message.id, e); onClosePicker && onClosePicker(); }}
+          onClose={onClosePicker}
+        />
       ) : null}
     </View>
   );
@@ -261,6 +270,7 @@ export function ChatsScreen({
   const [viewingUser, setViewingUser] = useState(null);
   const [forwardMessage, setForwardMessage] = useState(null);
   const [menuMessage, setMenuMessage] = useState(null);
+  const [pickerMessage, setPickerMessage] = useState(null);
 
   const q = search.trim().toLowerCase();
   const archivedCount = chats.filter((c) => c.archived).length;
@@ -548,6 +558,9 @@ export function ChatsScreen({
               onOpenReport={onOpenReport}
               onForward={(msg) => setForwardMessage(msg)}
               onOpenMenu={(msg) => setMenuMessage(msg)}
+              pickerOpen={pickerMessage?.id === m.id}
+              onOpenPicker={(msg) => setPickerMessage(msg)}
+              onClosePicker={() => setPickerMessage(null)}
             />
           ))}
         </ScrollView>
@@ -717,13 +730,13 @@ export function ChatsScreen({
                     <StoryAvatar name={c.name} color={theme.primary} size={40} theme={theme} hasStory={false} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
-                      <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
+                                            <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
                     </View>
                     <IconChevronRight size={16} color={theme.textSec} />
                   </TouchableOpacity>
                 ))}
             </ScrollView>
-                    </View>
+          </View>
         </View>
       </Modal>
 
@@ -742,7 +755,9 @@ export function ChatsScreen({
           }
         }}
         onReactions={() => {
-          // можно потом открыть пикер эмодзи
+          if (menuMessage) {
+            setPickerMessage(menuMessage);
+          }
         }}
       />
 
