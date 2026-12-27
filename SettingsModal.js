@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, StyleSheet, Modal } from 'react-native';
 import PrivacyPolicyScreen from './PrivacyPolicyScreen';
 import {
   IconBack, IconProfile, IconSettings, IconBell, IconCheck,
@@ -21,6 +21,7 @@ export default function SettingsModal({
   const [hidePhone, setHidePhone] = useState(true);
   const [hideOnline, setHideOnline] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(true);
+  const [deleteModal, setDeleteModal] = useState(false);
 
   const saveCustomUsername = () => {
     let clean = customHandle.trim().toLowerCase();
@@ -97,192 +98,275 @@ export default function SettingsModal({
 
   if (section === 'main') {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
-        <ScreenHeader title="Настройки" />
+      <View style={{ flex: 1, backgroundColor: theme.bg }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 60 }}>
+          <ScreenHeader title="Настройки" />
 
-        <Section title="Аккаунт">
-          <SettingsRow
-            icon={<IconProfile size={18} color={theme.text} />}
-            title={userHandle}
-            subtitle={phone}
-            onPress={() => setSection('username')}
-          />
-        </Section>
+          <Section title="Аккаунт">
+            <SettingsRow
+              icon={<IconProfile size={18} color={theme.text} />}
+              title={userHandle}
+              subtitle={phone}
+              onPress={() => setSection('username')}
+            />
+          </Section>
 
-        <Section title="Приватность">
-          <SettingsRow
-            icon={<IconLock size={18} color={theme.text} />}
-            title="Приватность профиля"
-            subtitle={isPrivateAccount ? 'Закрытый' : 'Открытый'}
-            onPress={() => setSection('privacy')}
-          />
-          <SettingsRow
-            icon={<IconEyeOff size={18} color={theme.text} />}
-            title="Подписки"
-            subtitle={hideFollowingList ? 'Скрыты' : 'Видны всем'}
-            onPress={() => setSection('privacy')}
-          />
-        </Section>
+          <Section title="Приватность">
+            <SettingsRow
+              icon={<IconLock size={18} color={theme.text} />}
+              title="Приватность профиля"
+              subtitle={isPrivateAccount ? 'Закрытый' : 'Открытый'}
+              onPress={() => setSection('privacy')}
+            />
+            <SettingsRow
+              icon={<IconEyeOff size={18} color={theme.text} />}
+              title="Подписки"
+              subtitle={hideFollowingList ? 'Скрыты' : 'Видны всем'}
+              onPress={() => setSection('privacy')}
+            />
+          </Section>
 
-        <Section title="Оформление">
-          <SettingsRow
-            icon={isDark
-              ? <IconMoon size={18} color={theme.text} />
-              : <IconSun size={18} color={theme.text} />
-            }
-            title="Тема"
-            subtitle={isDark ? 'Тёмная' : 'Светлая'}
-            onPress={() => setIsDark(!isDark)}
-          />
-        </Section>
+          <Section title="Оформление">
+            <SettingsRow
+              icon={isDark
+                ? <IconMoon size={18} color={theme.text} />
+                : <IconSun size={18} color={theme.text} />
+              }
+              title="Тема"
+              subtitle={isDark ? 'Тёмная' : 'Светлая'}
+              onPress={() => setIsDark(!isDark)}
+            />
+          </Section>
 
-        <Section title="Язык">
+          <Section title="Язык">
+            <TouchableOpacity
+              onPress={() => setLang && setLang('ru')}
+              style={{
+                flexDirection: 'row', alignItems: 'center',
+                paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                borderBottomWidth: 0.5, borderBottomColor: theme.border,
+              }}
+            >
+              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>Русский</Text>
+              {lang === 'ru' ? <IconCheck size={16} color={theme.primary} /> : null}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setLang && setLang('en')}
+              style={{
+                flexDirection: 'row', alignItems: 'center',
+                paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                borderBottomWidth: 0.5, borderBottomColor: theme.border,
+              }}
+            >
+              <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>English</Text>
+              {lang === 'en' ? <IconCheck size={16} color={theme.primary} /> : null}
+            </TouchableOpacity>
+          </Section>
+
+          <Section title="Уведомления">
+            <SettingsRow
+              icon={<IconBell size={18} color={theme.text} />}
+              title="Push-уведомления"
+              subtitle={pushEnabled ? 'Включены' : 'Выключены'}
+              onPress={() => setPushEnabled(!pushEnabled)}
+            />
+          </Section>
+
+          <Section title="Заблокированные">
+            {blockedUsers.length === 0 ? (
+              <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
+                Нет заблокированных пользователей
+              </Text>
+            ) : (
+              blockedUsers.map((handle) => (
+                <TouchableOpacity
+                  key={handle}
+                  onPress={() => onUnblockUser && onUnblockUser(handle)}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center',
+                    paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                    borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                  }}
+                >
+                  <View style={{ width: 24, alignItems: 'center' }}>
+                    <IconLock size={18} color={theme.text} />
+                  </View>
+                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
+                    @{handle}
+                  </Text>
+                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>Разблокировать</Text>
+                </TouchableOpacity>
+              ))
+            )}
+          </Section>
+
+          <Section title="Жалобы">
+            {reports.length === 0 ? (
+              <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
+                Вы ещё не отправляли жалобы
+              </Text>
+            ) : (
+              reports.map((r, idx) => (
+                <View
+                  key={`${r.itemId || idx}_${idx}`}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center',
+                    paddingVertical: 14, paddingHorizontal: 20, gap: 14,
+                    borderBottomWidth: 0.5, borderBottomColor: theme.border,
+                  }}
+                >
+                  <View style={{ width: 24, alignItems: 'center' }}>
+                    <IconClose size={16} color={theme.danger} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>
+                      {r.title || 'Без названия'}
+                    </Text>
+                    <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>
+                      {r.type === 'post' ? 'Пост' : r.type === 'reel' ? 'Рилс' : 'Сообщение'} • @{r.author || '—'} • {r.reason}
+                    </Text>
+                  </View>
+                </View>
+              ))
+            )}
+          </Section>
+
+          <Section title="Помощь">
+            <SettingsRow
+              icon={<IconInfo size={18} color={theme.text} />}
+              title="О приложении"
+              subtitle="Vest v1.0"
+              onPress={() => Alert.alert('О приложении', 'Vest — соцсеть и мессенджер в одном приложении.')}
+            />
+            <SettingsRow
+              icon={<IconDocument size={18} color={theme.text} />}
+              title="Политика конфиденциальности"
+              subtitle="Редакция от 1 декабря 2026 г."
+              onPress={() => setPolicyOpen(true)}
+            />
+          </Section>
+
           <TouchableOpacity
-            onPress={() => setLang && setLang('ru')}
+            onPress={onLogout}
             style={{
-              flexDirection: 'row', alignItems: 'center',
-              paddingVertical: 14, paddingHorizontal: 20, gap: 14,
-              borderBottomWidth: 0.5, borderBottomColor: theme.border,
+              marginTop: 28, marginHorizontal: 20,
+              paddingVertical: 14, borderRadius: 12,
+              borderWidth: 1, borderColor: theme.danger,
+              alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>Русский</Text>
-            {lang === 'ru' ? <IconCheck size={16} color={theme.primary} /> : null}
+            <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 14 }}>Выйти из аккаунта</Text>
           </TouchableOpacity>
+
           <TouchableOpacity
-            onPress={() => setLang && setLang('en')}
+            onPress={() => setDeleteModal(true)}
             style={{
-              flexDirection: 'row', alignItems: 'center',
-              paddingVertical: 14, paddingHorizontal: 20, gap: 14,
-              borderBottomWidth: 0.5, borderBottomColor: theme.border,
+              marginTop: 12, marginHorizontal: 20,
+              paddingVertical: 14, borderRadius: 12,
+              alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>English</Text>
-            {lang === 'en' ? <IconCheck size={16} color={theme.primary} /> : null}
+            <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 13 }}>Удалить аккаунт</Text>
           </TouchableOpacity>
-        </Section>
+        </ScrollView>
 
-        <Section title="Уведомления">
-          <SettingsRow
-            icon={<IconBell size={18} color={theme.text} />}
-            title="Push-уведомления"
-            subtitle={pushEnabled ? 'Включены' : 'Выключены'}
-            onPress={() => setPushEnabled(!pushEnabled)}
-          />
-        </Section>
-
-        <Section title="Заблокированные">
-          {blockedUsers.length === 0 ? (
-            <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
-              Нет заблокированных пользователей
-            </Text>
-          ) : (
-            blockedUsers.map((handle) => (
-              <TouchableOpacity
-                key={handle}
-                onPress={() => onUnblockUser && onUnblockUser(handle)}
-                style={{
-                  flexDirection: 'row', alignItems: 'center',
-                  paddingVertical: 14, paddingHorizontal: 20, gap: 14,
-                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
-                }}
-              >
-                <View style={{ width: 24, alignItems: 'center' }}>
-                  <IconLock size={18} color={theme.text} />
-                </View>
-                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15, flex: 1 }}>
-                  @{handle}
-                </Text>
-                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>Разблокировать</Text>
-              </TouchableOpacity>
-            ))
-          )}
-        </Section>
-
-        <Section title="Жалобы">
-          {reports.length === 0 ? (
-            <Text style={{ color: theme.textSec, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 }}>
-              Вы ещё не отправляли жалобы
-            </Text>
-          ) : (
-            reports.map((r, idx) => (
-              <View
-                key={`${r.itemId || idx}_${idx}`}
-                style={{
-                  flexDirection: 'row', alignItems: 'center',
-                  paddingVertical: 14, paddingHorizontal: 20, gap: 14,
-                  borderBottomWidth: 0.5, borderBottomColor: theme.border,
-                }}
-              >
-                <View style={{ width: 24, alignItems: 'center' }}>
-                  <IconClose size={16} color={theme.danger} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>
-                    {r.title || 'Без названия'}
-                  </Text>
-                  <Text style={{ color: theme.textSec, fontSize: 12, marginTop: 2 }}>
-                    {r.type === 'post' ? 'Пост' : r.type === 'reel' ? 'Рилс' : 'Сообщение'} • @{r.author || '—'} • {r.reason}
-                  </Text>
-                </View>
+        {/* Красивая модалка удаления аккаунта */}
+        <Modal
+          visible={deleteModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setDeleteModal(false)}
+        >
+          <View style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.65)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 24,
+          }}>
+            <View style={{
+              width: '100%',
+              maxWidth: 380,
+              backgroundColor: theme.surface,
+              borderRadius: 24,
+              padding: 24,
+              borderWidth: 1,
+              borderColor: theme.border,
+              shadowColor: '#000',
+              shadowOpacity: 0.4,
+              shadowRadius: 24,
+              shadowOffset: { width: 0, height: 12 },
+              elevation: 16,
+            }}>
+              <View style={{
+                width: 64, height: 64, borderRadius: 32,
+                backgroundColor: 'rgba(255,59,92,0.12)',
+                justifyContent: 'center', alignItems: 'center',
+                alignSelf: 'center',
+                marginBottom: 16,
+              }}>
+                <IconTrash size={28} color={theme.danger} />
               </View>
-            ))
-          )}
-        </Section>
 
-        <Section title="Помощь">
-          <SettingsRow
-            icon={<IconInfo size={18} color={theme.text} />}
-            title="О приложении"
-            subtitle="Vest v1.0"
-            onPress={() => Alert.alert('О приложении', 'Vest — соцсеть и мессенджер в одном приложении.')}
-          />
-          <SettingsRow
-            icon={<IconDocument size={18} color={theme.text} />}
-            title="Политика конфиденциальности"
-            subtitle="Редакция от 1 декабря 2026 г."
-            onPress={() => setPolicyOpen(true)}
-          />
-        </Section>
+              <Text style={{
+                color: theme.text,
+                fontSize: 20,
+                fontWeight: '900',
+                textAlign: 'center',
+                marginBottom: 8,
+                letterSpacing: -0.3,
+              }}>
+                Удалить аккаунт?
+              </Text>
 
-        <TouchableOpacity
-          onPress={onLogout}
-          style={{
-            marginTop: 28, marginHorizontal: 20,
-            paddingVertical: 14, borderRadius: 12,
-            borderWidth: 1, borderColor: theme.danger,
-            alignItems: 'center',
-          }}
-        >
-          <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 14 }}>Выйти из аккаунта</Text>
-        </TouchableOpacity>
+              <Text style={{
+                color: theme.textSec,
+                fontSize: 14,
+                lineHeight: 20,
+                textAlign: 'center',
+                marginBottom: 24,
+              }}>
+                Все ваши публикации, сообщения и настройки будут удалены без возможности восстановления.
+              </Text>
 
-        <TouchableOpacity
-          onPress={() => {
-            Alert.alert(
-              'Удалить аккаунт?',
-              'Все ваши публикации, сообщения и настройки будут удалены без возможности восстановления.',
-              [
-                { text: 'Отмена', style: 'cancel' },
-                {
-                  text: 'Удалить',
-                  style: 'destructive',
-                  onPress: () => {
-                    if (onDeleteAccount) onDeleteAccount();
-                    if (onClose) onClose();
-                  },
-                },
-              ]
-            );
-          }}
-          style={{
-            marginTop: 12, marginHorizontal: 20,
-            paddingVertical: 14, borderRadius: 12,
-            alignItems: 'center',
-          }}
-        >
-          <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 13 }}>Удалить аккаунт</Text>
-        </TouchableOpacity>
-      </ScrollView>
+              <TouchableOpacity
+                onPress={() => {
+                  setDeleteModal(false);
+                  if (onDeleteAccount) onDeleteAccount();
+                  if (onClose) onClose();
+                }}
+                activeOpacity={0.85}
+                style={{
+                  backgroundColor: theme.danger,
+                  paddingVertical: 14,
+                  borderRadius: 14,
+                  alignItems: 'center',
+                  marginBottom: 10,
+                }}
+              >
+                <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 15 }}>
+                  Удалить навсегда
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => setDeleteModal(false)}
+                activeOpacity={0.7}
+                style={{
+                  backgroundColor: theme.card,
+                  paddingVertical: 14,
+                  borderRadius: 14,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>
+                  Отмена
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+      </View>
     );
   }
 
