@@ -123,7 +123,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
       <View style={{ marginBottom: 12, alignItems: message.me ? 'flex-end' : 'flex-start' }}>
         <Pressable
           onPress={handleTap}
-          onLongPress={() => onOpenPicker && onOpenPicker(message)}
+          onLongPress={() => onOpenMenu && onOpenMenu(message)}
           delayLongPress={280}
         >
           <VideoNote theme={theme} message={message} />
@@ -161,7 +161,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
     <View style={{ marginBottom: 10 }}>
       <Pressable
         onPress={handleTap}
-        onLongPress={() => onOpenPicker && onOpenPicker(message)}
+        onLongPress={() => onOpenMenu && onOpenMenu(message)}
         delayLongPress={280}
         style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '78%' }]}
       >
@@ -675,7 +675,6 @@ export function ChatsScreen({
       </KeyboardAvoidingView>
     );
   };
-
   return (
     <View style={{
       flex: 1,
@@ -730,7 +729,7 @@ export function ChatsScreen({
                     <StoryAvatar name={c.name} color={theme.primary} size={40} theme={theme} hasStory={false} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.name}</Text>
-                                            <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
+                      <Text style={{ color: theme.textSec, fontSize: 12 }}>{c.username}</Text>
                     </View>
                     <IconChevronRight size={16} color={theme.textSec} />
                   </TouchableOpacity>
