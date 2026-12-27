@@ -89,7 +89,7 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        mediaTypes: ['images', 'videos'],
         quality: 0.9,
       });
       if (result.canceled) return;
@@ -222,6 +222,7 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
+
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHidePost, savedPosts = [], onToggleSavePost }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -244,7 +245,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
       borderColor: theme.border,
       overflow: 'hidden',
     }}>
-      {/* Шапка */}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, gap: 10 }}>
         <TouchableOpacity onPress={onOpenUser} activeOpacity={0.7}>
           <View style={{
@@ -277,14 +277,12 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </TouchableOpacity>
       </View>
 
-      {/* Текст над медиа */}
       {post.caption ? (
         <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20, paddingHorizontal: 14, marginBottom: 10 }}>
           {filterText(post.caption)}
         </Text>
       ) : null}
 
-      {/* Медиа */}
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
         <View style={{
           marginHorizontal: 12,
@@ -315,7 +313,6 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
         </View>
       </Pressable>
 
-      {/* Пилюли с числами */}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, gap: 8 }}>
         <TouchableOpacity
           onPress={() => onTogglePostLike(post.id)}
@@ -497,7 +494,6 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
   );
 }
 
-// ===== УВЕДОМЛЕНИЯ =====
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
 
@@ -625,7 +621,7 @@ function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllR
     </Modal>
   );
 }
-// ===== ШТОРКА «ПОДЕЛИТЬСЯ» =====
+
 function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState([]);
@@ -741,7 +737,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
                           {c.name[0].toUpperCase()}
                         </Text>
                       </View>
-                                            <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>{c.name}</Text>
+                      <Text style={{ color: theme.textSec, fontSize: 10, marginTop: 6, fontWeight: '500' }} numberOfLines={1}>{c.name}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -813,7 +809,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
   );
 }
 
-// ===== ПОИСК =====
 function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
@@ -873,7 +868,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
         <View style={{
           backgroundColor: theme.surface,
           borderTopLeftRadius: 24, borderTopRightRadius: 24,
-          paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
+            paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
           maxHeight: '85%',
         }}>
           <View style={{ alignItems: 'center', paddingBottom: 14 }}>
@@ -1084,6 +1079,7 @@ export default function FeedScreen({
   const [readNotifIds, setReadNotifIds] = useState([]);
   const [searchVisible, setSearchVisible] = useState(false);
   const reelListRef = useRef(null);
+  const closeStory = useCallback(() => setActiveStory(null), []);
 
   const reelData = reelTab === 'friends'
     ? reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')))
@@ -1363,7 +1359,7 @@ export default function FeedScreen({
         </View>
       )}
 
-      <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />
+      <StoryViewer story={activeStory} onClose={closeStory} />
 
       <NotificationsModal
         visible={notifVisible}
