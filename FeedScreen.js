@@ -814,7 +814,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
     </Modal>
   );
 }
-
 function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
@@ -985,7 +984,8 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
                       justifyContent: 'center', alignItems: 'center',
                     }}>
                       <IconImage size={16} color={theme.text} />
-                                        <View style={{ flex: 1 }}>
+                    </View>
+                    <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
                         @{p.author}
                       </Text>
@@ -1363,7 +1363,6 @@ export default function FeedScreen({
           </ScrollView>
         </View>
       )}
-
       <StoryViewer story={activeStory} onClose={closeStory} />
 
       <NotificationsModal
