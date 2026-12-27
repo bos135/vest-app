@@ -14,6 +14,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 17
+      - name: Convert SVG icon to PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p assets
+          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon.png
+          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/adaptive-icon.png
       - run: npm cache clean --force
       - run: npm install
       - run: npx expo install expo-asset expo-font @expo/vector-icons react-native-svg
