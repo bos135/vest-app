@@ -7,6 +7,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
 import { filterText } from './moderation';
+import VideoPlayer from './VideoPlayer';
 import {
   IconSearch, IconBell, IconHeart, IconComment, IconSend, IconBookmark,
   IconMore, IconPlay, IconClose, IconImage, IconFilm, IconVideo,
@@ -187,7 +188,11 @@ function StoryViewer({ story, onClose }) {
           </TouchableOpacity>
         </View>
 
-        <Image source={{ uri: story.uri }} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+        {story.mediaType === 'video' ? (
+          <VideoPlayer uri={story.uri} style={{ width: '100%', height: '100%' }} contentFit="contain" autoPlay loop muted />
+        ) : (
+          <Image source={{ uri: story.uri }} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+        )}
 
         {story.mediaType === 'video' ? (
           <View style={{
@@ -222,7 +227,6 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
-
 function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHidePost, savedPosts = [], onToggleSavePost }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -292,23 +296,24 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
           overflow: 'hidden',
         }}>
           {post.mediaUri ? (
-            <Image source={{ uri: post.mediaUri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+            (post.mediaType === 'video' || post.type === 'Видео') ? (
+              <VideoPlayer
+                uri={post.mediaUri}
+                style={{ width: '100%', height: '100%' }}
+                contentFit="cover"
+                autoPlay
+                loop
+                muted
+              />
+            ) : (
+              <Image source={{ uri: post.mediaUri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+            )
           ) : (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 14 }}>[{post.type}]</Text>
             </View>
           )}
-          {(post.mediaType === 'video' || post.type === 'Видео') ? (
-            <View style={{
-              position: 'absolute', top: '50%', left: '50%',
-              marginLeft: -24, marginTop: -24,
-              width: 48, height: 48, borderRadius: 24,
-              backgroundColor: 'rgba(0,0,0,0.5)',
-              justifyContent: 'center', alignItems: 'center',
-            }}>
-              <IconPlay size={22} color="#FFF" />
-            </View>
-          ) : null}
+          {null}
           <HeartBurst trigger={burstKey} />
         </View>
       </Pressable>
@@ -384,6 +389,7 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
     </View>
   );
 }
+
 function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHideReel }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -399,26 +405,27 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
     <View style={{ width: '100%', height, backgroundColor: theme.bg }}>
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280} style={{ flex: 1 }}>
         {reel.mediaUri ? (
-          <Image
-            source={{ uri: reel.mediaUri }}
-            style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
-            resizeMode="cover"
-          />
+          (reel.mediaType === 'video') ? (
+            <VideoPlayer
+              uri={reel.mediaUri}
+              style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+              contentFit="cover"
+              autoPlay
+              loop
+              muted
+            />
+          ) : (
+            <Image
+              source={{ uri: reel.mediaUri }}
+              style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+              resizeMode="cover"
+            />
+          )
         ) : null}
 
         <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,10,0.4)' }]} />
 
-        {(reel.mediaType === 'video' || reel.mediaUri) ? (
-          <View style={{
-            position: 'absolute', top: '45%', left: '50%',
-            marginLeft: -28, marginTop: -28,
-            width: 56, height: 56, borderRadius: 28,
-            backgroundColor: 'rgba(10,10,10,0.5)',
-            justifyContent: 'center', alignItems: 'center',
-          }}>
-            <IconPlay size={24} color="#FFFFFF" />
-          </View>
-        ) : null}
+        {null}
 
         <HeartBurst trigger={burstKey} />
 
@@ -493,7 +500,6 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
     </View>
   );
 }
-
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
 
@@ -868,7 +874,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
         <View style={{
           backgroundColor: theme.surface,
           borderTopLeftRadius: 24, borderTopRightRadius: 24,
-            paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
+          paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
           maxHeight: '85%',
         }}>
           <View style={{ alignItems: 'center', paddingBottom: 14 }}>
@@ -979,8 +985,7 @@ function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }
                       justifyContent: 'center', alignItems: 'center',
                     }}>
                       <IconImage size={16} color={theme.text} />
-                    </View>
-                    <View style={{ flex: 1 }}>
+                                        <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
                         @{p.author}
                       </Text>
