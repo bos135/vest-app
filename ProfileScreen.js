@@ -16,7 +16,7 @@ const MY_FOLLOWERS = [
 ];
 
 export default function ProfileScreen({
-  theme, isDark, setIsDark, phone, onLogout, posts, reels,
+  theme, isDark, setIsDark, phone, onLogout, onDeleteAccount, posts, reels,
   subscribedAuthors = [], onToggleSubscribe,
   blockedUsers = [], onBlockUser, reports = [],
   savedPosts = [],
@@ -55,6 +55,7 @@ export default function ProfileScreen({
         isPrivateAccount={isPrivateAccount} setIsPrivateAccount={setIsPrivateAccount}
         hideFollowingList={hideFollowingList} setHideFollowingList={setHideFollowingList}
         onClose={() => setSettingsOpen(false)} onLogout={onLogout}
+        onDeleteAccount={onDeleteAccount}
         blockedUsers={blockedUsers}
         onUnblockUser={onBlockUser}
         reports={reports}
@@ -65,7 +66,6 @@ export default function ProfileScreen({
   }
 
   const gridData = tab === 'posts' ? myPosts : tab === 'reels' ? myReels : savedItems;
-
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ paddingBottom: 110 }}>
       {/* Обложка */}
@@ -198,7 +198,6 @@ export default function ProfileScreen({
           ))}
         </View>
       )}
-
       {/* Модалка подписчики/подписки */}
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
@@ -371,7 +370,6 @@ export default function ProfileScreen({
           </View>
         </View>
       </Modal>
-
       <UserProfileModal
         username={viewingUser}
         theme={theme}
