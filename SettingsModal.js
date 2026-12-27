@@ -11,6 +11,7 @@ export default function SettingsModal({
   theme, isDark, setIsDark, phone, userHandle, setUserHandle,
   isPrivateAccount, setIsPrivateAccount,
   hideFollowingList, setHideFollowingList, onClose, onLogout,
+  onDeleteAccount,
   blockedUsers = [], onUnblockUser, reports = [],
   lang = 'ru', setLang,
 }) {
@@ -253,6 +254,33 @@ export default function SettingsModal({
           }}
         >
           <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 14 }}>Выйти из аккаунта</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => {
+            Alert.alert(
+              'Удалить аккаунт?',
+              'Все ваши публикации, сообщения и настройки будут удалены без возможности восстановления.',
+              [
+                { text: 'Отмена', style: 'cancel' },
+                {
+                  text: 'Удалить',
+                  style: 'destructive',
+                  onPress: () => {
+                    if (onDeleteAccount) onDeleteAccount();
+                    if (onClose) onClose();
+                  },
+                },
+              ]
+            );
+          }}
+          style={{
+            marginTop: 12, marginHorizontal: 20,
+            paddingVertical: 14, borderRadius: 12,
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 13 }}>Удалить аккаунт</Text>
         </TouchableOpacity>
       </ScrollView>
     );
