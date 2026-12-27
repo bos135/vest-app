@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loadState, saveState } from './storage';
 
 const BAD_WORDS = [
   'хуй', 'пизд', 'еба', 'ебал', 'бля', 'сука', 'мразь', 'убью', 'убей',
@@ -22,14 +22,11 @@ export function filterText(text) {
   return result;
 }
 
-const REPORTS_KEY = 'vest_reports';
-
 export async function saveReport(report) {
   try {
-    const raw = await AsyncStorage.getItem(REPORTS_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    list.push({ ...report, id: `rep_${Date.now()}`, date: new Date().toISOString() });
-    await AsyncStorage.setItem(REPORTS_KEY, JSON.stringify(list));
+    const list = await loadState('reports', []);
+    const next = [...list, { ...report, id: `rep_${Date.now()}`, date: new Date().toISOString() }];
+    await saveState('reports', next);
     return true;
   } catch (e) {
     return false;
@@ -37,10 +34,5 @@ export async function saveReport(report) {
 }
 
 export async function getReports() {
-  try {
-    const raw = await AsyncStorage.getItem(REPORTS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+  return loadState('reports', []);
 }
