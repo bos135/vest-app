@@ -4,6 +4,7 @@ import {
   Image, StyleSheet, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import VideoPlayer from './VideoPlayer';
 import {
   IconClose, IconImage, IconVideo, IconFilm, IconPlay, IconCheck,
 } from './Icons';
@@ -132,16 +133,23 @@ export default function CreatePostSheet({
             >
               {mediaUri ? (
                 <View style={{ width: '100%' }}>
-                  <Image
-                    source={{ uri: mediaUri }}
-                    style={styles.mediaPreview}
-                    resizeMode="cover"
-                  />
                   {(mediaType === 'video' || postType === 'Видео' || postType === 'Рилс') ? (
-                    <View style={styles.playBadge}>
-                      <IconPlay size={20} color="#FFF" />
-                    </View>
-                  ) : null}
+                    <VideoPlayer
+                      uri={mediaUri}
+                      style={styles.mediaPreview}
+                      contentFit="cover"
+                      autoPlay
+                      loop
+                      muted
+                    />
+                  ) : (
+                    <Image
+                      source={{ uri: mediaUri }}
+                      style={styles.mediaPreview}
+                      resizeMode="cover"
+                    />
+                  )}
+                  {null}
                   <View style={styles.changeBadge}>
                     <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12 }}>Изменить</Text>
                   </View>
