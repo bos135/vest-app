@@ -8,6 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import UserProfileModal from './UserProfileModal';
 import { filterText } from './moderation';
 import VideoPlayer from './VideoPlayer';
+import { loadState, saveState } from './storage';
 import {
   IconSearch, IconBell, IconHeart, IconComment, IconSend, IconBookmark,
   IconMore, IconPlay, IconClose, IconImage, IconFilm, IconVideo,
@@ -1064,7 +1065,7 @@ export default function FeedScreen({
     }
   }, [feedMode, onReelsModeChange]);
 
-  const [commentsMap, setCommentsMap] = useState({
+  const DEFAULT_COMMENTS = {
     '1': [
       { id: 'c1', author: 'anna_ton', text: 'Очень стильный дизайн, лучше чем в инсте!', time: '5 мин', likes: 4, liked: true },
       { id: 'c2', author: 'alex_design', text: 'Плавающая панель снизу просто топ 🔥', time: '2 мин', likes: 1, liked: false },
@@ -1072,7 +1073,25 @@ export default function FeedScreen({
     r1: [
       { id: 'c3', author: 'maria_style', text: 'Жду когда можно будет залить свои рилсы 😍', time: '12 мин', likes: 7, liked: false },
     ],
-  });
+  };
+
+  const [commentsMap, setCommentsMap] = useState(DEFAULT_COMMENTS);
+  const [commentsLoaded, setCommentsLoaded] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const saved = await loadState('commentsMap', DEFAULT_COMMENTS);
+      setCommentsMap(saved || DEFAULT_COMMENTS);
+      setCommentsLoaded(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (commentsLoaded) {
+      saveState('commentsMap', commentsMap);
+    }
+  }, [commentsMap, commentsLoaded]);
+
   const [commentItemId, setCommentItemId] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [shareItem, setShareItem] = useState(null);
