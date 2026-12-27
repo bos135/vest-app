@@ -52,11 +52,11 @@ export default function ProfileScreen({
   const [hiddenSuggested, setHiddenSuggested] = useState([]);
 
   const fade = useRef(new Animated.Value(0)).current;
-  const slide = useRef(new Animated.Value(14)).current;
+  const slide = useRef(new Animated.Value(16)).current;
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 340, useNativeDriver: true }),
-      Animated.timing(slide, { toValue: 0, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(fade, { toValue: 1, duration: 360, useNativeDriver: true }),
+      Animated.timing(slide, { toValue: 0, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start();
   }, []);
 
@@ -71,6 +71,7 @@ export default function ProfileScreen({
   const savedItems = posts.filter((p) => savedPosts.includes(p.id));
 
   const suggestedVisible = SUGGESTED.filter((s) => !hiddenSuggested.includes(s.handle));
+  const totalLikes = [...myPosts, ...myReels].reduce((s, i) => s + (i.likes || 0), 0);
 
   const pickAvatar = async () => {
     try {
@@ -117,169 +118,182 @@ export default function ProfileScreen({
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.bg }}
-      contentContainerStyle={{ paddingBottom: 120 }}
+      contentContainerStyle={{ paddingBottom: 130 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* ====== ВЕРХНЯЯ СТРОКА ====== */}
-      <View style={styles.topBar}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={[styles.brand, { color: theme.text }]}>VEST</Text>
-          <View style={[styles.brandDot, { backgroundColor: theme.primary }]} />
-          <Text style={[styles.brandHandle, { color: theme.textSec }]} numberOfLines={1}>
-            {userHandle}
-          </Text>
+      {/* ====== ПЛАВАЮЩАЯ ШАПКА ====== */}
+      <View style={styles.headerBar}>
+        <View style={styles.headerLeft}>
+          <View style={[styles.brandMark, { backgroundColor: theme.primary }]}>
+            <Text style={styles.brandLetter}>V</Text>
+          </View>
+          <Text style={[styles.brandTitle, { color: theme.text }]}>Vest</Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-          <TouchableOpacity style={styles.topIconBtn} activeOpacity={0.7} onPress={() => setEditModal(true)}>
-            <IconMore size={20} color={theme.text} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity style={[styles.headerIconBtn, { backgroundColor: theme.surface, borderColor: theme.border }]} activeOpacity={0.75}>
+            <IconMore size={18} color={theme.text} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.topIconBtn} activeOpacity={0.7} onPress={() => setSettingsOpen(true)}>
-            <IconSettings size={20} color={theme.text} />
+          <TouchableOpacity
+            style={[styles.headerIconBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            onPress={() => setSettingsOpen(true)}
+            activeOpacity={0.75}
+          >
+            <IconSettings size={18} color={theme.text} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* ====== ГЛАВНЫЙ БЛОК ====== */}
-      <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }] }}>
-        <View style={styles.heroRow}>
-          {/* Квадратный аватар */}
-          <TouchableOpacity onPress={pickAvatar} activeOpacity={0.85} style={styles.avatarBox}>
-            {userAvatar ? (
-              <Image source={{ uri: userAvatar }} style={styles.avatarSquare} />
-            ) : (
-              <View style={[styles.avatarSquare, styles.avatarSquareFallback, { backgroundColor: theme.primary }]}>
-                <Text style={styles.avatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
-              </View>
-            )}
-            <View style={[styles.avatarBadge, { backgroundColor: theme.bg, borderColor: theme.border }]}>
-              <IconCheck size={10} color={theme.primary} />
-            </View>
-          </TouchableOpacity>
-
-          {/* Имя + номер + спек */}
-          <View style={{ flex: 1, marginLeft: 16 }}>
-            <Text style={[styles.nameBig, { color: theme.text }]} numberOfLines={2}>
-              {userName}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <Text style={[styles.issue, { color: theme.textSec }]}>№ {String(totalCount).padStart(3, '0')}</Text>
-              <View style={[styles.issueLine, { backgroundColor: theme.border }]} />
-              <Text style={[styles.issue, { color: theme.textSec }]}>Vest / 2027</Text>
-            </View>
-
-            <View style={styles.specRow}>
-              <TouchableOpacity style={styles.specItem} activeOpacity={0.7} onPress={() => setTab('posts')}>
-                <Text style={[styles.specNum, { color: theme.text }]}>{totalCount}</Text>
-                <Text style={[styles.specLabel, { color: theme.textSec }]}>публикаций</Text>
-              </TouchableOpacity>
-              <View style={[styles.specDivider, { backgroundColor: theme.border }]} />
-              <TouchableOpacity style={styles.specItem} activeOpacity={0.7} onPress={() => setMyListModal('followers')}>
-                <Text style={[styles.specNum, { color: theme.text }]}>1 280</Text>
-                <Text style={[styles.specLabel, { color: theme.textSec }]}>подписчиков</Text>
-              </TouchableOpacity>
-              <View style={[styles.specDivider, { backgroundColor: theme.border }]} />
-              <TouchableOpacity style={styles.specItem} activeOpacity={0.7} onPress={() => setMyListModal('following')}>
-                <Text style={[styles.specNum, { color: theme.text }]}>
-                  {hideFollowingList ? '—' : subscribedAuthors.length}
-                </Text>
-                <Text style={[styles.specLabel, { color: theme.textSec }]}>подписок</Text>
-              </TouchableOpacity>
+      {/* ====== БОЛЬШОЙ АВАТАР + ИМЯ ====== */}
+      <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }], alignItems: 'center', marginTop: 8 }}>
+        <TouchableOpacity onPress={pickAvatar} activeOpacity={0.9} style={styles.avatarOuter}>
+          <View style={[styles.avatarGlow, { backgroundColor: theme.primary }]} />
+          <View style={[styles.avatarRing, { borderColor: theme.primary }]}>
+            <View style={[styles.avatarRing2, { borderColor: theme.accent }]}>
+              {userAvatar ? (
+                <Image source={{ uri: userAvatar }} style={styles.avatarImg} />
+              ) : (
+                <View style={[styles.avatarFallback, { backgroundColor: theme.primary }]}>
+                  <Text style={styles.avatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
+                </View>
+              )}
             </View>
           </View>
-        </View>
+          <View style={[styles.avatarPlus, { backgroundColor: theme.primary, borderColor: theme.bg }]}>
+            <IconPlus size={14} color="#FFF" />
+          </View>
+        </TouchableOpacity>
 
-        {/* Био как лид */}
-        <View style={{ paddingHorizontal: 20, marginTop: 18 }}>
-          {userBio ? (
-            <Text style={[styles.bioLead, { color: theme.text }]}>
-              {userBio}
-            </Text>
-          ) : (
-            <TouchableOpacity onPress={() => setEditModal(true)} activeOpacity={0.7}>
-              <Text style={[styles.bioLead, { color: theme.textSec }]}>
-                Добавьте описание — одна строка о себе.
-              </Text>
-            </TouchableOpacity>
-          )}
-
-          {isPrivateAccount ? (
-            <View style={[styles.privatePill, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <IconLock size={11} color={theme.textSec} />
-              <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '700' }}>Закрытый профиль</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 }}>
+          <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>{userName}</Text>
+          {subscribedAuthors.length > 0 ? (
+            <View style={[styles.verified, { backgroundColor: theme.primary }]}>
+              <IconCheck size={10} color="#FFF" />
             </View>
           ) : null}
         </View>
 
-        {/* Кнопки: широкая + две квадратные */}
-        <View style={styles.actionsRow}>
-          <TouchableOpacity
-            onPress={() => setEditModal(true)}
-            activeOpacity={0.85}
-            style={[styles.primaryAction, { backgroundColor: theme.primary }]}
-          >
-            <Text style={styles.primaryActionText}>Редактировать профиль</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={[styles.squareAction, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          >
-            <IconSend size={16} color={theme.text} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setSettingsOpen(true)}
-            style={[styles.squareAction, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          >
-            <IconSettings size={16} color={theme.text} />
-          </TouchableOpacity>
-        </View>
+        <Text style={[styles.handle, { color: theme.textSec }]}>{userHandle}</Text>
+
+        {userBio ? (
+          <Text style={[styles.bio, { color: theme.text }]} numberOfLines={3}>{userBio}</Text>
+        ) : null}
+
+        {isPrivateAccount ? (
+          <View style={[styles.privatePill, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <IconLock size={11} color={theme.textSec} />
+            <Text style={{ color: theme.textSec, fontSize: 11, fontWeight: '700' }}>Закрытый профиль</Text>
+          </View>
+        ) : null}
       </Animated.View>
 
-      {/* Тонкая линия */}
-      <View style={[styles.hr, { backgroundColor: theme.border }]} />
-              {/* ====== ВОЗМОЖНО ЗНАКОМЫЕ (лента без карточек) ====== */}
+      {/* ====== СТЕКЛЯННЫЕ КАРТОЧКИ СТАТИСТИКИ ====== */}
+      <View style={styles.statsGrid}>
+        <View style={[styles.statCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <IconImage size={16} color={theme.primary} />
+          <Text style={[styles.statValue, { color: theme.text }]}>{totalCount}</Text>
+          <Text style={[styles.statLabel, { color: theme.textSec }]}>публикации</Text>
+        </View>
+        <TouchableOpacity
+          style={[styles.statCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          onPress={() => setMyListModal('followers')}
+          activeOpacity={0.75}
+        >
+          <IconHeart size={16} color={theme.danger} filled />
+          <Text style={[styles.statValue, { color: theme.text }]}>1 280</Text>
+          <Text style={[styles.statLabel, { color: theme.textSec }]}>подписчики</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.statCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          onPress={() => setMyListModal('following')}
+          activeOpacity={0.75}
+        >
+          <IconSend size={16} color={theme.accent} />
+          <Text style={[styles.statValue, { color: theme.text }]}>
+            {hideFollowingList ? '—' : subscribedAuthors.length}
+          </Text>
+          <Text style={[styles.statLabel, { color: theme.textSec }]}>подписки</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* ====== ДЕЙСТВИЯ ====== */}
+      <View style={styles.actionsRow}>
+        <TouchableOpacity
+          onPress={() => setEditModal(true)}
+          activeOpacity={0.85}
+          style={[styles.primaryAction, { backgroundColor: theme.primary }]}
+        >
+          <Text style={styles.primaryActionText}>Редактировать профиль</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={[styles.iconAction, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <IconSend size={17} color={theme.text} />
+        </TouchableOpacity>
+      </View>
+      {/* ====== ВОЗМОЖНО ЗНАКОМЫЕ ====== */}
       {suggestedVisible.length > 0 ? (
-        <View style={{ marginTop: 18 }}>
+        <View style={{ marginTop: 26 }}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: theme.textSec }]}>ВОЗМОЖНО ЗНАКОМЫЕ</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Возможно знакомые</Text>
             <TouchableOpacity activeOpacity={0.7} onPress={() => setMyListModal('suggested')}>
-              <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '800' }}>Все</Text>
+              <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>Все</Text>
             </TouchableOpacity>
           </View>
 
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}
+            contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
           >
             {suggestedVisible.map((s) => {
               const followed = subscribedAuthors.includes(s.handle);
               return (
-                <View key={s.handle} style={styles.peopleItem}>
-                  <TouchableOpacity
-                    onPress={() => setViewingUser(s.handle)}
-                    activeOpacity={0.85}
-                    style={styles.peopleAvatarWrap}
-                  >
-                    <View style={[styles.peopleAvatar, { backgroundColor: s.color }]}>
-                      <Text style={styles.peopleAvatarLetter}>{s.name[0].toUpperCase()}</Text>
-                    </View>
-                    <TouchableOpacity
-                      hitSlop={8}
-                      style={[styles.peopleFollowBtn, { backgroundColor: followed ? theme.card : theme.primary, borderColor: theme.bg }]}
-                      onPress={() => onToggleSubscribe && onToggleSubscribe(s.handle)}
-                    >
-                      <Text style={{ color: followed ? theme.text : '#FFF', fontSize: 12, fontWeight: '900' }}>
-                        {followed ? '✓' : '+'}
-                      </Text>
+                <View
+                  key={s.handle}
+                  style={[styles.suggestCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                >
+                  <View style={styles.suggestTop}>
+                    <TouchableOpacity onPress={() => setViewingUser(s.handle)} activeOpacity={0.85}>
+                      <View style={[styles.suggestAvatar, { backgroundColor: s.color }]}>
+                        <Text style={styles.suggestAvatarLetter}>{s.name[0].toUpperCase()}</Text>
+                      </View>
                     </TouchableOpacity>
+                    <TouchableOpacity
+                      hitSlop={10}
+                      onPress={() => setHiddenSuggested((prev) => [...prev, s.handle])}
+                    >
+                      <IconClose size={14} color={theme.textSec} />
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity onPress={() => setViewingUser(s.handle)} activeOpacity={0.85}>
+                    <Text style={[styles.suggestName, { color: theme.text }]} numberOfLines={1}>
+                      {s.name}
+                    </Text>
+                    <Text style={[styles.suggestMutual, { color: theme.textSec }]} numberOfLines={1}>
+                      {s.mutual > 0 ? `${s.mutual} общих подписчиков` : 'Новый аккаунт'}
+                    </Text>
                   </TouchableOpacity>
-                  <Text style={[styles.peopleName, { color: theme.text }]} numberOfLines={1}>
-                    {s.name.split(' ')[0]}
-                  </Text>
-                  <Text style={[styles.peopleSub, { color: theme.textSec }]} numberOfLines={1}>
-                    {s.mutual > 0 ? `${s.mutual} общих` : 'новый'}
-                  </Text>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.suggestBtn,
+                      {
+                        backgroundColor: followed ? theme.card : theme.primary,
+                        borderColor: followed ? theme.border : theme.primary,
+                      },
+                    ]}
+                    onPress={() => onToggleSubscribe && onToggleSubscribe(s.handle)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={{
+                      color: followed ? theme.text : '#FFF',
+                      fontSize: 12, fontWeight: '800',
+                    }}>
+                      {followed ? 'Вы подписаны' : 'Подписаться'}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               );
             })}
@@ -287,10 +301,10 @@ export default function ProfileScreen({
         </View>
       ) : null}
 
-      {/* ====== ТЕКСТОВЫЕ ТАБЫ ====== */}
-      <View style={[styles.tabsWrap, { borderColor: theme.border }]}>
+      {/* ====== СЕГМЕНТ-ВКЛАДКИ ====== */}
+      <View style={[styles.segmentWrap, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         {[
-          { key: 'posts', label: 'Публикации' },
+          { key: 'posts', label: 'Посты' },
           { key: 'reels', label: 'Рилсы' },
           { key: 'saved', label: 'Сохранённое' },
         ].map((t) => {
@@ -299,34 +313,50 @@ export default function ProfileScreen({
             <TouchableOpacity
               key={t.key}
               onPress={() => setTab(t.key)}
-              activeOpacity={0.7}
-              style={styles.tabItem}
+              activeOpacity={0.75}
+              style={[
+                styles.segmentItem,
+                active && { backgroundColor: theme.card },
+              ]}
             >
               <Text style={{
                 color: active ? theme.text : theme.textSec,
-                fontWeight: active ? '900' : '600',
+                fontWeight: active ? '800' : '600',
                 fontSize: 13,
-                letterSpacing: 0.2,
               }}>
                 {t.label}
               </Text>
-              {active ? <View style={[styles.tabUnderline, { backgroundColor: theme.text }]} /> : null}
             </TouchableOpacity>
           );
         })}
       </View>
 
-      {/* ====== АСИММЕТРИЧНАЯ СЕТКА ====== */}
+      {/* ====== МОЗАИЧНАЯ СЕТКА ====== */}
       {gridData.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <View style={[styles.emptyFrame, { borderColor: theme.border }]}>
-            <Text style={[styles.emptyBig, { color: theme.text }]}>Здесь пока тихо</Text>
-            <Text style={[styles.emptySmall, { color: theme.textSec }]}>
+          <View style={[styles.emptyCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={[styles.emptyIconWrap, { backgroundColor: theme.card }]}>
+              {tab === 'posts' ? (
+                <IconImage size={26} color={theme.textSec} />
+              ) : tab === 'reels' ? (
+                <IconFilm size={26} color={theme.textSec} />
+              ) : (
+                <IconBookmark size={26} color={theme.textSec} />
+              )}
+            </View>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>
               {tab === 'posts'
-                ? 'Первая публикация появится тут. Нажмите + внизу.'
+                ? 'Пока нет постов'
                 : tab === 'reels'
-                ? 'Рилсы появятся тут. Нажмите + и выберите «Рилс».'
-                : 'Сохраняйте посты закладкой, чтобы вернуться к ним.'}
+                ? 'Пока нет рилсов'
+                : 'Пока ничего не сохранено'}
+            </Text>
+            <Text style={[styles.emptySubtitle, { color: theme.textSec }]}>
+              {tab === 'posts'
+                ? 'Нажмите + внизу, чтобы создать первую публикацию'
+                : tab === 'reels'
+                ? 'Нажмите + и выберите «Рилс», чтобы загрузить видео'
+                : 'Сохраняйте посты закладкой, чтобы вернуться к ним позже'}
             </Text>
           </View>
         </View>
@@ -343,7 +373,7 @@ export default function ProfileScreen({
                 onPress={() => setViewingItem(item)}
                 style={[
                   styles.mosaicCard,
-                  isWide ? styles.mosaicCardWide : styles.mosaicCardHalf,
+                  isWide ? styles.mosaicWide : styles.mosaicHalf,
                   { backgroundColor: bg },
                 ]}
               >
@@ -353,9 +383,10 @@ export default function ProfileScreen({
                 <View style={styles.mosaicShade} />
 
                 <View style={styles.mosaicTop}>
-                  <Text style={styles.mosaicType}>
-                    {isReel ? 'РИЛС' : (item.type || 'ПОСТ')}
-                  </Text>
+                  <View style={styles.mosaicBadge}>
+                    {isReel ? <IconFilm size={10} color="#FFF" /> : <IconImage size={10} color="#FFF" />}
+                    <Text style={styles.mosaicBadgeText}>{isReel ? 'РИЛС' : (item.type || 'ПОСТ')}</Text>
+                  </View>
                   {isReel ? (
                     <View style={styles.mosaicPlay}>
                       <IconPlay size={11} color="#FFF" />
@@ -364,11 +395,11 @@ export default function ProfileScreen({
                 </View>
 
                 <View>
-                  <Text style={[styles.mosaicTitle, isWide && { fontSize: 16, lineHeight: 20 }]} numberOfLines={isWide ? 3 : 2}>
+                  <Text style={[styles.mosaicTitle, isWide && { fontSize: 16, lineHeight: 21 }]} numberOfLines={isWide ? 3 : 2}>
                     {isReel ? (item.title || '') : (item.caption || '')}
                   </Text>
                   <View style={styles.mosaicMeta}>
-                    <IconHeart size={10} color="rgba(255,255,255,0.9)" filled />
+                    <IconHeart size={10} color="rgba(255,255,255,0.92)" filled />
                     <Text style={styles.mosaicMetaText}>{item.likes || 0}</Text>
                   </View>
                 </View>
@@ -382,7 +413,7 @@ export default function ProfileScreen({
       <Modal visible={myListModal !== null} transparent animationType="slide" onRequestClose={() => setMyListModal(null)}>
         <View style={styles.modalBackdrop}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMyListModal(null)} />
-          <View style={[styles.sheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.bottomSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.sheetHandleWrap}>
               <View style={[styles.sheetHandle, { backgroundColor: theme.muted }]} />
             </View>
@@ -405,9 +436,12 @@ export default function ProfileScreen({
             <ScrollView style={{ marginTop: 6 }} showsVerticalScrollIndicator={false}>
               {myListModal === 'following' && hideFollowingList ? (
                 <View style={styles.emptyWrap}>
-                  <View style={[styles.emptyFrame, { borderColor: theme.border }]}>
-                    <Text style={[styles.emptyBig, { color: theme.text, fontSize: 18 }]}>Список скрыт</Text>
-                    <Text style={[styles.emptySmall, { color: theme.textSec }]}>
+                  <View style={[styles.emptyCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                    <View style={[styles.emptyIconWrap, { backgroundColor: theme.surface }]}>
+                      <IconEyeOff size={24} color={theme.textSec} />
+                    </View>
+                    <Text style={[styles.emptyTitle, { color: theme.text }]}>Список скрыт</Text>
+                    <Text style={[styles.emptySubtitle, { color: theme.textSec }]}>
                       Отключите «Скрыть подписки» в приватности, чтобы снова их видеть.
                     </Text>
                   </View>
@@ -416,24 +450,24 @@ export default function ProfileScreen({
                 suggestedVisible.map((s) => {
                   const followed = subscribedAuthors.includes(s.handle);
                   return (
-                    <View key={s.handle} style={[styles.row, { borderBottomColor: theme.border }]}>
+                    <View key={s.handle} style={[styles.personRow, { borderBottomColor: theme.border }]}>
                       <TouchableOpacity
                         onPress={() => { setMyListModal(null); setViewingUser(s.handle); }}
                         activeOpacity={0.7}
                         style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
                       >
-                        <View style={[styles.rowAvatar, { backgroundColor: s.color }]}>
-                          <Text style={styles.rowAvatarLetter}>{s.name[0]}</Text>
+                        <View style={[styles.personAvatar, { backgroundColor: s.color }]}>
+                          <Text style={styles.personAvatarLetter}>{s.name[0]}</Text>
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={[styles.rowName, { color: theme.text }]}>{s.name}</Text>
-                          <Text style={[styles.rowHandle, { color: theme.textSec }]}>@{s.handle}</Text>
+                          <Text style={[styles.personName, { color: theme.text }]}>{s.name}</Text>
+                          <Text style={[styles.personHandle, { color: theme.textSec }]}>@{s.handle}</Text>
                         </View>
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => onToggleSubscribe && onToggleSubscribe(s.handle)}
                         activeOpacity={0.8}
-                        style={[styles.rowBtn, {
+                        style={[styles.personBtn, {
                           backgroundColor: followed ? 'transparent' : theme.primary,
                           borderColor: followed ? theme.border : theme.primary,
                         }]}
@@ -451,14 +485,14 @@ export default function ProfileScreen({
                     key={person.handle}
                     onPress={() => { setMyListModal(null); setViewingUser(person.handle); }}
                     activeOpacity={0.7}
-                    style={[styles.row, { borderBottomColor: theme.border }]}
+                    style={[styles.personRow, { borderBottomColor: theme.border }]}
                   >
-                    <View style={[styles.rowAvatar, { backgroundColor: person.color }]}>
-                      <Text style={styles.rowAvatarLetter}>{person.name[0]}</Text>
+                    <View style={[styles.personAvatar, { backgroundColor: person.color }]}>
+                      <Text style={styles.personAvatarLetter}>{person.name[0]}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.rowName, { color: theme.text }]}>{person.name}</Text>
-                      <Text style={[styles.rowHandle, { color: theme.textSec }]}>@{person.handle}</Text>
+                      <Text style={[styles.personName, { color: theme.text }]}>{person.name}</Text>
+                      <Text style={[styles.personHandle, { color: theme.textSec }]}>@{person.handle}</Text>
                     </View>
                     <IconChevronRight size={16} color={theme.textSec} />
                   </TouchableOpacity>
@@ -481,11 +515,11 @@ export default function ProfileScreen({
 
             <View style={{ alignItems: 'center', marginBottom: 18 }}>
               <TouchableOpacity onPress={pickAvatar} activeOpacity={0.85}>
-                <View style={[styles.editAvatarBox, { borderColor: theme.border }]}>
+                <View style={[styles.editAvatarRing, { borderColor: theme.primary }]}>
                   {userAvatar ? (
                     <Image source={{ uri: userAvatar }} style={styles.editAvatarImg} />
                   ) : (
-                    <View style={[styles.editAvatarImg, styles.editAvatarFallback, { backgroundColor: theme.primary }]}>
+                    <View style={[styles.editAvatarFallback, { backgroundColor: theme.primary }]}>
                       <Text style={styles.editAvatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
                     </View>
                   )}
@@ -524,7 +558,7 @@ export default function ProfileScreen({
             <TextInput
               value={userBio}
               onChangeText={setUserBio}
-              placeholder="Одна строка о себе..."
+              placeholder="Расскажите о себе..."
               placeholderTextColor={theme.textSec}
               multiline
               maxLength={150}
@@ -548,7 +582,7 @@ export default function ProfileScreen({
       <Modal visible={viewingItem !== null} transparent animationType="slide" onRequestClose={() => setViewingItem(null)}>
         <View style={styles.modalBackdrop}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setViewingItem(null)} />
-          <View style={[styles.sheet, { backgroundColor: theme.surface, borderColor: theme.border, height: '84%' }]}>
+          <View style={[styles.bottomSheet, { backgroundColor: theme.surface, borderColor: theme.border, height: '84%' }]}>
             <View style={styles.sheetHandleWrap}>
               <View style={[styles.sheetHandle, { backgroundColor: theme.muted }]} />
             </View>
@@ -631,102 +665,125 @@ export default function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
-  topBar: {
+  headerBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingTop: 50, paddingBottom: 8,
+    paddingHorizontal: 18, paddingTop: 52, paddingBottom: 8,
   },
-  brand: { fontSize: 15, fontWeight: '900', letterSpacing: 2 },
-  brandDot: { width: 5, height: 5, borderRadius: 3 },
-  brandHandle: { fontSize: 12, fontWeight: '600', maxWidth: 130 },
-  topIconBtn: {
-    width: 36, height: 36, borderRadius: 18,
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandMark: {
+    width: 28, height: 28, borderRadius: 9,
     justifyContent: 'center', alignItems: 'center',
   },
-
-  heroRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 20, marginTop: 12,
-  },
-  avatarBox: { position: 'relative' },
-  avatarSquare: { width: 92, height: 92, borderRadius: 24 },
-  avatarSquareFallback: { justifyContent: 'center', alignItems: 'center' },
-  avatarLetter: { color: '#FFF', fontSize: 32, fontWeight: '900' },
-  avatarBadge: {
-    position: 'absolute', bottom: -6, right: -6,
-    width: 26, height: 26, borderRadius: 13,
-    borderWidth: 2, justifyContent: 'center', alignItems: 'center',
+  brandLetter: { color: '#FFF', fontSize: 14, fontWeight: '900' },
+  brandTitle: { fontSize: 18, fontWeight: '900', letterSpacing: -0.4 },
+  headerIconBtn: {
+    width: 38, height: 38, borderRadius: 19,
+    borderWidth: 1, justifyContent: 'center', alignItems: 'center',
   },
 
-  nameBig: { fontSize: 24, fontWeight: '900', letterSpacing: -0.6, lineHeight: 28 },
-  issue: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  issueLine: { width: 14, height: 1 },
+  avatarOuter: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
+  avatarGlow: {
+    position: 'absolute', width: 132, height: 132, borderRadius: 66,
+    opacity: 0.14,
+  },
+  avatarRing: {
+    width: 124, height: 124, borderRadius: 62,
+    borderWidth: 2, padding: 4,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  avatarRing2: {
+    width: 112, height: 112, borderRadius: 56,
+    borderWidth: 2, padding: 3,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  avatarImg: { width: 100, height: 100, borderRadius: 50 },
+  avatarFallback: {
+    width: 100, height: 100, borderRadius: 50,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  avatarLetter: { color: '#FFF', fontSize: 38, fontWeight: '900' },
+  avatarPlus: {
+    position: 'absolute', bottom: 6, right: 6,
+    width: 32, height: 32, borderRadius: 16,
+    borderWidth: 3, justifyContent: 'center', alignItems: 'center',
+  },
 
-  specRow: { flexDirection: 'row', alignItems: 'center', marginTop: 14 },
-  specItem: { alignItems: 'flex-start' },
-  specNum: { fontSize: 16, fontWeight: '900', letterSpacing: -0.3 },
-  specLabel: { fontSize: 10, fontWeight: '600', marginTop: 1 },
-  specDivider: { width: 1, height: 24, marginHorizontal: 12, opacity: 0.7 },
-
-  bioLead: {
-    fontSize: 15, fontWeight: '500', lineHeight: 21,
-    letterSpacing: -0.1,
+  name: { fontSize: 24, fontWeight: '900', letterSpacing: -0.6 },
+  verified: {
+    width: 18, height: 18, borderRadius: 9,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  handle: { fontSize: 14, fontWeight: '600', marginTop: 2 },
+  bio: {
+    fontSize: 14, textAlign: 'center', marginTop: 10,
+    paddingHorizontal: 40, lineHeight: 20, fontWeight: '500',
   },
   privatePill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    alignSelf: 'flex-start', marginTop: 10,
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 10, borderWidth: 1,
+    marginTop: 12, paddingHorizontal: 12, paddingVertical: 6,
+    borderRadius: 12, borderWidth: 1,
   },
+
+  statsGrid: {
+    flexDirection: 'row', gap: 10,
+    paddingHorizontal: 16, marginTop: 22,
+  },
+  statCard: {
+    flex: 1, borderRadius: 18, borderWidth: 1,
+    paddingVertical: 14, paddingHorizontal: 8,
+    alignItems: 'center', gap: 4,
+  },
+  statValue: { fontSize: 18, fontWeight: '900', letterSpacing: -0.4 },
+  statLabel: { fontSize: 11, fontWeight: '600' },
 
   actionsRow: {
     flexDirection: 'row', gap: 8,
-    paddingHorizontal: 20, marginTop: 18,
+    paddingHorizontal: 16, marginTop: 14,
   },
   primaryAction: {
-    flex: 1, paddingVertical: 13, borderRadius: 12,
+    flex: 1, paddingVertical: 14, borderRadius: 14,
     alignItems: 'center', justifyContent: 'center',
   },
-  primaryActionText: { color: '#FFF', fontWeight: '800', fontSize: 13.5 },
-  squareAction: {
-    width: 46, paddingVertical: 13, borderRadius: 12,
+  primaryActionText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
+  iconAction: {
+    width: 48, paddingVertical: 14, borderRadius: 14,
     alignItems: 'center', justifyContent: 'center', borderWidth: 1,
   },
 
-  hr: { height: 1, marginTop: 22, marginHorizontal: 20, opacity: 0.8 },
-
   sectionHeader: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20, marginBottom: 12,
+    paddingHorizontal: 16, marginBottom: 12,
   },
-  sectionTitle: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
+  sectionTitle: { fontSize: 17, fontWeight: '900', letterSpacing: -0.3 },
 
-  peopleItem: { alignItems: 'center', width: 74 },
-  peopleAvatarWrap: { position: 'relative' },
-  peopleAvatar: {
-    width: 62, height: 62, borderRadius: 20,
+  suggestCard: {
+    width: 152, borderRadius: 20, borderWidth: 1,
+    padding: 12,
+  },
+  suggestTop: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
+    marginBottom: 10,
+  },
+  suggestAvatar: {
+    width: 48, height: 48, borderRadius: 16,
     justifyContent: 'center', alignItems: 'center',
   },
-  peopleAvatarLetter: { color: '#FFF', fontSize: 22, fontWeight: '900' },
-  peopleFollowBtn: {
-    position: 'absolute', bottom: -6, right: -6,
-    width: 24, height: 24, borderRadius: 12,
-    borderWidth: 2,
-    justifyContent: 'center', alignItems: 'center',
+  suggestAvatarLetter: { color: '#FFF', fontSize: 18, fontWeight: '900' },
+  suggestName: { fontSize: 13, fontWeight: '800' },
+  suggestMutual: { fontSize: 11, fontWeight: '500', marginTop: 2 },
+  suggestBtn: {
+    marginTop: 10, paddingVertical: 9, borderRadius: 11,
+    alignItems: 'center', borderWidth: 1,
   },
-  peopleName: { fontSize: 12, fontWeight: '800', marginTop: 10 },
-  peopleSub: { fontSize: 10, fontWeight: '500', marginTop: 1 },
 
-  tabsWrap: {
-    flexDirection: 'row', marginTop: 24, marginHorizontal: 20,
-    borderBottomWidth: 1,
+  segmentWrap: {
+    flexDirection: 'row',
+    marginHorizontal: 16, marginTop: 26,
+    borderRadius: 14, borderWidth: 1, padding: 4,
   },
-  tabItem: {
-    flex: 1, alignItems: 'center', justifyContent: 'center',
-    paddingVertical: 13, position: 'relative',
-  },
-  tabUnderline: {
-    position: 'absolute', bottom: -1, left: '18%', right: '18%',
-    height: 2, borderRadius: 1,
+  segmentItem: {
+    flex: 1, paddingVertical: 9, borderRadius: 10,
+    alignItems: 'center', justifyContent: 'center',
   },
 
   mosaic: {
@@ -737,8 +794,8 @@ const styles = StyleSheet.create({
     borderRadius: 18, padding: 12,
     justifyContent: 'space-between', marginBottom: 10, overflow: 'hidden',
   },
-  mosaicCardWide: { width: '100%', height: 220 },
-  mosaicCardHalf: { width: '48.5%', height: 170 },
+  mosaicWide: { width: '100%', height: 230 },
+  mosaicHalf: { width: '48.5%', height: 175 },
   mosaicShade: {
     position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%',
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -746,9 +803,12 @@ const styles = StyleSheet.create({
   mosaicTop: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 2,
   },
-  mosaicType: {
-    color: 'rgba(255,255,255,0.85)', fontSize: 9, fontWeight: '900', letterSpacing: 1,
+  mosaicBadge: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8,
   },
+  mosaicBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
   mosaicPlay: {
     width: 24, height: 24, borderRadius: 12,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -762,20 +822,24 @@ const styles = StyleSheet.create({
   },
   mosaicMetaText: { color: 'rgba(255,255,255,0.95)', fontSize: 10, fontWeight: '800' },
 
-  emptyWrap: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 20 },
-  emptyFrame: {
-    width: '100%', borderRadius: 18, borderWidth: 1,
-    paddingVertical: 30, paddingHorizontal: 24, alignItems: 'center',
+  emptyWrap: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 16 },
+  emptyCard: {
+    width: '100%', borderRadius: 20, borderWidth: 1,
+    padding: 26, alignItems: 'center',
   },
-  emptyBig: { fontSize: 20, fontWeight: '900', letterSpacing: -0.3 },
-  emptySmall: {
-    fontSize: 13, textAlign: 'center', marginTop: 8,
-    lineHeight: 18, paddingHorizontal: 12,
+  emptyIconWrap: {
+    width: 68, height: 68, borderRadius: 34,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  emptyTitle: { fontSize: 16, fontWeight: '800', marginTop: 14 },
+  emptySubtitle: {
+    fontSize: 13, textAlign: 'center', marginTop: 6,
+    lineHeight: 18, paddingHorizontal: 20,
   },
 
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' },
   centerBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 20 },
-  sheet: {
+  bottomSheet: {
     borderTopLeftRadius: 28, borderTopRightRadius: 28,
     paddingHorizontal: 20, paddingBottom: 30, paddingTop: 12,
     height: '70%', borderWidth: 1, borderBottomWidth: 0,
@@ -785,25 +849,28 @@ const styles = StyleSheet.create({
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   sheetTitle: { fontSize: 20, fontWeight: '900', letterSpacing: -0.3 },
 
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 0.5 },
-  rowAvatar: { width: 42, height: 42, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  rowAvatarLetter: { color: '#FFF', fontWeight: '800', fontSize: 15 },
-  rowName: { fontSize: 14, fontWeight: '700' },
-  rowHandle: { fontSize: 12, marginTop: 1 },
-  rowBtn: {
+  personRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 0.5 },
+  personAvatar: { width: 42, height: 42, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  personAvatarLetter: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  personName: { fontSize: 14, fontWeight: '700' },
+  personHandle: { fontSize: 12, marginTop: 1 },
+  personBtn: {
     paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, borderWidth: 1,
   },
 
   editCard: { borderRadius: 24, padding: 22, borderWidth: 1 },
   editHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   editTitle: { fontSize: 19, fontWeight: '900', letterSpacing: -0.3 },
-  editAvatarBox: {
-    width: 96, height: 96, borderRadius: 26,
-    borderWidth: 1, padding: 3,
+  editAvatarRing: {
+    width: 96, height: 96, borderRadius: 48,
+    borderWidth: 2, padding: 3,
     justifyContent: 'center', alignItems: 'center',
   },
-  editAvatarImg: { width: 86, height: 86, borderRadius: 22 },
-  editAvatarFallback: { justifyContent: 'center', alignItems: 'center' },
+  editAvatarImg: { width: 86, height: 86, borderRadius: 43 },
+  editAvatarFallback: {
+    width: 86, height: 86, borderRadius: 43,
+    justifyContent: 'center', alignItems: 'center',
+  },
   editAvatarLetter: { color: '#FFF', fontSize: 30, fontWeight: '900' },
 
   fieldLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1.3, marginBottom: 6 },
