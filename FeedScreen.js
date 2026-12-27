@@ -5,6 +5,7 @@ import {
   FlatList, useWindowDimensions
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system';
 import UserProfileModal from './UserProfileModal';
 import { filterText } from './moderation';
 import VideoPlayer from './VideoPlayer';
@@ -92,13 +93,21 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images', 'videos'],
-        quality: 0.9,
+        quality: 1,
+        allowsEditing: false,
       });
       if (result.canceled) return;
       const asset = result.assets[0];
       const isVideo = asset.type === 'video' || (asset.mimeType || '').startsWith('video');
+      const ext = isVideo ? 'mp4' : 'jpg';
+      let uri = asset.uri;
+      try {
+        const dest = FileSystem.cacheDirectory + `story_${Date.now()}.${ext}`;
+        await FileSystem.copyAsync({ from: asset.uri, to: dest });
+        uri = dest;
+      } catch (e) {}
       onAddStory({
-        uri: asset.uri,
+        uri,
         mediaType: isVideo ? 'video' : 'image',
         duration: isVideo ? 10000 : STORY_DURATION,
       });
@@ -301,13 +310,13 @@ function PostCard({ theme, post, count, onTogglePostLike, onTogglePostReaction, 
               <VideoPlayer
                 uri={post.mediaUri}
                 style={{ width: '100%', height: '100%' }}
-                contentFit="cover"
+                contentFit="contain"
                 autoPlay
                 loop
                 muted
               />
             ) : (
-              <Image source={{ uri: post.mediaUri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+              <Image source={{ uri: post.mediaUri }} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
             )
           ) : (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
