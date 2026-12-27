@@ -1140,6 +1140,13 @@ export default function FeedScreen({
   const handleOpenNotif = (n) => {
     setReadNotifIds((prev) => (prev.includes(n.id) ? prev : [...prev, n.id]));
     setNotifVisible(false);
+    if (n.type === 'reel') {
+      setFeedMode('reels');
+      if (n.reelId) setCommentItemId(n.reelId);
+    } else if (n.type === 'post') {
+      setFeedMode('posts');
+      if (n.postId) setCommentItemId(n.postId);
+    }
   };
 
   const sendComment = () => {
