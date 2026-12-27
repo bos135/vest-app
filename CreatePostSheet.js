@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, Modal, ScrollView, TextInput,
-  Image, StyleSheet, KeyboardAvoidingView, Platform,
+  Image, StyleSheet, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import {
@@ -34,12 +34,13 @@ export default function CreatePostSheet({
   const pickMedia = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) return;
+      if (!perm.granted) {
+        Alert.alert('Нет доступа', 'Разрешите доступ к галерее в настройках устройства.');
+        return;
+      }
       const isVideoType = postType === 'Видео' || postType === 'Рилс';
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: isVideoType
-          ? ImagePicker.MediaTypeOptions.Videos
-          : ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: isVideoType ? ['videos'] : ['images'],
         quality: 0.9,
         videoMaxDuration: 60,
       });
@@ -48,7 +49,7 @@ export default function CreatePostSheet({
       setMediaUri(asset.uri);
       setMediaType(asset.type || (isVideoType ? 'video' : 'image'));
     } catch (e) {
-      // можно показать Alert, но не обязательно
+      Alert.alert('Ошибка', 'Не удалось открыть галерею: ' + (e.message || ''));
     }
   };
 
