@@ -130,7 +130,6 @@ export default function ProfileScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      {/* Фон с градиентным свечением */}
       <LinearGradient
         colors={['#1B1030', '#0A0612', '#020103']}
         style={StyleSheet.absoluteFill}
@@ -142,17 +141,14 @@ export default function ProfileScreen({
         contentContainerStyle={{ paddingBottom: 130 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Плавающая шапка (стекло) */}
+        {/* Стеклянная шапка */}
         <BlurView intensity={40} tint="dark" style={styles.headerBlur}>
           <View style={styles.headerBar}>
             <View style={styles.headerLeft}>
-              <LinearGradient
-                colors={[theme.primary, theme.accent]}
-                style={styles.brandMark}
-              >
+              <LinearGradient colors={[theme.primary, theme.accent]} style={styles.brandMark}>
                 <Text style={styles.brandLetter}>V</Text>
               </LinearGradient>
-              <Text style={[styles.brandTitle, { color: '#FFF' }]}>Vest</Text>
+              <Text style={styles.brandTitle}>Vest</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TouchableOpacity style={styles.headerIconBtn} activeOpacity={0.75}>
@@ -172,44 +168,35 @@ export default function ProfileScreen({
         {/* Аватар + имя */}
         <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }], alignItems: 'center', marginTop: 20 }}>
           <TouchableOpacity onPress={pickAvatar} activeOpacity={0.9} style={styles.avatarOuter}>
-            <LinearGradient
-              colors={[theme.primary, theme.accent, '#FFFFFF']}
-              style={styles.avatarRing}
-            >
-              <View style={[styles.avatarRingInner, { backgroundColor: '#0A0612' }]}>
+            <LinearGradient colors={[theme.primary, theme.accent, '#FFFFFF']} style={styles.avatarRing}>
+              <View style={styles.avatarRingInner}>
                 {userAvatar ? (
                   <Image source={{ uri: userAvatar }} style={styles.avatarImg} />
                 ) : (
-                  <LinearGradient
-                    colors={[theme.primary, theme.accent]}
-                    style={styles.avatarFallback}
-                  >
+                  <LinearGradient colors={[theme.primary, theme.accent]} style={styles.avatarFallback}>
                     <Text style={styles.avatarLetter}>{(userName[0] || 'V').toUpperCase()}</Text>
                   </LinearGradient>
                 )}
               </View>
             </LinearGradient>
-            <View style={[styles.avatarPlus, { backgroundColor: theme.primary, borderColor: '#0A0612' }]}>
+            <View style={styles.avatarPlus}>
               <IconPlus size={14} color="#FFF" />
             </View>
           </TouchableOpacity>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18 }}>
-            <Text style={[styles.name, { color: '#FFF' }]} numberOfLines={1}>{userName}</Text>
+            <Text style={styles.name} numberOfLines={1}>{userName}</Text>
             {subscribedAuthors.length > 0 ? (
-              <LinearGradient
-                colors={[theme.primary, theme.accent]}
-                style={styles.verified}
-              >
+              <LinearGradient colors={[theme.primary, theme.accent]} style={styles.verified}>
                 <IconCheck size={10} color="#FFF" />
               </LinearGradient>
             ) : null}
           </View>
 
-          <Text style={[styles.handle, { color: 'rgba(255,255,255,0.55)' }]}>{userHandle}</Text>
+          <Text style={styles.handle}>{userHandle}</Text>
 
           {userBio ? (
-            <Text style={[styles.bio, { color: 'rgba(255,255,255,0.8)' }]} numberOfLines={3}>{userBio}</Text>
+            <Text style={styles.bio} numberOfLines={3}>{userBio}</Text>
           ) : null}
 
           {isPrivateAccount ? (
@@ -220,7 +207,7 @@ export default function ProfileScreen({
           ) : null}
         </Animated.View>
         {/* Стеклянная панель статистики */}
-        <Animated.View style={{ opacity: fade, marginTop: 24, paddingHorizontal: 16 }}>
+        <Animated.View style={{ opacity: fade, marginTop: 20, paddingHorizontal: 16 }}>
           <BlurView intensity={45} tint="dark" style={styles.statsBlur}>
             <View style={styles.statsGrid}>
               <View style={styles.statCell}>
@@ -243,7 +230,7 @@ export default function ProfileScreen({
           </BlurView>
         </Animated.View>
 
-        {/* Кнопки */}
+        {/* Плавающие кнопки действий */}
         <View style={styles.actionsRow}>
           <TouchableOpacity
             onPress={() => setEditModal(true)}
@@ -256,19 +243,25 @@ export default function ProfileScreen({
               end={{ x: 1, y: 0 }}
               style={styles.primaryAction}
             >
-              <Text style={styles.primaryActionText}>Редактировать профиль</Text>
+              <IconSettings size={16} color="#FFF" />
+              <Text style={styles.primaryActionText}>Редактировать</Text>
             </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity activeOpacity={0.8} style={styles.glassIconBtn}>
             <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
-            <IconSend size={17} color="#FFF" />
+            <IconSend size={18} color="#FFF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity activeOpacity={0.8} style={styles.glassIconBtn}>
+            <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
+            <IconMore size={18} color="#FFF" />
           </TouchableOpacity>
         </View>
 
-        {/* Возможно знакомые */}
+        {/* Возможно знакомые — лента круглых аватаров */}
         {suggestedVisible.length > 0 ? (
-          <View style={{ marginTop: 28 }}>
+          <View style={{ marginTop: 26 }}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Возможно знакомые</Text>
               <TouchableOpacity activeOpacity={0.7} onPress={() => setMyListModal('suggested')}>
@@ -279,72 +272,58 @@ export default function ProfileScreen({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+              contentContainerStyle={{ paddingHorizontal: 16, gap: 16 }}
             >
               {suggestedVisible.map((s) => {
                 const followed = subscribedAuthors.includes(s.handle);
                 return (
-                  <BlurView key={s.handle} intensity={45} tint="dark" style={styles.suggestCard}>
-                    <View style={styles.suggestTop}>
-                      <TouchableOpacity onPress={() => setViewingUser(s.handle)} activeOpacity={0.85}>
-                        <LinearGradient
-                          colors={[s.color, theme.primary]}
-                          style={styles.suggestAvatar}
-                        >
-                          <Text style={styles.suggestAvatarLetter}>{s.name[0].toUpperCase()}</Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        hitSlop={10}
-                        onPress={() => setHiddenSuggested((prev) => [...prev, s.handle])}
-                      >
-                        <IconClose size={14} color="rgba(255,255,255,0.55)" />
-                      </TouchableOpacity>
-                    </View>
-
-                    <TouchableOpacity onPress={() => setViewingUser(s.handle)} activeOpacity={0.85}>
-                      <Text style={styles.suggestName} numberOfLines={1}>{s.name}</Text>
-                      <Text style={styles.suggestMutual} numberOfLines={1}>
-                        {s.mutual > 0 ? `${s.mutual} общих подписчиков` : 'Новый аккаунт'}
-                      </Text>
-                    </TouchableOpacity>
-
+                  <View key={s.handle} style={styles.peopleItem}>
                     <TouchableOpacity
-                      style={styles.suggestBtnWrap}
-                      onPress={() => onToggleSubscribe && onToggleSubscribe(s.handle)}
+                      onPress={() => setViewingUser(s.handle)}
                       activeOpacity={0.85}
+                      style={styles.peopleAvatarWrap}
                     >
-                      {followed ? (
-                        <View style={styles.suggestBtnFollowed}>
-                          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '800' }}>Вы подписаны</Text>
+                      <LinearGradient colors={[s.color, theme.primary]} style={styles.peopleAvatarRing}>
+                        <View style={styles.peopleAvatarInner}>
+                          <Text style={styles.peopleAvatarLetter}>{s.name[0].toUpperCase()}</Text>
                         </View>
-                      ) : (
-                        <LinearGradient
-                          colors={[theme.primary, theme.accent]}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 0 }}
-                          style={styles.suggestBtn}
-                        >
-                          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '800' }}>Подписаться</Text>
-                        </LinearGradient>
-                      )}
+                      </LinearGradient>
+                      <TouchableOpacity
+                        hitSlop={8}
+                        style={[
+                          styles.peopleFollowBtn,
+                          { backgroundColor: followed ? 'rgba(255,255,255,0.15)' : theme.primary },
+                        ]}
+                        onPress={() => onToggleSubscribe && onToggleSubscribe(s.handle)}
+                      >
+                        <Text style={{ color: '#FFF', fontSize: 13, fontWeight: '900' }}>
+                          {followed ? '✓' : '+'}
+                        </Text>
+                      </TouchableOpacity>
                     </TouchableOpacity>
-                  </BlurView>
+                    <Text style={styles.peopleName} numberOfLines={1}>
+                      {s.name.split(' ')[0]}
+                    </Text>
+                    <Text style={styles.peopleSub} numberOfLines={1}>
+                      {s.mutual > 0 ? `${s.mutual} общих` : 'новый'}
+                    </Text>
+                  </View>
                 );
               })}
             </ScrollView>
           </View>
         ) : null}
 
-        {/* Сегмент-вкладки (стекло) */}
+        {/* Сегмент-вкладки с иконками */}
         <View style={styles.segmentOuter}>
           <BlurView intensity={45} tint="dark" style={styles.segmentWrap}>
             {[
-              { key: 'posts', label: 'Посты' },
-              { key: 'reels', label: 'Рилсы' },
-              { key: 'saved', label: 'Сохранённое' },
+              { key: 'posts', label: 'Посты', Icon: IconImage },
+              { key: 'reels', label: 'Рилсы', Icon: IconFilm },
+              { key: 'saved', label: 'Сохранённое', Icon: IconBookmark },
             ].map((t) => {
               const active = tab === t.key;
+              const Icon = t.Icon;
               return (
                 <TouchableOpacity
                   key={t.key}
@@ -359,10 +338,14 @@ export default function ProfileScreen({
                       end={{ x: 1, y: 0 }}
                       style={styles.segmentActive}
                     >
+                      <Icon size={14} color="#FFF" />
                       <Text style={styles.segmentActiveText}>{t.label}</Text>
                     </LinearGradient>
                   ) : (
-                    <Text style={styles.segmentText}>{t.label}</Text>
+                    <>
+                      <Icon size={14} color="rgba(255,255,255,0.5)" />
+                      <Text style={styles.segmentText}>{t.label}</Text>
+                    </>
                   )}
                 </TouchableOpacity>
               );
@@ -753,7 +736,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
   },
   brandLetter: { color: '#FFF', fontSize: 15, fontWeight: '900' },
-  brandTitle: { fontSize: 19, fontWeight: '900', letterSpacing: -0.4 },
+  brandTitle: { color: '#FFF', fontSize: 19, fontWeight: '900', letterSpacing: -0.4 },
   headerIconBtn: {
     width: 38, height: 38, borderRadius: 19,
     backgroundColor: 'rgba(255,255,255,0.08)',
@@ -770,6 +753,7 @@ const styles = StyleSheet.create({
   },
   avatarRingInner: {
     width: 124, height: 124, borderRadius: 62,
+    backgroundColor: '#0A0612',
     padding: 4,
     justifyContent: 'center', alignItems: 'center',
   },
@@ -782,17 +766,19 @@ const styles = StyleSheet.create({
   avatarPlus: {
     position: 'absolute', bottom: 4, right: 4,
     width: 34, height: 34, borderRadius: 17,
-    borderWidth: 3, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#6C5CE7',
+    borderWidth: 3, borderColor: '#0A0612',
+    justifyContent: 'center', alignItems: 'center',
   },
 
-  name: { fontSize: 26, fontWeight: '900', letterSpacing: -0.7 },
+  name: { color: '#FFF', fontSize: 26, fontWeight: '900', letterSpacing: -0.7 },
   verified: {
     width: 20, height: 20, borderRadius: 10,
     justifyContent: 'center', alignItems: 'center',
   },
-  handle: { fontSize: 14, fontWeight: '600', marginTop: 2 },
+  handle: { color: 'rgba(255,255,255,0.55)', fontSize: 14, fontWeight: '600', marginTop: 2 },
   bio: {
-    fontSize: 14, textAlign: 'center', marginTop: 10,
+    color: 'rgba(255,255,255,0.8)', fontSize: 14, textAlign: 'center', marginTop: 10,
     paddingHorizontal: 40, lineHeight: 20, fontWeight: '500',
   },
   privatePill: {
@@ -822,8 +808,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, marginTop: 14,
   },
   primaryAction: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 15, borderRadius: 16,
-    alignItems: 'center', justifyContent: 'center',
     shadowColor: '#6C5CE7', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 10,
   },
   primaryActionText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
@@ -839,33 +825,26 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { color: '#FFF', fontSize: 17, fontWeight: '900', letterSpacing: -0.3 },
 
-  suggestCard: {
-    width: 156, borderRadius: 22, overflow: 'hidden',
-    padding: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
+  peopleItem: { alignItems: 'center', width: 76 },
+  peopleAvatarWrap: { position: 'relative' },
+  peopleAvatarRing: {
+    width: 68, height: 68, borderRadius: 24,
+    padding: 3, justifyContent: 'center', alignItems: 'center',
   },
-  suggestTop: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    marginBottom: 10,
-  },
-  suggestAvatar: {
-    width: 50, height: 50, borderRadius: 18,
+  peopleAvatarInner: {
+    width: 62, height: 62, borderRadius: 21,
+    backgroundColor: '#0A0612',
     justifyContent: 'center', alignItems: 'center',
   },
-  suggestAvatarLetter: { color: '#FFF', fontSize: 19, fontWeight: '900' },
-  suggestName: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  suggestMutual: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '500', marginTop: 2 },
-  suggestBtnWrap: { marginTop: 10 },
-  suggestBtn: {
-    paddingVertical: 9, borderRadius: 12,
-    alignItems: 'center', justifyContent: 'center',
+  peopleAvatarLetter: { color: '#FFF', fontSize: 22, fontWeight: '900' },
+  peopleFollowBtn: {
+    position: 'absolute', bottom: -6, right: -6,
+    width: 26, height: 26, borderRadius: 13,
+    borderWidth: 3, borderColor: '#0A0612',
+    justifyContent: 'center', alignItems: 'center',
   },
-  suggestBtnFollowed: {
-    paddingVertical: 9, borderRadius: 12,
-    alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
-  },
+  peopleName: { color: '#FFF', fontSize: 12, fontWeight: '800', marginTop: 10 },
+  peopleSub: { color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: '500', marginTop: 1 },
 
   segmentOuter: { marginHorizontal: 16, marginTop: 28 },
   segmentWrap: {
@@ -875,14 +854,14 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
   },
   segmentItem: {
-    flex: 1, alignItems: 'center', justifyContent: 'center',
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
   segmentActive: {
-    width: '100%', paddingVertical: 10, borderRadius: 14,
-    alignItems: 'center', justifyContent: 'center',
+    width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    paddingVertical: 10, borderRadius: 14,
   },
-  segmentActiveText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
-  segmentText: { color: 'rgba(255,255,255,0.55)', fontWeight: '600', fontSize: 13, paddingVertical: 10 },
+  segmentActiveText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
+  segmentText: { color: 'rgba(255,255,255,0.55)', fontWeight: '600', fontSize: 12 },
 
   mosaic: {
     flexDirection: 'row', flexWrap: 'wrap',
