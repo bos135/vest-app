@@ -267,8 +267,6 @@ export function IconChevronRight({ size = DEFAULT, color = '#FFF' }) {
   );
 }
 
-// ===== НОВЫЕ ИКОНКИ =====
-
 export function IconLock({ size = DEFAULT, color = '#FFF' }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -474,6 +472,17 @@ export function IconCrown({ size = DEFAULT, color = '#FFF' }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </Svg>
+  );
+}
+
+export function IconRepost({ size = DEFAULT, color = '#FFF' }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M17 2l4 4-4 4" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M3 11V9a4 4 0 014-4h14" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M7 22l-4-4 4-4" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M21 13v2a4 4 0 01-4 4H3" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
