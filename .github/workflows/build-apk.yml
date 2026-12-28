@@ -25,7 +25,7 @@ jobs:
           fi
       - run: npm cache clean --force
       - run: npm install
-      - run: npx expo install expo-asset expo-blur expo-font expo-file-system expo-image-picker expo-linear-gradient @expo/vector-icons react-native-svg
+      - run: npx expo install expo-asset expo-blur expo-camera expo-font expo-file-system expo-image-picker expo-linear-gradient @expo/vector-icons react-native-svg
       - run: npx expo prebuild --platform android --clean
       - name: Add Maven Central mirror
         run: |
