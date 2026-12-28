@@ -135,6 +135,7 @@ function StoriesRow({ theme, stories, onAddStory, onOpenStory }) {
     </View>
   );
 }
+
 function StoryViewer({ story, onClose }) {
   const [progress, setProgress] = useState(0);
   const timer = useRef(null);
@@ -204,7 +205,6 @@ function ReactionBadges({ reactions, theme }) {
     </View>
   );
 }
-
 function PostCard({
   theme, post, count, onTogglePostLike, onTogglePostReaction,
   onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHidePost,
@@ -223,7 +223,6 @@ function PostCard({
 
   return (
     <View style={styles.postWrap}>
-      {/* Шапка поста */}
       <View style={styles.postHeader}>
         <TouchableOpacity onPress={onOpenUser} activeOpacity={0.7} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
           <View style={[styles.postAvatar, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -260,14 +259,12 @@ function PostCard({
         </TouchableOpacity>
       </View>
 
-      {/* Подпись (если есть) */}
       {post.caption ? (
         <Text style={[styles.postCaption, { color: theme.text }]}>
           {filterText(post.caption)}
         </Text>
       ) : null}
 
-      {/* Медиа */}
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280}>
         <View style={[styles.postMedia, { backgroundColor: theme.card }]}>
           {post.mediaUri ? (
@@ -289,7 +286,6 @@ function PostCard({
             </View>
           )}
 
-          {/* Счётчик 1/1 */}
           <View style={styles.postCounter}>
             <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '600' }}>1 / 1</Text>
           </View>
@@ -298,7 +294,6 @@ function PostCard({
         </View>
       </Pressable>
 
-      {/* Действия */}
       <View style={styles.postActions}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
           <TouchableOpacity onPress={() => onTogglePostLike(post.id)} style={styles.actionBtn} activeOpacity={0.75}>
@@ -332,7 +327,6 @@ function PostCard({
 
       <ReactionBadges theme={theme} reactions={post.reactions} />
 
-      {/* Пикер реакций */}
       {pickerOpen ? (
         <View style={[styles.reactionPicker, { backgroundColor: theme.card }]}>
           {QUICK_EMOJIS.map((e) => (
@@ -349,7 +343,13 @@ function PostCard({
     </View>
   );
 }
-function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelReaction, onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHideReel }) {
+
+function ReelCard({
+  theme, reel, count, height,
+  onToggleReelLike, onToggleReelReaction,
+  onOpenComments, onOpenShare, onOpenUser, onOpenReport, onHideReel,
+  savedPosts = [], onToggleSavePost, onToggleSubscribe, subscribedAuthors = [],
+}) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -359,9 +359,12 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
   }, [reel.id, reel.liked, onToggleReelLike]);
 
   const handleTap = useDoubleTap(handleDouble);
+  const isSaved = savedPosts.includes(reel.id);
+  const cleanAuthor = String(reel.author || '').replace('@', '');
+  const isFollowed = subscribedAuthors.includes(cleanAuthor);
 
   return (
-    <View style={{ width: '100%', height, backgroundColor: theme.bg }}>
+    <View style={{ width: '100%', height, backgroundColor: '#000' }}>
       <Pressable onPress={handleTap} onLongPress={() => setPickerOpen(true)} delayLongPress={280} style={{ flex: 1 }}>
         {reel.mediaUri ? (
           (reel.mediaType === 'video') ? (
@@ -381,54 +384,42 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
             />
           )
         ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.card, justifyContent: 'center', alignItems: 'center' }]}>
-            <Text style={{ color: theme.textSec, fontWeight: '700', fontSize: 16 }}>[РИЛС]</Text>
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0b1220', justifyContent: 'center', alignItems: 'center' }]}>
+            <Text style={{ color: 'rgba(255,255,255,0.6)', fontWeight: '700', fontSize: 16 }}>[РИЛС]</Text>
           </View>
         )}
 
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,10,0.35)' }]} />
+        <View style={[StyleSheet.absoluteFill, styles.reelShade]} />
 
         <HeartBurst trigger={burstKey} />
 
-        {/* Левая часть: автор + описание */}
-        <View style={{ position: 'absolute', left: 16, right: 80, bottom: 50 }}>
-          <TouchableOpacity onPress={onOpenUser} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <View style={{
-              width: 34, height: 34, borderRadius: 17,
-              backgroundColor: theme.primary,
-              justifyContent: 'center', alignItems: 'center',
-            }}>
-              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>
-                {reel.author.replace('@', '')[0].toUpperCase()}
-              </Text>
-            </View>
-            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 15 }}>
-              {reel.author.replace('@', '')}
-            </Text>
-          </TouchableOpacity>
-          <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '500', lineHeight: 20, marginBottom: 6 }}>
-            {filterText(reel.title)}
-          </Text>
-          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '500', letterSpacing: 0.3 }}>
-            {reel.views} просмотров
-          </Text>
-        </View>
-
-        {/* Правая часть: действия */}
-        <View style={{ position: 'absolute', right: 14, bottom: 50, alignItems: 'center', gap: 22 }}>
-          <TouchableOpacity onPress={() => onToggleReelLike(reel.id)} style={{ alignItems: 'center' }}>
-            <IconHeart size={28} color={reel.liked ? '#FF3B5C' : '#FFFFFF'} filled={reel.liked} />
-            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>{reel.likes}</Text>
+        {/* Правая панель действий */}
+        <View style={styles.reelActions}>
+          <TouchableOpacity onPress={() => onToggleReelLike(reel.id)} style={styles.reelAction} activeOpacity={0.8}>
+            <IconHeart size={30} color={reel.liked ? '#FF3B5C' : '#FFFFFF'} filled={reel.liked} />
+            <Text style={styles.reelActionCount}>{formatCount(reel.likes || 0)}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={onOpenComments} style={{ alignItems: 'center' }}>
-            <IconComment size={24} color="#FFFFFF" />
-            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>{count}</Text>
+          <TouchableOpacity onPress={onOpenComments} style={styles.reelAction} activeOpacity={0.8}>
+            <IconComment size={28} color="#FFFFFF" />
+            <Text style={styles.reelActionCount}>{formatCount(count)}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={onOpenShare} style={{ alignItems: 'center' }}>
-            <IconSend size={24} color="#FFFFFF" />
-            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginTop: 4 }}>Отпр.</Text>
+          <TouchableOpacity onPress={onOpenShare} style={styles.reelAction} activeOpacity={0.8}>
+            <IconRepost size={28} color="#FFFFFF" />
+            <Text style={styles.reelActionCount}>{formatCount(reel.shares || count)}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={onOpenShare} style={styles.reelAction} activeOpacity={0.8}>
+            <IconSend size={28} color="#FFFFFF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => onToggleSavePost && onToggleSavePost(reel.id)}
+            style={styles.reelAction}
+            activeOpacity={0.8}
+          >
+            <IconBookmark size={28} color={isSaved ? theme.primary : '#FFFFFF'} filled={isSaved} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -436,23 +427,54 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
               Alert.alert('Рилс', 'Выберите действие', [
                 { text: 'Больше не показывать', onPress: () => onHideReel && onHideReel(reel.id) },
                 { text: 'Пожаловаться', onPress: () => onOpenReport && onOpenReport('reel', reel) },
-                { text: 'Скинуть', onPress: onOpenShare },
                 { text: 'Отмена', style: 'cancel' },
               ])
             }
-            style={{ alignItems: 'center' }}
+            style={styles.reelAction}
+            activeOpacity={0.8}
           >
-            <IconMore size={22} color="#FFFFFF" />
+            <IconMore size={24} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
 
+        {/* Низ: автор, подпись, аудио */}
+        <View style={styles.reelBottom}>
+          <View style={styles.reelAuthorRow}>
+            <TouchableOpacity onPress={onOpenUser} activeOpacity={0.85} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={styles.reelAvatar}>
+                <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 15 }}>{cleanAuthor[0]?.toUpperCase()}</Text>
+              </View>
+              <Text style={styles.reelAuthor}>{cleanAuthor}</Text>
+              <View style={styles.reelVerified}>
+                <IconCheck size={9} color="#FFF" />
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => onToggleSubscribe && onToggleSubscribe(cleanAuthor)}
+              style={[styles.reelFollowBtn, isFollowed && { backgroundColor: 'rgba(255,255,255,0.2)' }]}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.reelFollowText}>{isFollowed ? 'Вы подписаны' : 'Подписаться'}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {reel.title ? (
+            <Text style={styles.reelCaption} numberOfLines={2}>
+              {filterText(reel.title)}
+            </Text>
+          ) : null}
+
+          <View style={styles.audioPill}>
+            <View style={styles.audioIcon}>
+              <Text style={{ fontSize: 10 }}>♪</Text>
+            </View>
+            <Text style={styles.audioText}>Original Audio · Vest</Text>
+          </View>
+        </View>
+
         {pickerOpen ? (
-          <View style={{
-            position: 'absolute', bottom: 110, left: 16, right: 16,
-            flexDirection: 'row', justifyContent: 'space-around',
-            backgroundColor: 'rgba(10,10,10,0.9)',
-            paddingVertical: 10, borderRadius: 16,
-          }}>
+          <View style={styles.reelReactionPicker}>
             {QUICK_EMOJIS.map((e) => (
               <TouchableOpacity key={e} onPress={() => { onToggleReelReaction(reel.id, e); setPickerOpen(false); }} style={{ padding: 6 }}>
                 <Text style={{ fontSize: 22 }}>{e}</Text>
@@ -461,12 +483,9 @@ function ReelCard({ theme, reel, count, height, onToggleReelLike, onToggleReelRe
           </View>
         ) : null}
       </Pressable>
-
-      <ReactionBadges theme={theme} reactions={reel.reactions} />
     </View>
   );
 }
-
 function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllRead, onOpenItem }) {
   const [tab, setTab] = useState('all');
 
@@ -579,6 +598,7 @@ function NotificationsModal({ visible, onClose, theme, notifications, onMarkAllR
     </Modal>
   );
 }
+
 function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState([]);
@@ -721,7 +741,6 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
     </Modal>
   );
 }
-
 function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
@@ -960,9 +979,11 @@ export default function FeedScreen({
   const reelListRef = useRef(null);
   const closeStory = useCallback(() => setActiveStory(null), []);
 
-  const reelData = reelTab === 'friends'
+  const reelData = reelTab === 'foryou'
+    ? reels
+    : reelTab === 'friends'
     ? reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')))
-    : reels;
+    : reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')));
 
   const generatedNotifications = React.useMemo(() => {
     const now = Date.now();
@@ -1062,36 +1083,54 @@ export default function FeedScreen({
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
       {feedMode === 'reels' ? (
         <View style={{ flex: 1 }}>
-          <View style={styles.reelsTopBar}>
-            <TouchableOpacity onPress={() => setFeedMode('posts')} style={{ padding: 8 }}>
-              <IconBack size={22} color={theme.text} />
+          {/* Верхняя шапка как на скрине: гамбургер, Vest по центру, поиск */}
+          <View style={styles.reelsTopHeader}>
+            <TouchableOpacity hitSlop={8} style={{ zIndex: 2 }}>
+              <View style={{ width: 22, gap: 5 }}>
+                <View style={{ height: 2, backgroundColor: '#FFF', borderRadius: 1 }} />
+                <View style={{ height: 2, width: 14, backgroundColor: '#FFF', borderRadius: 1 }} />
+                <View style={{ height: 2, backgroundColor: '#FFF', borderRadius: 1 }} />
+              </View>
             </TouchableOpacity>
-            <View style={{ flexDirection: 'row', gap: 20 }}>
-              <TouchableOpacity onPress={() => setReelTab('foryou')}>
-                <Text style={{
-                  color: reelTab === 'foryou' ? theme.text : theme.textSec,
-                  fontSize: 14, fontWeight: '700', letterSpacing: 0.3,
-                }}>Для вас</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setReelTab('friends')}>
-                <Text style={{
-                  color: reelTab === 'friends' ? theme.text : theme.textSec,
-                  fontSize: 14, fontWeight: '700', letterSpacing: 0.3,
-                }}>Друзья</Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity style={{ padding: 8 }} onPress={() => setSearchVisible(true)}>
-              <IconSearch size={18} color={theme.text} />
+
+            <Text style={styles.reelsHeaderTitle}>Vest</Text>
+
+            <TouchableOpacity style={{ zIndex: 2 }} onPress={() => setSearchVisible(true)} hitSlop={8}>
+              <IconSearch size={22} color="#FFF" />
             </TouchableOpacity>
+          </View>
+
+          {/* Табы Рилсы / Друзья / Подписки */}
+          <View style={styles.reelsTabsRow}>
+            {[
+              { key: 'foryou', label: 'Рилсы' },
+              { key: 'friends', label: 'Друзья' },
+              { key: 'following', label: 'Подписки' },
+            ].map((t) => {
+              const active = reelTab === t.key;
+              return (
+                <TouchableOpacity
+                  key={t.key}
+                  onPress={() => setReelTab(t.key)}
+                  activeOpacity={0.75}
+                  style={styles.reelsTabBtn}
+                >
+                  <Text style={[styles.reelsTabText, active && { color: '#FFF', fontWeight: '800' }]}>
+                    {t.label}
+                  </Text>
+                  {active ? <View style={styles.reelsTabLine} /> : null}
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
           {reelData.length === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 30 }}>
-              <Text style={{ color: theme.text, fontSize: 16, fontWeight: '700', marginBottom: 6 }}>Пока тихо.</Text>
-              <Text style={{ color: theme.textSec, fontSize: 13, textAlign: 'center' }}>
+              <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '700', marginBottom: 6 }}>Пока тихо.</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, textAlign: 'center' }}>
                 Подпишитесь на авторов, чтобы видеть их рилсы здесь.
               </Text>
             </View>
@@ -1117,6 +1156,10 @@ export default function FeedScreen({
                     onOpenUser={() => setViewingUser(item.author)}
                     onOpenReport={onOpenReport}
                     onHideReel={onHideReel}
+                    savedPosts={savedPosts}
+                    onToggleSavePost={onToggleSavePost}
+                    onToggleSubscribe={onToggleSubscribe}
+                    subscribedAuthors={subscribedAuthors}
                   />
                 );
               }}
@@ -1135,23 +1178,10 @@ export default function FeedScreen({
               })}
             />
           )}
-
-          <View style={styles.reelDots}>
-            {reelData.map((r, i) => (
-              <View
-                key={r.id}
-                style={[styles.reelDot, {
-                  width: i === activeReelIndex ? 20 : 6,
-                  backgroundColor: i === activeReelIndex ? theme.primary : theme.muted,
-                }]}
-              />
-            ))}
-          </View>
         </View>
       ) : (
         <View style={{ flex: 1 }}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }} showsVerticalScrollIndicator={false}>
-            {/* Шапка: гамбургер слева, Vest по центру, поиск/колокол/аватар справа */}
             <View style={styles.feedHeader}>
               <TouchableOpacity hitSlop={8} style={{ zIndex: 2 }}>
                 <View style={{ width: 22, gap: 5 }}>
@@ -1187,24 +1217,26 @@ export default function FeedScreen({
 
             <StoriesRow theme={theme} stories={stories} onAddStory={onAddStory} onOpenStory={setActiveStory} />
 
-            {posts.map((p) => {
+            {posts.map((p, idx) => {
               const count = (commentsMap[p.id] || []).length;
               return (
-                <PostCard
-                  key={p.id}
-                  theme={theme}
-                  post={p}
-                  count={count}
-                  onTogglePostLike={onTogglePostLike}
-                  onTogglePostReaction={onTogglePostReaction}
-                  onOpenComments={() => setCommentItemId(p.id)}
-                  onOpenShare={() => setShareItem({ id: p.id, title: p.caption, type: p.type, author: p.author, color: p.color })}
-                  onOpenUser={() => setViewingUser(p.author)}
-                  onOpenReport={onOpenReport}
-                  onHidePost={onHidePost}
-                  savedPosts={savedPosts}
-                  onToggleSavePost={onToggleSavePost}
-                />
+                <React.Fragment key={p.id}>
+                  {idx > 0 ? <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 16, marginVertical: 6 }} /> : null}
+                  <PostCard
+                    theme={theme}
+                    post={p}
+                    count={count}
+                    onTogglePostLike={onTogglePostLike}
+                    onTogglePostReaction={onTogglePostReaction}
+                    onOpenComments={() => setCommentItemId(p.id)}
+                    onOpenShare={() => setShareItem({ id: p.id, title: p.caption, type: p.type, author: p.author, color: p.color })}
+                    onOpenUser={() => setViewingUser(p.author)}
+                    onOpenReport={onOpenReport}
+                    onHidePost={onHidePost}
+                    savedPosts={savedPosts}
+                    onToggleSavePost={onToggleSavePost}
+                  />
+                </React.Fragment>
               );
             })}
           </ScrollView>
@@ -1239,6 +1271,7 @@ export default function FeedScreen({
         trendingHashtags={TRENDING_HASHTAGS}
       />
 
+      {/* Модалка комментариев */}
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
@@ -1377,14 +1410,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10,
   },
 
-  postWrap: {
-    marginBottom: 28,
-  },
-  postWrapDivider: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingTop: 12,
-  },
+  postWrap: { marginBottom: 18 },
   postHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 8,
@@ -1432,17 +1458,88 @@ const styles = StyleSheet.create({
     marginHorizontal: 12, marginTop: 10, paddingVertical: 10, borderRadius: 14,
   },
 
-  reelsTopBar: {
-    position: 'absolute', top: 50, left: 0, right: 0, zIndex: 10,
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20,
+  /* ===== РИЛСЫ (1-в-1) ===== */
+  reelsTopHeader: {
+    position: 'absolute', top: 48, left: 0, right: 0, zIndex: 20,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, height: 40,
   },
-  reelDots: {
-    position: 'absolute', top: 92, left: 0, right: 0,
-    flexDirection: 'row', justifyContent: 'center', gap: 4, zIndex: 10,
+  reelsHeaderTitle: {
+    position: 'absolute', left: 0, right: 0,
+    textAlign: 'center',
+    fontSize: 26, fontWeight: '900', color: '#FFF', letterSpacing: -1,
   },
-  reelDot: { height: 3, borderRadius: 2 },
+  reelsTabsRow: {
+    position: 'absolute', top: 94, left: 0, right: 0, zIndex: 20,
+    flexDirection: 'row', justifyContent: 'center', gap: 26,
+  },
+  reelsTabBtn: { alignItems: 'center', paddingBottom: 8 },
+  reelsTabText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.55)' },
+  reelsTabLine: {
+    position: 'absolute', bottom: 0, left: 0, right: 0,
+    height: 2, backgroundColor: '#FFF', borderRadius: 1,
+  },
 
+  reelShade: {
+    backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  reelActions: {
+    position: 'absolute', right: 12, bottom: 150,
+    alignItems: 'center', gap: 20,
+  },
+  reelAction: { alignItems: 'center' },
+  reelActionCount: {
+    color: '#FFF', fontSize: 12, fontWeight: '700', marginTop: 4,
+  },
+  reelBottom: {
+    position: 'absolute', left: 16, right: 76, bottom: 88,
+  },
+  reelAuthorRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10,
+  },
+  reelAvatar: {
+    width: 34, height: 34, borderRadius: 17,
+    backgroundColor: '#111',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  reelAuthor: { color: '#FFF', fontSize: 15, fontWeight: '800' },
+  reelVerified: {
+    width: 15, height: 15, borderRadius: 8,
+    backgroundColor: '#3B82F6',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  reelFollowBtn: {
+    marginLeft: 4,
+    paddingHorizontal: 12, paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)',
+  },
+  reelFollowText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  reelCaption: {
+    color: '#FFF', fontSize: 15, fontWeight: '500', marginBottom: 10,
+  },
+  audioPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14,
+  },
+  audioIcon: {
+    width: 20, height: 20, borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  audioText: { color: '#FFF', fontSize: 12, fontWeight: '600' },
+
+  reelReactionPicker: {
+    position: 'absolute', bottom: 140, left: 16, right: 16,
+    flexDirection: 'row', justifyContent: 'space-around',
+    backgroundColor: 'rgba(10,10,10,0.9)',
+    paddingVertical: 10, borderRadius: 16,
+  },
+
+  /* ===== ЛЕНТА ===== */
   feedHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingTop: 54, paddingBottom: 10,
