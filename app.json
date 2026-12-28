@@ -8,13 +8,27 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": false,
     "scheme": "vest",
+    "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.vest.socialapp"
+      "bundleIdentifier": "com.vest.socialapp",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Vest использует камеру для записи видеосообщений.",
+        "NSMicrophoneUsageDescription": "Vest использует микрофон для записи видеосообщений.",
+        "NSPhotoLibraryUsageDescription": "Vest использует галерею для публикации фото и видео."
+      }
     },
     "android": {
       "package": "com.vest.socialapp",
-      "versionCode": 1
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0A0A"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO"
+      ]
     },
     "plugins": [
       [
@@ -39,6 +53,14 @@
         {
           "photosPermission": "Vest использует галерею, чтобы вы могли публиковать фото и видео.",
           "cameraPermission": "Vest использует камеру, чтобы вы могли снимать фото и видео."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Vest использует камеру для записи видеосообщений.",
+          "microphonePermission": "Vest использует микрофон для записи видеосообщений.",
+          "recordAudioAndroid": true
         }
       ]
     ],
