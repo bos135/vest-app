@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
   KeyboardAvoidingView, Platform, StyleSheet, Image, Pressable, Alert, Animated,
-  FlatList, useWindowDimensions
+  FlatList, useWindowDimensions, BackHandler
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
@@ -390,10 +390,8 @@ function ReelCard({
         )}
 
         <View style={[StyleSheet.absoluteFill, styles.reelShade]} />
-
         <HeartBurst trigger={burstKey} />
 
-        {/* Правая панель действий */}
         <View style={styles.reelActions}>
           <TouchableOpacity onPress={() => onToggleReelLike(reel.id)} style={styles.reelAction} activeOpacity={0.8}>
             <IconHeart size={30} color={reel.liked ? '#FF3B5C' : '#FFFFFF'} filled={reel.liked} />
@@ -437,7 +435,6 @@ function ReelCard({
           </TouchableOpacity>
         </View>
 
-        {/* Низ: автор, подпись, аудио */}
         <View style={styles.reelBottom}>
           <View style={styles.reelAuthorRow}>
             <TouchableOpacity onPress={onOpenUser} activeOpacity={0.85} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -741,6 +738,7 @@ function ShareSheet({ visible, onClose, theme, item, onSend, chats }) {
     </Modal>
   );
 }
+
 function SearchSheet({ visible, onClose, theme, posts, reels, trendingHashtags }) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
@@ -939,6 +937,18 @@ export default function FeedScreen({
     }
   }, [feedMode, onReelsModeChange]);
 
+  useEffect(() => {
+    const onBack = () => {
+      if (feedMode === 'reels') {
+        setFeedMode('posts');
+        return true;
+      }
+      return false;
+    };
+    BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => BackHandler.removeEventListener('hardwareBackPress', onBack);
+  }, [feedMode, setFeedMode]);
+
   const DEFAULT_COMMENTS = {
     '1': [
       { id: 'c1', author: 'anna_ton', text: 'Очень стильный дизайн, лучше чем в инсте!', time: '5 мин', likes: 4, liked: true },
@@ -981,8 +991,6 @@ export default function FeedScreen({
 
   const reelData = reelTab === 'foryou'
     ? reels
-    : reelTab === 'friends'
-    ? reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')))
     : reels.filter((r) => subscribedAuthors.includes(r.author.replace('@', '')));
 
   const generatedNotifications = React.useMemo(() => {
@@ -1086,14 +1094,10 @@ export default function FeedScreen({
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       {feedMode === 'reels' ? (
         <View style={{ flex: 1 }}>
-          {/* Верхняя шапка как на скрине: гамбургер, Vest по центру, поиск */}
+          {/* Шапка рилсов: стрелка назад вместо гамбургера */}
           <View style={styles.reelsTopHeader}>
-            <TouchableOpacity hitSlop={8} style={{ zIndex: 2 }}>
-              <View style={{ width: 22, gap: 5 }}>
-                <View style={{ height: 2, backgroundColor: '#FFF', borderRadius: 1 }} />
-                <View style={{ height: 2, width: 14, backgroundColor: '#FFF', borderRadius: 1 }} />
-                <View style={{ height: 2, backgroundColor: '#FFF', borderRadius: 1 }} />
-              </View>
+            <TouchableOpacity onPress={() => setFeedMode('posts')} hitSlop={10} style={{ zIndex: 2 }}>
+              <IconBack size={24} color="#FFF" />
             </TouchableOpacity>
 
             <Text style={styles.reelsHeaderTitle}>Vest</Text>
@@ -1103,7 +1107,6 @@ export default function FeedScreen({
             </TouchableOpacity>
           </View>
 
-          {/* Табы Рилсы / Друзья / Подписки */}
           <View style={styles.reelsTabsRow}>
             {[
               { key: 'foryou', label: 'Рилсы' },
@@ -1242,6 +1245,7 @@ export default function FeedScreen({
           </ScrollView>
         </View>
       )}
+
       <StoryViewer story={activeStory} onClose={closeStory} />
 
       <NotificationsModal
@@ -1271,7 +1275,6 @@ export default function FeedScreen({
         trendingHashtags={TRENDING_HASHTAGS}
       />
 
-      {/* Модалка комментариев */}
       <Modal visible={commentItemId !== null} transparent animationType="slide" onRequestClose={() => setCommentItemId(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setCommentItemId(null)} />
@@ -1458,7 +1461,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 12, marginTop: 10, paddingVertical: 10, borderRadius: 14,
   },
 
-  /* ===== РИЛСЫ (1-в-1) ===== */
+  /* РИЛСЫ */
   reelsTopHeader: {
     position: 'absolute', top: 48, left: 0, right: 0, zIndex: 20,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -1539,7 +1542,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10, borderRadius: 16,
   },
 
-  /* ===== ЛЕНТА ===== */
+  /* ЛЕНТА */
   feedHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingTop: 54, paddingBottom: 10,
