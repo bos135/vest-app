@@ -4,7 +4,7 @@ import {
   KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert, Animated
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import UserProfileModal from './UserProfileModal';
 import MessageMenu from './MessageMenu';
 import VideoPlayer from './VideoPlayer';
@@ -328,6 +328,7 @@ export function ChatsScreen({
   /* ===== Реальная запись кружка ===== */
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraPerm, requestCameraPerm] = useCameraPermissions();
+  const [micPerm, requestMicPerm] = useMicrophonePermissions();
   const [facing, setFacing] = useState('front');
   const [recording, setRecording] = useState(false);
   const [recordSec, setRecordSec] = useState(0);
@@ -392,7 +393,6 @@ export function ChatsScreen({
     return `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
   };
 
-  /* ===== Отправка текста ===== */
   const send = () => {
     if (!input.trim() || !activeId) return;
     const chat = chats.find((c) => c.id === activeId);
@@ -403,17 +403,20 @@ export function ChatsScreen({
     setInput('');
   };
 
-  /* ===== Запись кружка ===== */
+  /* ===== Открытие камеры с проверкой разрешений ===== */
   const openCamera = async () => {
-    if (!cameraPerm?.granted) {
-      const res = await requestCameraPerm();
-      if (!res.granted) {
-        Alert.alert('Нет доступа', 'Разрешите доступ к камере и микрофону.');
+    try {
+      const cam = await requestCameraPerm();
+      const mic = await requestMicPerm();
+      if (!cam.granted || !mic.granted) {
+        Alert.alert('Нет доступа', 'Разрешите доступ к камере и микрофону в настройках устройства.');
         return;
       }
+      setCameraOpen(true);
+      setRecordSec(0);
+    } catch (e) {
+      Alert.alert('Ошибка', 'Не удалось запросить разрешения: ' + (e.message || ''));
     }
-    setCameraOpen(true);
-    setRecordSec(0);
   };
 
   const startRecording = async () => {
@@ -830,6 +833,7 @@ export function ChatsScreen({
               style={StyleSheet.absoluteFill}
               facing={facing}
               mode="video"
+              audioEnabled={true}
             />
 
             <View style={styles.camTopBar}>
