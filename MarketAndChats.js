@@ -4,8 +4,10 @@ import {
   KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert, Animated
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import UserProfileModal from './UserProfileModal';
 import MessageMenu from './MessageMenu';
+import VideoPlayer from './VideoPlayer';
 import {
   IconSearch, IconVideo, IconPlay, IconSend, IconArrowUp,
   IconMore, IconClose, IconCheck, IconBack,
@@ -59,6 +61,34 @@ function StoryAvatar({ name, color, size = 52, hasStory = true, theme }) {
 }
 
 function VideoNote({ theme, message, size = 150 }) {
+  if (message.mediaUri) {
+    return (
+      <View style={{ alignItems: 'center' }}>
+        <View style={{
+          width: size, height: size, borderRadius: size / 2,
+          borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)',
+          overflow: 'hidden',
+          backgroundColor: '#0b1220',
+        }}>
+          <VideoPlayer
+            uri={message.mediaUri}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            autoPlay
+            loop
+            muted
+          />
+        </View>
+        <Text style={{
+          color: 'rgba(255,255,255,0.5)',
+          fontSize: 10, marginTop: 4, alignSelf: 'flex-end',
+        }}>
+          {message.time}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={{ alignItems: 'center' }}>
       <View style={{
@@ -295,12 +325,15 @@ export function ChatsScreen({
   const [menuMessage, setMenuMessage] = useState(null);
   const [pickerMessage, setPickerMessage] = useState(null);
 
-  /* Запись кружка */
+  /* ===== Реальная запись кружка ===== */
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraPerm, requestCameraPerm] = useCameraPermissions();
+  const [facing, setFacing] = useState('front');
   const [recording, setRecording] = useState(false);
   const [recordSec, setRecordSec] = useState(0);
+  const cameraRef = useRef(null);
   const recordTimer = useRef(null);
-  const longPressRef = useRef(false);
-  const longPressTimer = useRef(null);
+  const recordStart = useRef(0);
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const STORIES_HEIGHT = 190;
@@ -371,45 +404,91 @@ export function ChatsScreen({
   };
 
   /* ===== Запись кружка ===== */
-  const startRecording = () => {
-    setRecording(true);
+  const openCamera = async () => {
+    if (!cameraPerm?.granted) {
+      const res = await requestCameraPerm();
+      if (!res.granted) {
+        Alert.alert('Нет доступа', 'Разрешите доступ к камере и микрофону.');
+        return;
+      }
+    }
+    setCameraOpen(true);
     setRecordSec(0);
-    if (recordTimer.current) clearInterval(recordTimer.current);
-    recordTimer.current = setInterval(() => {
-      setRecordSec((s) => s + 1);
-    }, 1000);
+  };
+
+  const startRecording = async () => {
+    if (!cameraRef.current) return;
+    try {
+      setRecording(true);
+      setRecordSec(0);
+      recordStart.current = Date.now();
+      if (recordTimer.current) clearInterval(recordTimer.current);
+      recordTimer.current = setInterval(() => {
+        setRecordSec(Math.floor((Date.now() - recordStart.current) / 1000));
+      }, 250);
+
+      const video = await cameraRef.current.recordAsync({
+        maxDuration: 60,
+      });
+
+      setRecording(false);
+      if (recordTimer.current) {
+        clearInterval(recordTimer.current);
+        recordTimer.current = null;
+      }
+
+      if (video && video.uri && activeId) {
+        const chat = chats.find((c) => c.id === activeId);
+        const chatHandle = String(chat?.username || chat?.name || '').replace('@', '');
+        if (!blockedUsers.includes(chatHandle)) {
+          const sec = Math.max(1, Math.floor((Date.now() - recordStart.current) / 1000));
+          const prev = msgs[activeId] || [];
+          setMsgs({
+            ...msgs,
+            [activeId]: [
+              ...prev,
+              {
+                id: Date.now().toString(),
+                isVideoNote: true,
+                mediaUri: video.uri,
+                videoTitle: `0:${String(sec).padStart(2, '0')}`,
+                time: getTime(),
+                me: true,
+              },
+            ],
+          });
+        }
+      }
+      setCameraOpen(false);
+      setRecordSec(0);
+    } catch (e) {
+      setRecording(false);
+      if (recordTimer.current) {
+        clearInterval(recordTimer.current);
+        recordTimer.current = null;
+      }
+      Alert.alert('Ошибка записи', e?.message || 'Не удалось записать видео');
+      setCameraOpen(false);
+    }
   };
 
   const stopRecording = (sendNote = true) => {
     if (!recording) return;
-    setRecording(false);
-    if (recordTimer.current) {
-      clearInterval(recordTimer.current);
-      recordTimer.current = null;
+    if (cameraRef.current) {
+      cameraRef.current.stopRecording();
     }
-    if (sendNote && activeId) {
-      const chat = chats.find((c) => c.id === activeId);
-      const chatHandle = String(chat?.username || chat?.name || '').replace('@', '');
-      if (!blockedUsers.includes(chatHandle)) {
-        const prev = msgs[activeId] || [];
-        const title = `0:${String(recordSec).padStart(2, '0')}`;
-        setMsgs({
-          ...msgs,
-          [activeId]: [
-            ...prev,
-            { id: Date.now().toString(), isVideoNote: true, videoTitle: title, time: getTime(), me: true },
-          ],
-        });
+    if (!sendNote) {
+      setRecording(false);
+      if (recordTimer.current) {
+        clearInterval(recordTimer.current);
+        recordTimer.current = null;
       }
+      setRecordSec(0);
+      setCameraOpen(false);
     }
-    setRecordSec(0);
   };
 
   const onSendPress = () => {
-    if (longPressRef.current) {
-      longPressRef.current = false;
-      return;
-    }
     if (recording) {
       stopRecording(true);
       return;
@@ -418,14 +497,7 @@ export function ChatsScreen({
     if (hasText) {
       send();
     } else {
-      startRecording();
-    }
-  };
-
-  const onSendLongPress = () => {
-    longPressRef.current = true;
-    if (recording) {
-      stopRecording(false);
+      openCamera();
     }
   };
 
@@ -631,7 +703,6 @@ export function ChatsScreen({
           marginBottom: isTablet ? 0 : 82,
         }}
       >
-        {/* Волнистый фон */}
         <View style={styles.chatBg} pointerEvents="none">
           <LinearGradient
             colors={['#0b0b12', '#050507', '#020203']}
@@ -641,7 +712,6 @@ export function ChatsScreen({
           <View style={styles.chatBgWave2} />
         </View>
 
-        {/* Шапка диалога (без видеозвонка) */}
         <View style={styles.dialogHeader}>
           {!isTablet ? (
             <TouchableOpacity onPress={() => setActiveId(null)} hitSlop={10} style={{ marginRight: 4 }}>
@@ -672,7 +742,6 @@ export function ChatsScreen({
           </TouchableOpacity>
         </View>
 
-        {/* Сообщения */}
         <ScrollView
           style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10 }}
           contentContainerStyle={{ paddingBottom: 16 }}
@@ -701,18 +770,6 @@ export function ChatsScreen({
           ))}
         </ScrollView>
 
-        {/* Индикатор записи */}
-        {recording ? (
-          <View style={styles.recOverlay}>
-            <View style={styles.recDot} />
-            <Text style={styles.recText}>
-              Запись кружка... 0:{String(recordSec).padStart(2, '0')}
-            </Text>
-            <Text style={styles.recHint}>Нажмите ещё раз, чтобы отправить</Text>
-          </View>
-        ) : null}
-
-        {/* Нижняя панель */}
         {isBlocked ? (
           <TouchableOpacity
             onPress={() => onBlockUser && onBlockUser(chatHandle)}
@@ -752,8 +809,6 @@ export function ChatsScreen({
                 !recording && input.trim().length === 0 && { backgroundColor: '#6C5CE7' },
               ]}
               onPress={onSendPress}
-              onLongPress={onSendLongPress}
-              delayLongPress={800}
               activeOpacity={0.8}
             >
               {recording ? (
@@ -767,42 +822,62 @@ export function ChatsScreen({
           </View>
         )}
 
-        {/* Модалка видео (остаётся на случай ручной отправки) */}
-        <Modal visible={videoModal} transparent animationType="fade">
-          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 }}>
-            <View style={styles.videoModalCard}>
-              <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>Отправить видео</Text>
-              <TextInput
-                value={videoCaption}
-                onChangeText={setVideoCaption}
-                placeholder="Название или подпись..."
-                placeholderTextColor="rgba(255,255,255,0.45)"
-                style={styles.videoModalInput}
-              />
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <TouchableOpacity style={styles.videoModalBtn} onPress={() => setVideoModal(false)}>
-                  <Text style={{ color: '#FFF', fontWeight: '600' }}>Отмена</Text>
-                </TouchableOpacity>
+        {/* Модалка камеры для записи кружка */}
+        <Modal visible={cameraOpen} animationType="slide" onRequestClose={() => stopRecording(false)}>
+          <View style={{ flex: 1, backgroundColor: '#000' }}>
+            <CameraView
+              ref={cameraRef}
+              style={StyleSheet.absoluteFill}
+              facing={facing}
+              mode="video"
+            />
+
+            <View style={styles.camTopBar}>
+              <TouchableOpacity
+                onPress={() => stopRecording(false)}
+                hitSlop={10}
+                style={styles.camRoundBtn}
+              >
+                <IconClose size={22} color="#FFF" />
+              </TouchableOpacity>
+              <Text style={styles.camTimer}>
+                {recording ? `0:${String(recordSec).padStart(2, '0')}` : 'Кружок'}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
+                hitSlop={10}
+                style={styles.camRoundBtn}
+              >
+                <IconVideo size={20} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.camBottomBar}>
+              {recording ? (
+                <>
+                  <TouchableOpacity
+                    style={styles.camCancelBtn}
+                    onPress={() => stopRecording(false)}
+                  >
+                    <IconTrash size={20} color="#FFF" />
+                    <Text style={styles.camCancelText}>Удалить</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.camStopBtn}
+                    onPress={() => stopRecording(true)}
+                  >
+                    <View style={styles.stopSquare} />
+                  </TouchableOpacity>
+                </>
+              ) : (
                 <TouchableOpacity
-                  style={[styles.videoModalBtn, { backgroundColor: theme.primary }]}
-                  onPress={() => {
-                    if (activeId) {
-                      const prev = msgs[activeId] || [];
-                      setMsgs({
-                        ...msgs,
-                        [activeId]: [
-                          ...prev,
-                          { id: Date.now().toString(), isVideo: true, videoTitle: videoCaption || 'Видео', time: getTime(), me: true },
-                        ],
-                      });
-                    }
-                    setVideoCaption('');
-                    setVideoModal(false);
-                  }}
+                  style={styles.camRecordBtn}
+                  onPress={startRecording}
                 >
-                  <Text style={{ color: '#FFF', fontWeight: '700' }}>Отправить</Text>
+                  <View style={styles.camRecordInner} />
                 </TouchableOpacity>
-              </View>
+              )}
             </View>
           </View>
         </Modal>
@@ -972,7 +1047,6 @@ export function ChatsScreen({
 }
 
 const styles = StyleSheet.create({
-  /* ===== СПИСОК ЧАТОВ ===== */
   chatsHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingTop: 48, paddingBottom: 12,
@@ -1053,7 +1127,6 @@ const styles = StyleSheet.create({
   },
   chatBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
 
-  /* ===== ДИАЛОГ ===== */
   chatBg: { ...StyleSheet.absoluteFillObject },
   chatBgWave1: {
     position: 'absolute', width: 720, height: 360, borderRadius: 360,
@@ -1155,16 +1228,6 @@ const styles = StyleSheet.create({
     marginTop: 6, padding: 6, borderRadius: 16, borderWidth: 1,
   },
 
-  recOverlay: {
-    alignItems: 'center', paddingVertical: 10,
-  },
-  recDot: {
-    width: 12, height: 12, borderRadius: 6,
-    backgroundColor: '#FF3B5C', marginBottom: 6,
-  },
-  recText: { color: '#FF3B5C', fontSize: 13, fontWeight: '800' },
-  recHint: { color: 'rgba(255,255,255,0.5)', fontSize: 11, marginTop: 4 },
-
   blockedBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 16, paddingHorizontal: 14,
@@ -1196,7 +1259,48 @@ const styles = StyleSheet.create({
     width: 14, height: 14, borderRadius: 3, backgroundColor: '#FFF',
   },
 
-  /* ===== МОДАЛКИ ===== */
+  camTopBar: {
+    position: 'absolute', top: 50, left: 0, right: 0,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, zIndex: 10,
+  },
+  camRoundBtn: {
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  camTimer: {
+    color: '#FFF', fontSize: 16, fontWeight: '800',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14,
+  },
+  camBottomBar: {
+    position: 'absolute', bottom: 40, left: 0, right: 0,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 24, zIndex: 10,
+  },
+  camRecordBtn: {
+    width: 78, height: 78, borderRadius: 39,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center', alignItems: 'center',
+    alignSelf: 'center',
+  },
+  camRecordInner: {
+    width: 64, height: 64, borderRadius: 32,
+    backgroundColor: '#FF3B5C',
+  },
+  camStopBtn: {
+    width: 78, height: 78, borderRadius: 39,
+    backgroundColor: '#FF3B5C',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  camCancelBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14,
+  },
+  camCancelText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
+
   sheetDark: {
     backgroundColor: '#111',
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
@@ -1220,18 +1324,4 @@ const styles = StyleSheet.create({
   },
   menuIcon: { width: 24, alignItems: 'center' },
   menuText: { color: '#FFF', fontWeight: '600', fontSize: 15, flex: 1 },
-
-  videoModalCard: {
-    backgroundColor: '#111', borderRadius: 20, padding: 20,
-    borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.08)',
-  },
-  videoModalInput: {
-    backgroundColor: 'rgba(255,255,255,0.08)', color: '#FFF',
-    borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
-    fontSize: 14, marginBottom: 10,
-  },
-  videoModalBtn: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,0.08)',
-    paddingVertical: 12, borderRadius: 12, alignItems: 'center',
-  },
 });
