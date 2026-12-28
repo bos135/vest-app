@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, ScrollView, TextInput, Modal,
   KeyboardAvoidingView, Platform, StyleSheet, Pressable, Alert, Animated
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import UserProfileModal from './UserProfileModal';
 import MessageMenu from './MessageMenu';
 import {
@@ -40,14 +41,14 @@ function StoryAvatar({ name, color, size = 52, hasStory = true, theme }) {
       width: size, height: size, borderRadius: size / 2,
       padding: 2,
       borderWidth: 2,
-      borderColor: hasStory ? theme.primary : theme.border,
+      borderColor: hasStory ? theme.primary : 'rgba(255,255,255,0.12)',
       justifyContent: 'center', alignItems: 'center',
     }}>
       <View style={{
         width: inner, height: inner, borderRadius: inner / 2,
-        backgroundColor: color || theme.primary,
+        backgroundColor: color || '#1a1a1a',
         justifyContent: 'center', alignItems: 'center',
-        borderWidth: 2, borderColor: theme.bg,
+        borderWidth: 2, borderColor: '#000',
       }}>
         <Text style={{ color: '#FFF', fontWeight: '800', fontSize: inner * 0.38 }}>
           {(name || '?')[0].toUpperCase()}
@@ -62,25 +63,50 @@ function VideoNote({ theme, message, size = 150 }) {
     <View style={{ alignItems: 'center' }}>
       <View style={{
         width: size, height: size, borderRadius: size / 2,
-        backgroundColor: message.noteColor || theme.primary,
-        borderWidth: 3, borderColor: theme.primary,
+        backgroundColor: message.noteColor || '#0b1220',
+        borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)',
         justifyContent: 'center', alignItems: 'center',
         overflow: 'hidden',
       }}>
-        <IconPlay size={42} color="#FFF" />
+        <View style={{
+          width: 44, height: 44, borderRadius: 22,
+          backgroundColor: 'rgba(0,0,0,0.55)',
+          justifyContent: 'center', alignItems: 'center',
+        }}>
+          <IconPlay size={20} color="#FFF" />
+        </View>
         <Text style={{
-          color: '#FFF', fontSize: 11, fontWeight: '700',
-          marginTop: 4, textAlign: 'center', paddingHorizontal: 12,
-        }} numberOfLines={2}>
-          {message.videoTitle || 'Кружок'}
+          position: 'absolute', bottom: 16,
+          color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '700',
+          backgroundColor: 'rgba(0,0,0,0.4)',
+          paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10,
+        }}>
+          {message.videoTitle || '0:08'}
         </Text>
       </View>
       <Text style={{
-        color: message.me ? 'rgba(255,255,255,0.7)' : theme.textSec,
-        fontSize: 10, marginTop: 6,
+        color: 'rgba(255,255,255,0.5)',
+        fontSize: 10, marginTop: 4, alignSelf: 'flex-end',
       }}>
         {message.time}
       </Text>
+    </View>
+  );
+}
+
+function VoiceMessage({ theme, message }) {
+  const bars = [8, 14, 20, 10, 16, 22, 12, 18, 8, 14, 20, 10, 16, 6];
+  return (
+    <View style={styles.voiceRow}>
+      <View style={styles.voicePlay}>
+        <IconPlay size={14} color="#FFF" />
+      </View>
+      <View style={styles.voiceWave}>
+        {bars.map((h, i) => (
+          <View key={i} style={[styles.voiceBar, { height: h }]} />
+        ))}
+      </View>
+      <Text style={styles.voiceTime}>{message.time}</Text>
     </View>
   );
 }
@@ -91,8 +117,8 @@ function ReactionPicker({ theme, message, onPick, onClose }) {
     <View style={[
       styles.reactionPanel,
       {
-        backgroundColor: theme.surface,
-        borderColor: theme.border,
+        backgroundColor: '#151517',
+        borderColor: 'rgba(255,255,255,0.1)',
         alignSelf: message.me ? 'flex-end' : 'flex-start',
         marginHorizontal: 14,
         marginBottom: 6,
@@ -120,7 +146,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
 
   if (message.isVideoNote) {
     return (
-      <View style={{ marginBottom: 12, alignItems: message.me ? 'flex-end' : 'flex-start' }}>
+      <View style={{ marginBottom: 12, alignItems: 'flex-end' }}>
         <Pressable
           onPress={handleTap}
           onLongPress={() => onOpenMenu && onOpenMenu(message)}
@@ -130,29 +156,25 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
         </Pressable>
 
         {reactionsEntries.length > 0 ? (
-          <View style={{
-            flexDirection: 'row', gap: 4, marginTop: 4,
-            alignSelf: message.me ? 'flex-end' : 'flex-start',
-          }}>
+          <View style={{ flexDirection: 'row', gap: 4, marginTop: 4, alignSelf: 'flex-end' }}>
             {reactionsEntries.map(([emoji, count]) => (
-              <View key={emoji} style={{
-                backgroundColor: theme.card,
-                paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12,
-              }}>
-                <Text style={{ color: theme.text, fontSize: 11 }}>{emoji} {count}</Text>
+              <View key={emoji} style={styles.reactionBadge}>
+                <Text style={{ color: '#FFF', fontSize: 11 }}>{emoji} {count}</Text>
               </View>
             ))}
           </View>
         ) : null}
+      </View>
+    );
+  }
 
-        {pickerOpen ? (
-          <ReactionPicker
-            theme={theme}
-            message={message}
-            onPick={(e) => { onToggleMessageReaction(chatId, message.id, e); onClosePicker && onClosePicker(); }}
-            onClose={onClosePicker}
-          />
-        ) : null}
+  if (message.isVoice) {
+    return (
+      <View style={{ marginBottom: 12, alignItems: 'flex-start', flexDirection: 'row', gap: 8 }}>
+        <View style={styles.msgAvatar}><Text style={{ color: '#FFF', fontWeight: '900', fontSize: 12 }}>D</Text></View>
+        <View style={{ maxWidth: '78%' }}>
+          <VoiceMessage theme={theme} message={message} />
+        </View>
       </View>
     );
   }
@@ -165,62 +187,63 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
         delayLongPress={280}
         style={[{ alignSelf: message.me ? 'flex-end' : 'flex-start', maxWidth: '78%' }]}
       >
-        <View style={[
-          styles.bubble,
-          message.me
-            ? { backgroundColor: theme.primary, borderBottomRightRadius: 6 }
-            : { backgroundColor: theme.card, borderBottomLeftRadius: 6 },
-        ]}>
-          {message.forwarded ? (
-            <Text style={{
-              color: message.me ? 'rgba(255,255,255,0.7)' : theme.textSec,
-              fontSize: 10, fontWeight: '700', marginBottom: 4,
-            }}>
-              Переслано
-            </Text>
-          ) : null}
-          {message.isVideo ? (
-            <TouchableOpacity
-              style={styles.videoMsgBox}
-              onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${message.videoTitle}`)}
-            >
-              <IconPlay size={22} color="#FFF" />
-              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12, marginTop: 4 }}>{message.videoTitle}</Text>
-              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 }}>HD</Text>
-            </TouchableOpacity>
-          ) : null}
-          {message.sharedPost ? (
-            <TouchableOpacity
-              style={styles.sharedBox}
-              onPress={() => Alert.alert(message.sharedPost.type || 'Пост', message.sharedPost.title || '')}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                {message.sharedPost.type === 'Рилс' ? (
-                  <IconFilm size={12} color="#FFF" />
-                ) : (
-                  <IconImage size={12} color="#FFF" />
-                )}
-                <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
-                  {message.sharedPost.type || 'Публикация'}
-                </Text>
-              </View>
-              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }} numberOfLines={2}>
-                {message.sharedPost.title || 'Без названия'}
+        {message.isPhoto ? (
+          <View style={styles.photoMsg}>
+            <View style={styles.mockPhoto}>
+              <View style={styles.skyline} />
+            </View>
+            <Text style={styles.photoMeta}>{message.time} ✓✓</Text>
+          </View>
+        ) : (
+          <View style={[
+            styles.bubble,
+            message.me ? styles.bubbleMe : styles.bubbleThem,
+          ]}>
+            {message.forwarded ? (
+              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: '700', marginBottom: 4 }}>
+                Переслано
               </Text>
-            </TouchableOpacity>
-          ) : null}
-          {message.text ? (
-            <Text style={{ color: message.me ? '#FFF' : theme.text, fontSize: 14, lineHeight: 20 }}>
-              {message.text}
-            </Text>
-          ) : null}
-          <Text style={{
-            color: message.me ? 'rgba(255,255,255,0.7)' : theme.textSec,
-            fontSize: 10, alignSelf: 'flex-end', marginTop: 4,
-          }}>
-            {message.time}
-          </Text>
-        </View>
+            ) : null}
+            {message.isVideo ? (
+              <TouchableOpacity
+                style={styles.videoMsgBox}
+                onPress={() => Alert.alert('Видеоплеер Vest', `Воспроизведение: ${message.videoTitle}`)}
+              >
+                <IconPlay size={22} color="#FFF" />
+                <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12, marginTop: 4 }}>{message.videoTitle}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {message.sharedPost ? (
+              <TouchableOpacity
+                style={styles.sharedBox}
+                onPress={() => Alert.alert(message.sharedPost.type || 'Пост', message.sharedPost.title || '')}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  {message.sharedPost.type === 'Рилс' ? (
+                    <IconFilm size={12} color="#FFF" />
+                  ) : (
+                    <IconImage size={12} color="#FFF" />
+                  )}
+                  <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.9 }}>
+                    {message.sharedPost.type || 'Публикация'}
+                  </Text>
+                </View>
+                <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13, marginTop: 4 }} numberOfLines={2}>
+                  {message.sharedPost.title || 'Без названия'}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+            {message.text ? (
+              <Text style={{ color: '#FFF', fontSize: 14, lineHeight: 20 }}>
+                {message.text}
+              </Text>
+            ) : null}
+            <View style={styles.bubbleMetaRow}>
+              <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 10 }}>{message.time}</Text>
+              {message.me ? <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }}>✓✓</Text> : null}
+            </View>
+          </View>
+        )}
       </Pressable>
 
       {reactionsEntries.length > 0 ? (
@@ -230,7 +253,7 @@ function MessageBubble({ theme, message, chatId, onToggleMessageReaction, onOpen
         }}>
           {reactionsEntries.map(([emoji, count]) => (
             <View key={emoji} style={styles.reactionBadge}>
-              <Text style={{ color: theme.text, fontSize: 11, fontWeight: '600' }}>{emoji} {count}</Text>
+              <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '600' }}>{emoji} {count}</Text>
             </View>
           ))}
         </View>
@@ -272,7 +295,13 @@ export function ChatsScreen({
   const [menuMessage, setMenuMessage] = useState(null);
   const [pickerMessage, setPickerMessage] = useState(null);
 
-  /* ===== Анимация уезжающих сторис при скролле ===== */
+  /* Запись кружка */
+  const [recording, setRecording] = useState(false);
+  const [recordSec, setRecordSec] = useState(0);
+  const recordTimer = useRef(null);
+  const longPressRef = useRef(false);
+  const longPressTimer = useRef(null);
+
   const scrollY = useRef(new Animated.Value(0)).current;
   const STORIES_HEIGHT = 190;
 
@@ -330,6 +359,7 @@ export function ChatsScreen({
     return `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
   };
 
+  /* ===== Отправка текста ===== */
   const send = () => {
     if (!input.trim() || !activeId) return;
     const chat = chats.find((c) => c.id === activeId);
@@ -340,26 +370,68 @@ export function ChatsScreen({
     setInput('');
   };
 
-  const sendVideo = (presetTitle) => {
-    if (!activeId) return;
-    const chat = chats.find((c) => c.id === activeId);
-    const chatHandle = String(chat?.username || chat?.name || '').replace('@', '');
-    if (blockedUsers.includes(chatHandle)) return;
-    const title = presetTitle || videoCaption.trim() || 'Видеоролик с планшета (0:15)';
-    const prev = msgs[activeId] || [];
-    setMsgs({
-      ...msgs,
-      [activeId]: [...prev, { id: Date.now().toString(), isVideo: true, videoTitle: title, time: getTime(), me: true }],
-    });
-    setVideoCaption('');
-    setVideoModal(false);
+  /* ===== Запись кружка ===== */
+  const startRecording = () => {
+    setRecording(true);
+    setRecordSec(0);
+    if (recordTimer.current) clearInterval(recordTimer.current);
+    recordTimer.current = setInterval(() => {
+      setRecordSec((s) => s + 1);
+    }, 1000);
   };
 
-  /* ===== СПИСОК ЧАТОВ (1-в-1 по скрину) ===== */
+  const stopRecording = (sendNote = true) => {
+    if (!recording) return;
+    setRecording(false);
+    if (recordTimer.current) {
+      clearInterval(recordTimer.current);
+      recordTimer.current = null;
+    }
+    if (sendNote && activeId) {
+      const chat = chats.find((c) => c.id === activeId);
+      const chatHandle = String(chat?.username || chat?.name || '').replace('@', '');
+      if (!blockedUsers.includes(chatHandle)) {
+        const prev = msgs[activeId] || [];
+        const title = `0:${String(recordSec).padStart(2, '0')}`;
+        setMsgs({
+          ...msgs,
+          [activeId]: [
+            ...prev,
+            { id: Date.now().toString(), isVideoNote: true, videoTitle: title, time: getTime(), me: true },
+          ],
+        });
+      }
+    }
+    setRecordSec(0);
+  };
+
+  const onSendPress = () => {
+    if (longPressRef.current) {
+      longPressRef.current = false;
+      return;
+    }
+    if (recording) {
+      stopRecording(true);
+      return;
+    }
+    const hasText = input.trim().length > 0;
+    if (hasText) {
+      send();
+    } else {
+      startRecording();
+    }
+  };
+
+  const onSendLongPress = () => {
+    longPressRef.current = true;
+    if (recording) {
+      stopRecording(false);
+    }
+  };
+
+  /* ===== СПИСОК ЧАТОВ ===== */
   const renderList = () => (
     <View style={{ flex: isTablet ? 0.42 : 1, backgroundColor: '#000' }}>
-
-      {/* Шапка */}
       <View style={styles.chatsHeader}>
         <TouchableOpacity hitSlop={10}>
           <View style={{ width: 20, height: 20, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignContent: 'space-between' }}>
@@ -375,7 +447,6 @@ export function ChatsScreen({
         </TouchableOpacity>
       </View>
 
-      {/* Поиск */}
       <View style={{ paddingHorizontal: 16, marginBottom: 10 }}>
         <View style={styles.searchBox}>
           <IconSearch size={16} color="rgba(255,255,255,0.6)" />
@@ -390,7 +461,6 @@ export function ChatsScreen({
         </View>
       </View>
 
-      {/* Сторис + фильтры (уезжают вверх при скролле) */}
       <Animated.View
         style={{
           position: 'absolute',
@@ -423,7 +493,7 @@ export function ChatsScreen({
             <Text style={styles.storyLabel} numberOfLines={1}>Вы</Text>
           </TouchableOpacity>
 
-          {['diana.kk', 'misha.vest', 'katerina.s', 'moscow.offi...'].map((name, idx) => (
+          {['diana.kk', 'misha.vest', 'katerina.s', 'moscow.offi...'].map((name) => (
             <TouchableOpacity key={name} style={styles.storyItem} activeOpacity={0.85}>
               <View style={styles.storyRing}>
                 <View style={styles.storyInner}>
@@ -464,7 +534,6 @@ export function ChatsScreen({
         </View>
       </Animated.View>
 
-      {/* Скролл чатов */}
       <Animated.ScrollView
         contentContainerStyle={{ paddingTop: 280, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
@@ -475,11 +544,7 @@ export function ChatsScreen({
         )}
       >
         {foundUsers.map((u) => (
-          <TouchableOpacity
-            key={u.id}
-            onPress={() => openUserChat(u)}
-            style={styles.chatRow}
-          >
+          <TouchableOpacity key={u.id} onPress={() => openUserChat(u)} style={styles.chatRow}>
             <StoryAvatar name={u.name} color="#1a1a1a" size={52} theme={theme} hasStory={false} />
             <View style={{ flex: 1 }}>
               <Text style={styles.chatName}>{u.name}</Text>
@@ -499,7 +564,7 @@ export function ChatsScreen({
           list.map((c) => {
             const last = msgs[c.id] && msgs[c.id][msgs[c.id].length - 1];
             const preview = last
-              ? (last.isVideo ? 'Видео' : last.sharedPost ? 'Вложение' : last.text)
+              ? (last.isVideoNote ? 'Видеосообщение' : last.isVideo ? 'Видео' : last.sharedPost ? 'Вложение' : last.text)
               : c.lastMsg;
 
             return (
@@ -521,7 +586,6 @@ export function ChatsScreen({
                   theme={theme}
                   hasStory={c.unread}
                 />
-
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1 }}>
@@ -531,7 +595,6 @@ export function ChatsScreen({
                     </View>
                     <Text style={styles.chatTime}>{c.time}</Text>
                   </View>
-
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 }}>
                     <Text style={styles.chatPreview} numberOfLines={1}>{preview}</Text>
                     {c.unread ? (
@@ -548,8 +611,7 @@ export function ChatsScreen({
       </Animated.ScrollView>
     </View>
   );
-
-  /* ===== ДИАЛОГ (остаётся как был) ===== */
+  /* ===== ДИАЛОГ ===== */
   const renderDialog = () => {
     if (!currentChat) return null;
 
@@ -561,7 +623,7 @@ export function ChatsScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{
           flex: isTablet ? 0.58 : 1,
-          backgroundColor: '#000',
+          backgroundColor: '#050507',
           borderRadius: isTablet ? 20 : 0,
           borderWidth: isTablet ? 0.5 : 0,
           borderColor: 'rgba(255,255,255,0.08)',
@@ -569,10 +631,21 @@ export function ChatsScreen({
           marginBottom: isTablet ? 0 : 82,
         }}
       >
+        {/* Волнистый фон */}
+        <View style={styles.chatBg} pointerEvents="none">
+          <LinearGradient
+            colors={['#0b0b12', '#050507', '#020203']}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.chatBgWave1} />
+          <View style={styles.chatBgWave2} />
+        </View>
+
+        {/* Шапка диалога (без видеозвонка) */}
         <View style={styles.dialogHeader}>
           {!isTablet ? (
             <TouchableOpacity onPress={() => setActiveId(null)} hitSlop={10} style={{ marginRight: 4 }}>
-              <IconBack size={22} color={theme.primary} />
+              <IconBack size={22} color="#FFF" />
             </TouchableOpacity>
           ) : null}
 
@@ -580,27 +653,37 @@ export function ChatsScreen({
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
             onPress={() => setViewingUser(currentChat.username || currentChat.name)}
           >
-            <StoryAvatar name={currentChat.name} color="#1a1a1a" size={38} theme={theme} hasStory={false} />
+            <StoryAvatar name={currentChat.name} color="#1a1a1a" size={42} theme={theme} hasStory={false} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 15 }} numberOfLines={1}>
-                {currentChat.name}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.success }} />
-                <Text style={{ color: theme.success, fontSize: 11, fontWeight: '500' }}>в сети</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }} numberOfLines={1}>
+                  {currentChat.name}
+                </Text>
+                <View style={styles.verifiedMini}><IconCheck size={9} color="#FFF" /></View>
               </View>
+              <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 1 }}>
+                был(а) 5 мин. назад
+              </Text>
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity hitSlop={8} style={{ padding: 4 }} onPress={() => setVideoModal(true)}>
-            <IconVideo size={18} color="#FFF" />
-          </TouchableOpacity>
           <TouchableOpacity hitSlop={8} style={{ padding: 4 }}>
-            <IconMore size={18} color="rgba(255,255,255,0.6)" />
+            <IconMore size={20} color="#FFF" />
           </TouchableOpacity>
         </View>
 
-        <ScrollView style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10 }} contentContainerStyle={{ paddingBottom: 10 }}>
+        {/* Сообщения */}
+        <ScrollView
+          style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10 }}
+          contentContainerStyle={{ paddingBottom: 16 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.datePillWrap}>
+            <View style={styles.datePill}>
+              <Text style={styles.datePillText}>Сегодня</Text>
+            </View>
+          </View>
+
           {(msgs[activeId] || []).map((m) => (
             <MessageBubble
               key={m.id}
@@ -618,6 +701,18 @@ export function ChatsScreen({
           ))}
         </ScrollView>
 
+        {/* Индикатор записи */}
+        {recording ? (
+          <View style={styles.recOverlay}>
+            <View style={styles.recDot} />
+            <Text style={styles.recText}>
+              Запись кружка... 0:{String(recordSec).padStart(2, '0')}
+            </Text>
+            <Text style={styles.recHint}>Нажмите ещё раз, чтобы отправить</Text>
+          </View>
+        ) : null}
+
+        {/* Нижняя панель */}
         {isBlocked ? (
           <TouchableOpacity
             onPress={() => onBlockUser && onBlockUser(chatHandle)}
@@ -633,25 +728,46 @@ export function ChatsScreen({
           </TouchableOpacity>
         ) : (
           <View style={styles.inputBar}>
-            <TouchableOpacity style={styles.inputIconBtn} onPress={() => setVideoModal(true)}>
-              <IconVideo size={16} color="#FFF" />
+            <TouchableOpacity style={styles.attachBtn}>
+              <IconImage size={20} color="#FFF" />
             </TouchableOpacity>
-            <View style={styles.inputWrap}>
+
+            <View style={styles.inputField}>
               <TextInput
                 value={input}
                 onChangeText={setInput}
                 placeholder="Сообщение..."
                 placeholderTextColor="rgba(255,255,255,0.45)"
-                style={{ color: '#FFF', fontSize: 14, paddingVertical: 0 }}
+                style={{ flex: 1, color: '#FFF', fontSize: 15, paddingVertical: 0 }}
               />
+              <TouchableOpacity style={{ marginLeft: 8 }}>
+                <IconSend size={20} color="rgba(255,255,255,0.6)" />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.sendBtn} onPress={send}>
-              <IconArrowUp size={16} color="#FFF" />
+
+            <TouchableOpacity
+              style={[
+                styles.sendBtn,
+                recording && { backgroundColor: '#FF3B5C' },
+                !recording && input.trim().length === 0 && { backgroundColor: '#6C5CE7' },
+              ]}
+              onPress={onSendPress}
+              onLongPress={onSendLongPress}
+              delayLongPress={800}
+              activeOpacity={0.8}
+            >
+              {recording ? (
+                <View style={styles.stopSquare} />
+              ) : input.trim().length > 0 ? (
+                <IconSend size={18} color="#FFF" />
+              ) : (
+                <IconVideo size={18} color="#FFF" />
+              )}
             </TouchableOpacity>
           </View>
         )}
 
-        {/* Модалка видео */}
+        {/* Модалка видео (остаётся на случай ручной отправки) */}
         <Modal visible={videoModal} transparent animationType="fade">
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 }}>
             <View style={styles.videoModalCard}>
@@ -663,18 +779,27 @@ export function ChatsScreen({
                 placeholderTextColor="rgba(255,255,255,0.45)"
                 style={styles.videoModalInput}
               />
-              <TouchableOpacity
-                style={styles.videoQuickRow}
-                onPress={() => sendVideo('Видеокружок (0:12)')}
-              >
-                <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: theme.primary }} />
-                <Text style={{ color: '#FFF', fontWeight: '600', fontSize: 13 }}>Быстрый видеокружок (0:12)</Text>
-              </TouchableOpacity>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TouchableOpacity style={styles.videoModalBtn} onPress={() => setVideoModal(false)}>
                   <Text style={{ color: '#FFF', fontWeight: '600' }}>Отмена</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.videoModalBtn, { backgroundColor: theme.primary }]} onPress={() => sendVideo()}>
+                <TouchableOpacity
+                  style={[styles.videoModalBtn, { backgroundColor: theme.primary }]}
+                  onPress={() => {
+                    if (activeId) {
+                      const prev = msgs[activeId] || [];
+                      setMsgs({
+                        ...msgs,
+                        [activeId]: [
+                          ...prev,
+                          { id: Date.now().toString(), isVideo: true, videoTitle: videoCaption || 'Видео', time: getTime(), me: true },
+                        ],
+                      });
+                    }
+                    setVideoCaption('');
+                    setVideoModal(false);
+                  }}
+                >
                   <Text style={{ color: '#FFF', fontWeight: '700' }}>Отправить</Text>
                 </TouchableOpacity>
               </View>
@@ -845,8 +970,9 @@ export function ChatsScreen({
     </View>
   );
 }
+
 const styles = StyleSheet.create({
-  /* ===== НОВЫЙ ЭКРАН ЧАТОВ (1-в-1) ===== */
+  /* ===== СПИСОК ЧАТОВ ===== */
   chatsHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingTop: 48, paddingBottom: 12,
@@ -857,9 +983,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 28, fontWeight: '900', color: '#FFF', letterSpacing: -1,
   },
-  dot2: {
-    width: 4, height: 4, borderRadius: 2, backgroundColor: '#FFF',
-  },
+  dot2: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#FFF' },
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: '#111',
@@ -867,9 +991,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 16, paddingVertical: 12,
   },
-  searchInput: {
-    flex: 1, color: '#FFF', fontSize: 15, paddingVertical: 0,
-  },
+  searchInput: { flex: 1, color: '#FFF', fontSize: 15, paddingVertical: 0 },
 
   storyItem: { alignItems: 'center', width: 68 },
   storyPlusRing: {
@@ -896,10 +1018,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: '#000',
     justifyContent: 'center', alignItems: 'center',
   },
-  storyLabel: {
-    marginTop: 7, fontSize: 10.5, color: 'rgba(255,255,255,0.85)',
-    textAlign: 'center', maxWidth: 68,
-  },
+  storyLabel: { marginTop: 7, fontSize: 10.5, color: 'rgba(255,255,255,0.85)', textAlign: 'center', maxWidth: 68 },
 
   filtersRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -909,13 +1028,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
   },
-  filterChipActive: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  filterChipText: {
-    color: 'rgba(255,255,255,0.55)', fontSize: 13, fontWeight: '600',
-  },
+  filterChipActive: { backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)' },
+  filterChipText: { color: 'rgba(255,255,255,0.55)', fontSize: 13, fontWeight: '600' },
   filterIconBtn: {
     marginLeft: 'auto',
     width: 40, height: 40, borderRadius: 20,
@@ -928,15 +1042,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 12,
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
   },
-  chatName: {
-    color: '#FFF', fontSize: 15, fontWeight: '800',
-  },
-  chatTime: {
-    color: 'rgba(255,255,255,0.5)', fontSize: 11, marginLeft: 8,
-  },
-  chatPreview: {
-    color: 'rgba(255,255,255,0.55)', fontSize: 13, flex: 1, marginRight: 8,
-  },
+  chatName: { color: '#FFF', fontSize: 15, fontWeight: '800' },
+  chatTime: { color: 'rgba(255,255,255,0.5)', fontSize: 11, marginLeft: 8 },
+  chatPreview: { color: 'rgba(255,255,255,0.55)', fontSize: 13, flex: 1, marginRight: 8 },
   chatBadge: {
     minWidth: 20, height: 20, borderRadius: 10,
     backgroundColor: '#2a2a2e',
@@ -946,11 +1054,117 @@ const styles = StyleSheet.create({
   chatBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
 
   /* ===== ДИАЛОГ ===== */
-  dialogHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 14, paddingVertical: 12,
-    borderBottomWidth: 0.5, borderBottomColor: 'rgba(255,255,255,0.08)',
+  chatBg: { ...StyleSheet.absoluteFillObject },
+  chatBgWave1: {
+    position: 'absolute', width: 720, height: 360, borderRadius: 360,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+    top: '12%', left: '-45%', transform: [{ rotate: '-28deg' }],
   },
+  chatBgWave2: {
+    position: 'absolute', width: 820, height: 420, borderRadius: 420,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+    bottom: '2%', right: '-50%', transform: [{ rotate: '-22deg' }],
+  },
+
+  dialogHeader: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingHorizontal: 16, paddingVertical: 12,
+    backgroundColor: 'rgba(5,5,7,0.85)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+    zIndex: 5,
+  },
+  verifiedMini: {
+    width: 15, height: 15, borderRadius: 8,
+    backgroundColor: '#3B82F6',
+    justifyContent: 'center', alignItems: 'center',
+  },
+
+  datePillWrap: { alignItems: 'center', marginBottom: 14 },
+  datePill: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 14, paddingVertical: 5, borderRadius: 14,
+  },
+  datePillText: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '600' },
+
+  bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
+  bubbleThem: { backgroundColor: '#151517', borderBottomLeftRadius: 6 },
+  bubbleMe: { backgroundColor: '#1d1d22', borderBottomRightRadius: 6 },
+  bubbleMetaRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end',
+    gap: 4, marginTop: 4,
+  },
+
+  msgAvatar: {
+    width: 30, height: 30, borderRadius: 15,
+    backgroundColor: '#1a1a1a',
+    justifyContent: 'center', alignItems: 'center',
+    marginTop: 4,
+  },
+
+  photoMsg: {
+    maxWidth: '78%', borderRadius: 16, overflow: 'hidden',
+    backgroundColor: '#0b1220',
+  },
+  mockPhoto: {
+    width: 260, height: 210,
+    backgroundColor: '#0f172a',
+    position: 'relative',
+  },
+  skyline: {
+    position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%',
+    backgroundColor: '#020617',
+  },
+  photoMeta: {
+    position: 'absolute', right: 10, bottom: 8,
+    color: 'rgba(255,255,255,0.8)', fontSize: 10, fontWeight: '600',
+  },
+
+  voiceRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: '#151517',
+    borderRadius: 20,
+    paddingHorizontal: 14, paddingVertical: 10,
+  },
+  voicePlay: {
+    width: 34, height: 34, borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  voiceWave: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 22 },
+  voiceBar: { width: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.45)' },
+  voiceTime: { color: 'rgba(255,255,255,0.5)', fontSize: 11, marginLeft: 4 },
+
+  videoMsgBox: {
+    width: 200, height: 110,
+    backgroundColor: '#0F172A',
+    borderRadius: 12,
+    justifyContent: 'center', alignItems: 'center',
+    padding: 8, marginBottom: 4,
+  },
+  sharedBox: {
+    backgroundColor: 'rgba(0,0,0,0.22)',
+    borderRadius: 12, padding: 10, marginBottom: 6, minWidth: 180,
+  },
+  reactionBadge: {
+    backgroundColor: '#1C1C1F',
+    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12,
+  },
+  reactionPanel: {
+    flexDirection: 'row', justifyContent: 'space-around',
+    marginTop: 6, padding: 6, borderRadius: 16, borderWidth: 1,
+  },
+
+  recOverlay: {
+    alignItems: 'center', paddingVertical: 10,
+  },
+  recDot: {
+    width: 12, height: 12, borderRadius: 6,
+    backgroundColor: '#FF3B5C', marginBottom: 6,
+  },
+  recText: { color: '#FF3B5C', fontSize: 13, fontWeight: '800' },
+  recHint: { color: 'rgba(255,255,255,0.5)', fontSize: 11, marginTop: 4 },
+
   blockedBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 16, paddingHorizontal: 14,
@@ -958,22 +1172,28 @@ const styles = StyleSheet.create({
   },
   inputBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 10, paddingVertical: 8,
-    borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 12, paddingVertical: 10,
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(5,5,7,0.95)',
   },
-  inputIconBtn: {
-    width: 38, height: 38, borderRadius: 19,
+  attachBtn: {
+    width: 42, height: 42, borderRadius: 21,
     backgroundColor: 'rgba(255,255,255,0.08)',
     justifyContent: 'center', alignItems: 'center',
   },
-  inputWrap: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8,
+  inputField: {
+    flex: 1, flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 22,
+    paddingHorizontal: 16, paddingVertical: 10,
   },
   sendBtn: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: '#6C5CE7',
+    width: 42, height: 42, borderRadius: 21,
+    backgroundColor: 'rgba(255,255,255,0.12)',
     justifyContent: 'center', alignItems: 'center',
+  },
+  stopSquare: {
+    width: 14, height: 14, borderRadius: 3, backgroundColor: '#FFF',
   },
 
   /* ===== МОДАЛКИ ===== */
@@ -1001,7 +1221,6 @@ const styles = StyleSheet.create({
   menuIcon: { width: 24, alignItems: 'center' },
   menuText: { color: '#FFF', fontWeight: '600', fontSize: 15, flex: 1 },
 
-  /* ===== ВИДЕО-МОДАЛКА ===== */
   videoModalCard: {
     backgroundColor: '#111', borderRadius: 20, padding: 20,
     borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.08)',
@@ -1011,51 +1230,8 @@ const styles = StyleSheet.create({
     borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
     fontSize: 14, marginBottom: 10,
   },
-  videoQuickRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    padding: 12, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)', marginBottom: 10,
-  },
   videoModalBtn: {
     flex: 1, backgroundColor: 'rgba(255,255,255,0.08)',
     paddingVertical: 12, borderRadius: 12, alignItems: 'center',
-  },
-
-  /* ===== СООБЩЕНИЯ ===== */
-  bubble: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 18,
-  },
-  videoMsgBox: {
-    width: 200,
-    height: 110,
-    backgroundColor: '#0F172A',
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 8,
-    marginBottom: 4,
-  },
-  sharedBox: {
-    backgroundColor: 'rgba(0,0,0,0.22)',
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 6,
-    minWidth: 180,
-  },
-  reactionBadge: {
-    backgroundColor: '#1C1C1F',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-  },
-  reactionPanel: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 6,
-    padding: 6,
-    borderRadius: 16,
-    borderWidth: 1,
   },
 });
